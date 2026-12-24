@@ -1,0 +1,23 @@
+[package]
+name = "gdrive"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Google Drive (Path A) sync for the node: the files the owner registered, fetched through the cloud, indexed as background jobs"
+
+[dependencies]
+governor = { path = "../governor" }
+relay = { path = "../relay" }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+ring = "0.17"
+secrets = { path = "../secrets" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+base64 = "0.22"
+
+[lints]
+workspace = true

@@ -1,0 +1,68 @@
+// Queue consumers (RFC 0001 "Cross-tenant work", implementation plan §2). From P5.5, the
+// query-events queue: every question that ends, sent by its UserDO (what happened, never
+// what was asked). Each batch goes to R2 as Parquet, one object per org and day
+// (`{org_id}/{yyyy-mm-dd}/…parquet`, expired by the bucket's lifecycle rule, cloud/infra),
+// and into each org's hourly rollups in its OrgDO, which the admin dashboards read. From P7.5,
+// the email queue: what control mails, sent through Resend (RESEND_API_KEY is a secret:
+// `wrangler secret put RESEND_API_KEY --env <env>`; without it nothing is sent).
+{
+  "name": "swarm-consumers",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "vars": {
+    // Sentry (@swarm/telemetry): a secret in deployed environments; empty, nothing is sent.
+    "SENTRY_DSN": "",
+    "RESEND_API_URL": "https://api.resend.com",
+    "EMAIL_FROM": "TiDani <noreply@example.com>",
+    "RESEND_API_KEY": ""
+  },
+  "queues": {
+    "consumers": [
+      { "queue": "swarm-query-events", "max_batch_size": 100, "max_batch_timeout": 5, "max_retries": 10, "dead_letter_queue": "swarm-query-events-dlq" },
+      { "queue": "swarm-email", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 10, "dead_letter_queue": "swarm-email-dlq" }
+    ]
+  },
+  // The default jurisdiction's bucket until the directory has an org's jurisdiction (P7).
+  "r2_buckets": [{ "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-query-events" }],
+  "durable_objects": { "bindings": [{ "name": "ORG", "class_name": "OrgDO", "script_name": "swarm-control" }] },
+  "env": {
+    "dev": {
+      "name": "swarm-dev-consumers",
+      "vars": { "SENTRY_ENVIRONMENT": "dev", "RESEND_API_URL": "https://api.resend.com", "EMAIL_FROM": "TiDani <noreply@example.com>" },
+      "queues": {
+        "consumers": [
+          { "queue": "swarm-dev-query-events", "max_batch_size": 100, "max_batch_timeout": 5, "max_retries": 10, "dead_letter_queue": "swarm-dev-query-events-dlq" },
+          { "queue": "swarm-dev-email", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 10, "dead_letter_queue": "swarm-dev-email-dlq" }
+        ]
+      },
+      "r2_buckets": [{ "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-dev-query-events-default" }],
+      "durable_objects": { "bindings": [{ "name": "ORG", "class_name": "OrgDO", "script_name": "swarm-dev-control" }] }
+    },
+    "staging": {
+      "name": "swarm-staging-consumers",
+      "vars": { "SENTRY_ENVIRONMENT": "staging", "RESEND_API_URL": "https://api.resend.com", "EMAIL_FROM": "TiDani <noreply@example.com>" },
+      "queues": {
+        "consumers": [
+          { "queue": "swarm-staging-query-events", "max_batch_size": 100, "max_batch_timeout": 5, "max_retries": 10, "dead_letter_queue": "swarm-staging-query-events-dlq" },
+          { "queue": "swarm-staging-email", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 10, "dead_letter_queue": "swarm-staging-email-dlq" }
+        ]
+      },
+      "r2_buckets": [{ "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-staging-query-events-default" }],
+      "durable_objects": { "bindings": [{ "name": "ORG", "class_name": "OrgDO", "script_name": "swarm-staging-control" }] }
+    },
+    "prod": {
+      "name": "swarm-prod-consumers",
+      "vars": { "SENTRY_ENVIRONMENT": "prod", "RESEND_API_URL": "https://api.resend.com", "EMAIL_FROM": "TiDani <noreply@example.com>" },
+      "queues": {
+        "consumers": [
+          { "queue": "swarm-prod-query-events", "max_batch_size": 100, "max_batch_timeout": 5, "max_retries": 10, "dead_letter_queue": "swarm-prod-query-events-dlq" },
+          { "queue": "swarm-prod-email", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 10, "dead_letter_queue": "swarm-prod-email-dlq" }
+        ]
+      },
+      "r2_buckets": [{ "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-prod-query-events-default" }],
+      "durable_objects": { "bindings": [{ "name": "ORG", "class_name": "OrgDO", "script_name": "swarm-prod-control" }] }
+    }
+  }
+}

@@ -1,0 +1,774 @@
+{
+  "_comment": "The role ladders (server/src/routers/relay.py _require_team_admin and _require_team_manager, server/src/services/teams.py can_delete_user), judged against each named world. A world has its owner, user_roles.role per person ('admin' or 'user'), teams with their parent, and team_members.role (member < lead < manager < admin). Anyone the world doesn't name is not in the workspace. People and teams are labels; tests map them to their own ids.",
+  "worlds": {
+    "acme": {
+      "owner": "owner",
+      "roles": {
+        "tadmin_x": "user",
+        "tadmin_x2": "user",
+        "manager_x": "user",
+        "lead_x": "user",
+        "member_x": "user",
+        "tadmin_y": "user",
+        "manager_y": "user",
+        "member_y": "user",
+        "member_w": "user",
+        "member_z": "user",
+        "loner": "user",
+        "admin1": "admin",
+        "admin2": "admin"
+      },
+      "teams": [
+        {
+          "id": "X",
+          "parent": null
+        },
+        {
+          "id": "Y",
+          "parent": "X"
+        },
+        {
+          "id": "W",
+          "parent": "Y"
+        },
+        {
+          "id": "Z",
+          "parent": null
+        }
+      ],
+      "members": [
+        {
+          "team": "X",
+          "user": "tadmin_x",
+          "role": "admin"
+        },
+        {
+          "team": "X",
+          "user": "tadmin_x2",
+          "role": "admin"
+        },
+        {
+          "team": "X",
+          "user": "manager_x",
+          "role": "manager"
+        },
+        {
+          "team": "X",
+          "user": "lead_x",
+          "role": "lead"
+        },
+        {
+          "team": "X",
+          "user": "member_x",
+          "role": "member"
+        },
+        {
+          "team": "Y",
+          "user": "tadmin_y",
+          "role": "admin"
+        },
+        {
+          "team": "Y",
+          "user": "manager_y",
+          "role": "manager"
+        },
+        {
+          "team": "Y",
+          "user": "member_y",
+          "role": "member"
+        },
+        {
+          "team": "W",
+          "user": "member_w",
+          "role": "member"
+        },
+        {
+          "team": "Z",
+          "user": "member_z",
+          "role": "member"
+        }
+      ]
+    },
+    "overlap": {
+      "owner": "owner",
+      "roles": {
+        "tadmin_x": "user",
+        "tadmin_x2": "user",
+        "manager_x": "user",
+        "lead_x": "user",
+        "member_x": "user",
+        "tadmin_y": "user",
+        "manager_y": "user",
+        "member_y": "user",
+        "member_w": "user",
+        "member_z": "user",
+        "loner": "user",
+        "admin1": "admin",
+        "admin2": "admin"
+      },
+      "teams": [
+        {
+          "id": "X",
+          "parent": null
+        },
+        {
+          "id": "Y",
+          "parent": "X"
+        },
+        {
+          "id": "W",
+          "parent": "Y"
+        },
+        {
+          "id": "Z",
+          "parent": null
+        }
+      ],
+      "members": [
+        {
+          "team": "X",
+          "user": "tadmin_x",
+          "role": "admin"
+        },
+        {
+          "team": "X",
+          "user": "tadmin_x2",
+          "role": "admin"
+        },
+        {
+          "team": "X",
+          "user": "manager_x",
+          "role": "manager"
+        },
+        {
+          "team": "X",
+          "user": "lead_x",
+          "role": "lead"
+        },
+        {
+          "team": "X",
+          "user": "member_x",
+          "role": "member"
+        },
+        {
+          "team": "Y",
+          "user": "tadmin_y",
+          "role": "admin"
+        },
+        {
+          "team": "Y",
+          "user": "manager_y",
+          "role": "manager"
+        },
+        {
+          "team": "Y",
+          "user": "member_y",
+          "role": "member"
+        },
+        {
+          "team": "W",
+          "user": "member_w",
+          "role": "member"
+        },
+        {
+          "team": "Z",
+          "user": "member_z",
+          "role": "member"
+        },
+        {
+          "team": "Z",
+          "user": "member_x",
+          "role": "member"
+        }
+      ]
+    }
+  },
+  "team_admin": [
+    {
+      "world": "acme",
+      "caller": "owner",
+      "team": "X",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "team": "Y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "team": "W",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "team": "Z",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "team": "X",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "team": "Z",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "team": "X",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "team": "Y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "team": "W",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "team": "Z",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "team": "Y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "team": "W",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "team": "Z",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "team": "Y",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "lead_x",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_x",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_w",
+      "team": "W",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "loner",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "stranger",
+      "team": "X",
+      "allowed": false
+    }
+  ],
+  "team_manager": [
+    {
+      "world": "acme",
+      "caller": "owner",
+      "team": "Y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "team": "W",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "team": "W",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "team": "W",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "team": "X",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "team": "Y",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "team": "W",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "team": "Z",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_y",
+      "team": "Y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "manager_y",
+      "team": "W",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_y",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "lead_x",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_x",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "loner",
+      "team": "X",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "stranger",
+      "team": "X",
+      "allowed": false
+    }
+  ],
+  "can_delete_user": [
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "admin1",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "tadmin_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "tadmin_y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "manager_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "member_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "member_w",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "member_z",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "loner",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "owner",
+      "target": "owner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "tadmin_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "tadmin_y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "manager_y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "member_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "member_z",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "loner",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "admin2",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "owner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "admin1",
+      "target": "admin1",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "member_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "lead_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "manager_x",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "member_y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "manager_y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "member_w",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "tadmin_y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "member_z",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "tadmin_x2",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "admin1",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "owner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_x",
+      "target": "tadmin_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "target": "member_y",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "target": "member_w",
+      "allowed": true
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "target": "tadmin_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "tadmin_y",
+      "target": "member_z",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "target": "member_w",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "manager_x",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "lead_x",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "lead_x",
+      "target": "member_w",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "lead_x",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_x",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_x",
+      "target": "member_w",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_x",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_y",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_y",
+      "target": "member_w",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_y",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_z",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_z",
+      "target": "member_w",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "member_z",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "loner",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "loner",
+      "target": "member_w",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "loner",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "stranger",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "stranger",
+      "target": "member_w",
+      "allowed": false
+    },
+    {
+      "world": "acme",
+      "caller": "stranger",
+      "target": "loner",
+      "allowed": false
+    },
+    {
+      "world": "overlap",
+      "caller": "tadmin_x",
+      "target": "member_x",
+      "allowed": false
+    },
+    {
+      "world": "overlap",
+      "caller": "admin1",
+      "target": "member_x",
+      "allowed": true
+    },
+    {
+      "world": "overlap",
+      "caller": "tadmin_x",
+      "target": "member_y",
+      "allowed": true
+    }
+  ]
+}

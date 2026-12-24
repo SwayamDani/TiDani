@@ -1,0 +1,2420 @@
+{
+  "_comment": [
+    "Frames both languages must judge alike: pydantic (swarm_contracts) and the zod",
+    "schemas generated in cloud/packages/contracts. A valid case must parse in both to",
+    "exactly `parsed` (defaults filled, ids and levels canonical); an invalid one must",
+    "fail in both. `schema` is <snapshot file>/<section> under shared/schema/.",
+    "Consumed by shared/tests/test_frame_vectors.py and cloud/packages/contracts/test/frames.test.ts."
+  ],
+  "cases": [
+    {
+      "name": "ping, defaults fill v",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "ping"
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "ping"
+      }
+    },
+    {
+      "name": "pong",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "pong",
+        "v": 2
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "pong"
+      }
+    },
+    {
+      "name": "wrong version",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "ping",
+        "v": 1
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown type",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "nope"
+      },
+      "valid": false
+    },
+    {
+      "name": "missing discriminator",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "v": 2
+      },
+      "valid": false
+    },
+    {
+      "name": "frame of the other direction",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "pong"
+      },
+      "valid": false
+    },
+    {
+      "name": "extra field forbidden",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "ping",
+        "extra": 1
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, defaults filled",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?",
+          "mode": "normal"
+        },
+        "context": {
+          "turns": []
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      }
+    },
+    {
+      "name": "session.start, upper-case ids canonicalised",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5E2C8B1A-3F4D-4E6A-8B9C-7D1E2F3A4B5C",
+        "org_id": "0B9F5A2E-6C1D-4A8E-9F3B-2D7C4E1A5B60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?",
+          "mode": "normal"
+        },
+        "context": {
+          "turns": []
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      }
+    },
+    {
+      "name": "session.start, id not a uuid",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "not-a-uuid",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, deadline must be positive",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 0
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, deadline at most 600000",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 600001
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, deadline not fractional",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 1.5
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, empty prompt",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": ""
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, turn level normalised",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000,
+        "context": {
+          "turns": [
+            {
+              "role": "user",
+              "content": "hi",
+              "level": " ab "
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?",
+          "mode": "normal"
+        },
+        "context": {
+          "turns": [
+            {
+              "role": "user",
+              "content": "hi",
+              "level": "AB"
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      }
+    },
+    {
+      "name": "session.start, turn level defaults to A",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000,
+        "context": {
+          "turns": [
+            {
+              "role": "assistant",
+              "content": "hi"
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?",
+          "mode": "normal"
+        },
+        "context": {
+          "turns": [
+            {
+              "role": "assistant",
+              "content": "hi",
+              "level": "A"
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      }
+    },
+    {
+      "name": "session.start, turn level malformed",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000,
+        "context": {
+          "turns": [
+            {
+              "role": "user",
+              "content": "hi",
+              "level": "A1"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, turn level empty",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000,
+        "context": {
+          "turns": [
+            {
+              "role": "user",
+              "content": "hi",
+              "level": ""
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, turn level three letters",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000,
+        "context": {
+          "turns": [
+            {
+              "role": "user",
+              "content": "hi",
+              "level": "AAA"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, unknown scope",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "finance",
+            "scope": "org",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      },
+      "valid": false
+    },
+    {
+      "name": "session.start, node name 200 code points (astral)",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?",
+          "mode": "normal"
+        },
+        "context": {
+          "turns": []
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      }
+    },
+    {
+      "name": "session.start, node name 201 code points (astral)",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "session.start",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "member"
+        },
+        "query": {
+          "prompt": "What changed in Q3?"
+        },
+        "nodes": [
+          {
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "scope": "team",
+            "grant": "eyJ.x.y"
+          }
+        ],
+        "deadline_ms": 30000
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.result with a chunk",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "retrieve.result",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "q3.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text"
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve.result",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "q3.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {}
+          }
+        ],
+        "source_names": [],
+        "error_code": null
+      }
+    },
+    {
+      "name": "retrieve.result, unknown error code",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "retrieve.result",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "ok": false,
+        "error_code": "oops"
+      },
+      "valid": false
+    },
+    {
+      "name": "rpc.request transcribe, defaults",
+      "schema": "relay-protocol-v2/server_to_orchestrator",
+      "frame": {
+        "type": "rpc.request",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "admin"
+        },
+        "method": "transcribe",
+        "args": {
+          "audio_b64": "AAAA"
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "rpc.request",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "principal": {
+          "user_id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+          "role": "admin"
+        },
+        "method": "transcribe",
+        "args": {
+          "audio_b64": "AAAA",
+          "filename": "audio.webm",
+          "content_type": "audio/webm"
+        }
+      }
+    },
+    {
+      "name": "retrieve.request, payload defaults",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue"
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "mode": "search",
+          "query": "revenue",
+          "top_k": 5,
+          "query_type": "search",
+          "verticals": [
+            "text",
+            "code",
+            "tabular"
+          ],
+          "intent": null,
+          "entities": {},
+          "source_mentions": [],
+          "sql": null,
+          "schema_opts": null
+        }
+      }
+    },
+    {
+      "name": "retrieve.request, sql mode with sql",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "mode": "sql",
+          "sql": "SELECT 1"
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "mode": "sql",
+          "query": "revenue",
+          "top_k": 5,
+          "query_type": "search",
+          "verticals": [
+            "text",
+            "code",
+            "tabular"
+          ],
+          "intent": null,
+          "entities": {},
+          "source_mentions": [],
+          "sql": "SELECT 1",
+          "schema_opts": null
+        }
+      }
+    },
+    {
+      "name": "retrieve.request, sql mode without sql",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "mode": "sql"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, sql outside sql mode",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "sql": "SELECT 1"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, schema_opts in schema mode",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "mode": "schema",
+          "schema_opts": {
+            "full": true
+          }
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "mode": "schema",
+          "query": "revenue",
+          "top_k": 5,
+          "query_type": "search",
+          "verticals": [
+            "text",
+            "code",
+            "tabular"
+          ],
+          "intent": null,
+          "entities": {},
+          "source_mentions": [],
+          "sql": null,
+          "schema_opts": {
+            "full": true,
+            "sample_values": false
+          }
+        }
+      }
+    },
+    {
+      "name": "retrieve.request, schema_opts outside schema mode",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "schema_opts": {}
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, sources mode with a query",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "budget",
+          "mode": "sources"
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "mode": "sources",
+          "query": "budget",
+          "top_k": 5,
+          "query_type": "search",
+          "verticals": [
+            "text",
+            "code",
+            "tabular"
+          ],
+          "intent": null,
+          "entities": {},
+          "source_mentions": [],
+          "sql": null,
+          "schema_opts": null
+        }
+      }
+    },
+    {
+      "name": "retrieve.request, sources mode blank query",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "  \t",
+          "mode": "sources"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, sources mode query of Python-only whitespace",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "\u001c",
+          "mode": "sources"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, top_k 0",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "top_k": 0
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, top_k 51",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "top_k": 51
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, empty verticals",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "verticals": []
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, 11 entities",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "entities": {
+            "k0": "v",
+            "k1": "v",
+            "k2": "v",
+            "k3": "v",
+            "k4": "v",
+            "k5": "v",
+            "k6": "v",
+            "k7": "v",
+            "k8": "v",
+            "k9": "v",
+            "k10": "v"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "retrieve.request, 10 entities",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "entities": {
+            "k0": "v",
+            "k1": "v",
+            "k2": "v",
+            "k3": "v",
+            "k4": "v",
+            "k5": "v",
+            "k6": "v",
+            "k7": "v",
+            "k8": "v",
+            "k9": "v"
+          }
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "mode": "search",
+          "query": "revenue",
+          "top_k": 5,
+          "query_type": "search",
+          "verticals": [
+            "text",
+            "code",
+            "tabular"
+          ],
+          "intent": null,
+          "entities": {
+            "k0": "v",
+            "k1": "v",
+            "k2": "v",
+            "k3": "v",
+            "k4": "v",
+            "k5": "v",
+            "k6": "v",
+            "k7": "v",
+            "k8": "v",
+            "k9": "v"
+          },
+          "source_mentions": [],
+          "sql": null,
+          "schema_opts": null
+        }
+      }
+    },
+    {
+      "name": "retrieve.request, entity key too long",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "retrieve.request",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "revenue",
+          "entities": {
+            "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": "v"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "session.done, telemetry defaults",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "session.done",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "answer": "Revenue rose.",
+        "telemetry": {
+          "outcome": "ok"
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.done",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "answer": "Revenue rose.",
+        "sources": [],
+        "source_levels": {},
+        "context_note": null,
+        "telemetry": {
+          "outcome": "ok",
+          "intent": null,
+          "verticals": [],
+          "node_ids": [],
+          "chunks_returned": 0,
+          "stage_ms": {},
+          "prompt_version": null
+        }
+      }
+    },
+    {
+      "name": "session.done, source_levels keys canonicalised and levels normalised",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "session.done",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "answer": "Revenue rose.",
+        "telemetry": {
+          "outcome": "ok"
+        },
+        "source_levels": {
+          "C3D4E5F6-A7B8-4C9D-8E0F-1A2B3C4D5E6F": "zz"
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.done",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "answer": "Revenue rose.",
+        "sources": [],
+        "source_levels": {
+          "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f": "ZZ"
+        },
+        "context_note": null,
+        "telemetry": {
+          "outcome": "ok",
+          "intent": null,
+          "verticals": [],
+          "node_ids": [],
+          "chunks_returned": 0,
+          "stage_ms": {},
+          "prompt_version": null
+        }
+      }
+    },
+    {
+      "name": "session.done, source_levels key not a uuid",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "session.done",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "answer": "Revenue rose.",
+        "telemetry": {
+          "outcome": "ok"
+        },
+        "source_levels": {
+          "x": "A"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "session.done, negative stage time",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "session.done",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "answer": "Revenue rose.",
+        "telemetry": {
+          "outcome": "ok",
+          "stage_ms": {
+            "retrieve": -1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "session.error",
+      "schema": "relay-protocol-v2/orchestrator_to_server",
+      "frame": {
+        "type": "session.error",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "code": "no_nodes"
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "session.error",
+        "session_id": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "code": "no_nodes",
+        "retryable": false
+      }
+    },
+    {
+      "name": "node_config",
+      "schema": "node-protocol-v2/server_to_node",
+      "frame": {
+        "type": "node_config",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "floor": "b",
+        "issuer": "swarm"
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "node_config",
+        "org_id": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "floor": "B",
+        "issuer": "swarm"
+      }
+    },
+    {
+      "name": "node retrieve",
+      "schema": "node-protocol-v2/server_to_node",
+      "frame": {
+        "type": "retrieve",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "query": "q"
+        }
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "grant": "eyJ.x.y",
+        "payload": {
+          "mode": "search",
+          "query": "q",
+          "top_k": 5,
+          "query_type": "search",
+          "verticals": [
+            "text",
+            "code",
+            "tabular"
+          ],
+          "intent": null,
+          "entities": {},
+          "source_mentions": [],
+          "sql": null,
+          "schema_opts": null
+        }
+      }
+    },
+    {
+      "name": "node retrieve, empty grant",
+      "schema": "node-protocol-v2/server_to_node",
+      "frame": {
+        "type": "retrieve",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "grant": "",
+        "payload": {
+          "query": "q"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "manifest_version",
+      "schema": "node-protocol-v2/server_to_node",
+      "frame": {
+        "type": "manifest_version",
+        "version": 7
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "manifest_version",
+        "version": 7
+      }
+    },
+    {
+      "name": "manifest_version, negative version",
+      "schema": "node-protocol-v2/server_to_node",
+      "frame": {
+        "type": "manifest_version",
+        "version": -1
+      },
+      "valid": false
+    },
+    {
+      "name": "manifest_version, no version",
+      "schema": "node-protocol-v2/server_to_node",
+      "frame": {
+        "type": "manifest_version"
+      },
+      "valid": false
+    },
+    {
+      "name": "manifest_version, not an integer",
+      "schema": "node-protocol-v2/server_to_node",
+      "frame": {
+        "type": "manifest_version",
+        "version": 1.5
+      },
+      "valid": false
+    },
+    {
+      "name": "node answer, ok",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "q3.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text"
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "q3.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {}
+          }
+        ],
+        "source_names": [],
+        "error": null,
+        "match_state": null
+      }
+    },
+    {
+      "name": "node answer, busy",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": false,
+        "error": "busy"
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": false,
+        "results": [],
+        "source_names": [],
+        "error": "busy",
+        "match_state": null
+      }
+    },
+    {
+      "name": "node answer, chunk with an unknown field",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "q3.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "node_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node answer, chunk level malformed",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "q3.pdf",
+            "chunk_id": "c1",
+            "level": "1",
+            "vertical": "text"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node answer, match_state match with per-result verdicts",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "match_state": "match",
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/plan.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {
+              "match": "match"
+            }
+          },
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/notes.md",
+            "chunk_id": "c2",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {
+              "match": "weak"
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/plan.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {
+              "match": "match"
+            }
+          },
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/notes.md",
+            "chunk_id": "c2",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {
+              "match": "weak"
+            }
+          }
+        ],
+        "source_names": [],
+        "error": null,
+        "match_state": "match"
+      }
+    },
+    {
+      "name": "node answer, match_state weak",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "match_state": "weak",
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/plan.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {
+              "match": "weak"
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/plan.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {
+              "match": "weak"
+            }
+          }
+        ],
+        "source_names": [],
+        "error": null,
+        "match_state": "weak"
+      }
+    },
+    {
+      "name": "node answer, match_state no_match without results",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "match_state": "no_match",
+        "results": []
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [],
+        "source_names": [],
+        "error": null,
+        "match_state": "no_match"
+      }
+    },
+    {
+      "name": "node answer, no match_state from an older node",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/plan.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text"
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/plan.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text",
+            "metadata": {}
+          }
+        ],
+        "source_names": [],
+        "error": null,
+        "match_state": null
+      }
+    },
+    {
+      "name": "node answer, no_match with a result",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "match_state": "no_match",
+        "results": [
+          {
+            "text": "Revenue rose 4%.",
+            "score": 0.82,
+            "source": "Projects/q3/plan.pdf",
+            "chunk_id": "c1",
+            "level": "B",
+            "vertical": "text"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node answer, no_match with source_names",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "match_state": "no_match",
+        "source_names": [
+          "Projects/q3/plan.pdf"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node answer, match_state on a failed answer",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": false,
+        "error": "busy",
+        "match_state": "weak"
+      },
+      "valid": false
+    },
+    {
+      "name": "node answer, match_state outside the set",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "match_state": "maybe",
+        "results": []
+      },
+      "valid": false
+    },
+    {
+      "name": "node answer, unknown top-level field",
+      "schema": "node-protocol-v2/node_to_server",
+      "frame": {
+        "type": "retrieve_response",
+        "request_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "ok": true,
+        "results": [],
+        "verdict": "match"
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "files": {
+              ".pdf": 3,
+              ".md": 1
+            }
+          },
+          {
+            "lo": "BA",
+            "hi": "m",
+            "files": {
+              "other": 2
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "files": {
+              ".pdf": 3,
+              ".md": 1
+            }
+          },
+          {
+            "lo": "BA",
+            "hi": "M",
+            "files": {
+              "other": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "node_stats, no files",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": []
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "node_stats",
+        "bands": []
+      }
+    },
+    {
+      "name": "node_stats, one level per band",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {
+              ".csv": 0
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {
+              ".csv": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "node_stats, bands overlap",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "C",
+            "files": {}
+          },
+          {
+            "lo": "C",
+            "hi": "D",
+            "files": {}
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, bands descend",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "C",
+            "hi": "D",
+            "files": {}
+          },
+          {
+            "lo": "A",
+            "hi": "B",
+            "files": {}
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, AC is below B (scores, not letters)",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "AC",
+            "hi": "AC",
+            "files": {}
+          },
+          {
+            "lo": "B",
+            "hi": "B",
+            "files": {}
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "v": 2,
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "AC",
+            "hi": "AC",
+            "files": {}
+          },
+          {
+            "lo": "B",
+            "hi": "B",
+            "files": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "node_stats, B then AC descends",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "B",
+            "hi": "B",
+            "files": {}
+          },
+          {
+            "lo": "AC",
+            "hi": "AC",
+            "files": {}
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, hi below lo",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "C",
+            "hi": "A",
+            "files": {}
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, nine bands",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {}
+          },
+          {
+            "lo": "B",
+            "hi": "B",
+            "files": {}
+          },
+          {
+            "lo": "C",
+            "hi": "C",
+            "files": {}
+          },
+          {
+            "lo": "D",
+            "hi": "D",
+            "files": {}
+          },
+          {
+            "lo": "E",
+            "hi": "E",
+            "files": {}
+          },
+          {
+            "lo": "F",
+            "hi": "F",
+            "files": {}
+          },
+          {
+            "lo": "G",
+            "hi": "G",
+            "files": {}
+          },
+          {
+            "lo": "H",
+            "hi": "H",
+            "files": {}
+          },
+          {
+            "lo": "I",
+            "hi": "I",
+            "files": {}
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, a file name instead of a type",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {
+              "q3.pdf": 1
+            }
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, upper-case extension",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {
+              ".PDF": 1
+            }
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, a type with a newline",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {
+              ".pdf\n": 1
+            }
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, negative count",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {
+              ".pdf": -1
+            }
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, 65 types",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "A",
+            "files": {
+              ".t0": 1,
+              ".t1": 1,
+              ".t2": 1,
+              ".t3": 1,
+              ".t4": 1,
+              ".t5": 1,
+              ".t6": 1,
+              ".t7": 1,
+              ".t8": 1,
+              ".t9": 1,
+              ".t10": 1,
+              ".t11": 1,
+              ".t12": 1,
+              ".t13": 1,
+              ".t14": 1,
+              ".t15": 1,
+              ".t16": 1,
+              ".t17": 1,
+              ".t18": 1,
+              ".t19": 1,
+              ".t20": 1,
+              ".t21": 1,
+              ".t22": 1,
+              ".t23": 1,
+              ".t24": 1,
+              ".t25": 1,
+              ".t26": 1,
+              ".t27": 1,
+              ".t28": 1,
+              ".t29": 1,
+              ".t30": 1,
+              ".t31": 1,
+              ".t32": 1,
+              ".t33": 1,
+              ".t34": 1,
+              ".t35": 1,
+              ".t36": 1,
+              ".t37": 1,
+              ".t38": 1,
+              ".t39": 1,
+              ".t40": 1,
+              ".t41": 1,
+              ".t42": 1,
+              ".t43": 1,
+              ".t44": 1,
+              ".t45": 1,
+              ".t46": 1,
+              ".t47": 1,
+              ".t48": 1,
+              ".t49": 1,
+              ".t50": 1,
+              ".t51": 1,
+              ".t52": 1,
+              ".t53": 1,
+              ".t54": 1,
+              ".t55": 1,
+              ".t56": 1,
+              ".t57": 1,
+              ".t58": 1,
+              ".t59": 1,
+              ".t60": 1,
+              ".t61": 1,
+              ".t62": 1,
+              ".t63": 1,
+              ".t64": 1
+            }
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_stats, an extra field",
+      "schema": "node-protocol-v2/node_stats",
+      "frame": {
+        "type": "node_stats",
+        "bands": [],
+        "names": [
+          "q3.pdf"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_profile",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "centroids": [
+              "AAAAAA",
+              "_-_-_-"
+            ]
+          },
+          {
+            "lo": "BA",
+            "hi": "m",
+            "centroids": [
+              "AAAAAA"
+            ]
+          }
+        ]
+      },
+      "valid": true,
+      "parsed": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "centroids": [
+              "AAAAAA",
+              "_-_-_-"
+            ]
+          },
+          {
+            "lo": "BA",
+            "hi": "M",
+            "centroids": [
+              "AAAAAA"
+            ]
+          }
+        ],
+        "v": 2
+      }
+    },
+    {
+      "name": "node_profile, nothing to say",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": []
+      },
+      "valid": true,
+      "parsed": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "v": 2,
+        "bands": []
+      }
+    },
+    {
+      "name": "node_profile, too many centroids",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "centroids": [
+              "AAAAAA",
+              "AAAAAA",
+              "AAAAAA",
+              "AAAAAA",
+              "AAAAAA"
+            ]
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_profile, an empty band",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "centroids": []
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_profile, a centroid of another dimension",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "centroids": [
+              "AAAA"
+            ]
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_profile, not base64url",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "centroids": [
+              "AAAAA="
+            ]
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_profile, bands overlap",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "C",
+            "centroids": [
+              "AAAAAA"
+            ]
+          },
+          {
+            "lo": "B",
+            "hi": "D",
+            "centroids": [
+              "AAAAAA"
+            ]
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "node_profile, text in a band",
+      "schema": "node-protocol-v2/node_profile",
+      "frame": {
+        "type": "node_profile",
+        "model": "BAAI/bge-small-en-v1.5",
+        "dimension": 4,
+        "bands": [
+          {
+            "lo": "A",
+            "hi": "B",
+            "centroids": [
+              "AAAAAA"
+            ],
+            "terms": [
+              "acme"
+            ]
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "grant claims",
+      "schema": "node-protocol-v2/grant_claims",
+      "frame": {
+        "iss": "swarm",
+        "aud": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "org": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "sub": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+        "lvl": "AC",
+        "sid": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "jti": "abc",
+        "iat": 1760000000,
+        "nbf": 1760000000,
+        "exp": 1760000300
+      },
+      "valid": true,
+      "parsed": {
+        "iss": "swarm",
+        "aud": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "org": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "sub": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+        "lvl": "AC",
+        "sid": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "jti": "abc",
+        "iat": 1760000000,
+        "nbf": 1760000000,
+        "exp": 1760000300
+      }
+    },
+    {
+      "name": "grant claims, missing exp",
+      "schema": "node-protocol-v2/grant_claims",
+      "frame": {
+        "iss": "swarm",
+        "aud": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "org": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "sub": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+        "lvl": "AC",
+        "sid": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "jti": "abc",
+        "iat": 1760000000,
+        "nbf": 1760000000
+      },
+      "valid": false
+    },
+    {
+      "name": "grant claims, aud not a uuid",
+      "schema": "node-protocol-v2/grant_claims",
+      "frame": {
+        "iss": "swarm",
+        "aud": "node-1",
+        "org": "0b9f5a2e-6c1d-4a8e-9f3b-2d7c4e1a5b60",
+        "sub": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+        "lvl": "AC",
+        "sid": "5e2c8b1a-3f4d-4e6a-8b9c-7d1e2f3a4b5c",
+        "jti": "abc",
+        "iat": 1760000000,
+        "nbf": 1760000000,
+        "exp": 1760000300
+      },
+      "valid": false
+    }
+  ]
+}

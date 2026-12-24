@@ -1,0 +1,390 @@
+{
+  "generatedBy": "brand/src/build.mjs",
+  "assets": [
+    {
+      "path": "dist/fonts.css",
+      "format": "css",
+      "use": "Font faces for client/ and site/"
+    },
+    {
+      "path": "dist/tailwind-theme.css",
+      "format": "css",
+      "use": "Tailwind v4 theme for client/ and site/"
+    },
+    {
+      "path": "dist/tokens.css",
+      "format": "css",
+      "use": "CSS variables for client/ and site/"
+    },
+    {
+      "path": "fonts/FiraCode-OFL.txt",
+      "format": "txt",
+      "use": "Font licence"
+    },
+    {
+      "path": "fonts/FiraCode-Variable.woff2",
+      "format": "woff2",
+      "use": "Code and file names (SIL OFL)"
+    },
+    {
+      "path": "fonts/SchibstedGrotesk-Bold.ttf",
+      "format": "ttf",
+      "use": "Source for the outlined wordmark"
+    },
+    {
+      "path": "fonts/SchibstedGrotesk-OFL.txt",
+      "format": "txt",
+      "use": "Font licence"
+    },
+    {
+      "path": "fonts/SchibstedGrotesk-Variable.woff2",
+      "format": "woff2",
+      "use": "UI and display type (SIL OFL)"
+    },
+    {
+      "path": "icons/linux/1024x1024.png",
+      "format": "png",
+      "size": "1024x1024",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/128x128.png",
+      "format": "png",
+      "size": "128x128",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/16x16.png",
+      "format": "png",
+      "size": "16x16",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/24x24.png",
+      "format": "png",
+      "size": "24x24",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/256x256.png",
+      "format": "png",
+      "size": "256x256",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/32x32.png",
+      "format": "png",
+      "size": "32x32",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/48x48.png",
+      "format": "png",
+      "size": "48x48",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/512x512.png",
+      "format": "png",
+      "size": "512x512",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/linux/64x64.png",
+      "format": "png",
+      "size": "64x64",
+      "use": "Linux app icon"
+    },
+    {
+      "path": "icons/macos/icon.icns",
+      "format": "icns",
+      "use": "macOS app icon, for when macOS ships"
+    },
+    {
+      "path": "icons/source/app-icon.svg",
+      "format": "svg",
+      "use": "App icon master"
+    },
+    {
+      "path": "icons/tray/ink-16.png",
+      "format": "png",
+      "size": "16x16",
+      "use": "Tray icon on light panels"
+    },
+    {
+      "path": "icons/tray/ink-22.png",
+      "format": "png",
+      "size": "22x22",
+      "use": "Tray icon on light panels"
+    },
+    {
+      "path": "icons/tray/ink-24.png",
+      "format": "png",
+      "size": "24x24",
+      "use": "Tray icon on light panels"
+    },
+    {
+      "path": "icons/tray/ink-32.png",
+      "format": "png",
+      "size": "32x32",
+      "use": "Tray icon on light panels"
+    },
+    {
+      "path": "icons/tray/ink-48.png",
+      "format": "png",
+      "size": "48x48",
+      "use": "Tray icon on light panels"
+    },
+    {
+      "path": "icons/tray/trayTemplate.png",
+      "format": "png",
+      "size": "16x16",
+      "use": "macOS menu bar icon"
+    },
+    {
+      "path": "icons/tray/trayTemplate@2x.png",
+      "format": "png",
+      "size": "32x32",
+      "use": "macOS menu bar icon, retina"
+    },
+    {
+      "path": "icons/tray/white-16.png",
+      "format": "png",
+      "size": "16x16",
+      "use": "Tray icon on dark panels"
+    },
+    {
+      "path": "icons/tray/white-22.png",
+      "format": "png",
+      "size": "22x22",
+      "use": "Tray icon on dark panels"
+    },
+    {
+      "path": "icons/tray/white-24.png",
+      "format": "png",
+      "size": "24x24",
+      "use": "Tray icon on dark panels"
+    },
+    {
+      "path": "icons/tray/white-32.png",
+      "format": "png",
+      "size": "32x32",
+      "use": "Tray icon on dark panels"
+    },
+    {
+      "path": "icons/tray/white-48.png",
+      "format": "png",
+      "size": "48x48",
+      "use": "Tray icon on dark panels"
+    },
+    {
+      "path": "icons/windows/icon.ico",
+      "format": "ico",
+      "use": "Windows app and installer icon"
+    },
+    {
+      "path": "illustrations/no-chats-dark.svg",
+      "format": "svg",
+      "use": "Ask with no conversations"
+    },
+    {
+      "path": "illustrations/no-chats-light.svg",
+      "format": "svg",
+      "use": "Ask with no conversations"
+    },
+    {
+      "path": "illustrations/no-files-dark.svg",
+      "format": "svg",
+      "use": "Knowledge with no files"
+    },
+    {
+      "path": "illustrations/no-files-light.svg",
+      "format": "svg",
+      "use": "Knowledge with no files"
+    },
+    {
+      "path": "illustrations/no-nodes-dark.svg",
+      "format": "svg",
+      "use": "Workspace with no nodes"
+    },
+    {
+      "path": "illustrations/no-nodes-light.svg",
+      "format": "svg",
+      "use": "Workspace with no nodes"
+    },
+    {
+      "path": "illustrations/not-found-dark.svg",
+      "format": "svg",
+      "use": "Page not found"
+    },
+    {
+      "path": "illustrations/not-found-light.svg",
+      "format": "svg",
+      "use": "Page not found"
+    },
+    {
+      "path": "illustrations/offline-dark.svg",
+      "format": "svg",
+      "use": "Connection lost"
+    },
+    {
+      "path": "illustrations/offline-light.svg",
+      "format": "svg",
+      "use": "Connection lost"
+    },
+    {
+      "path": "logos/logo-dark.png",
+      "format": "png",
+      "size": "640x151",
+      "use": "Logo where SVG isn't accepted, dark"
+    },
+    {
+      "path": "logos/logo-dark.svg",
+      "format": "svg",
+      "use": "Logo on dark backgrounds"
+    },
+    {
+      "path": "logos/logo-ink.svg",
+      "format": "svg",
+      "use": "One-colour logo for print"
+    },
+    {
+      "path": "logos/logo-light.png",
+      "format": "png",
+      "size": "640x151",
+      "use": "Logo where SVG isn't accepted, light"
+    },
+    {
+      "path": "logos/logo-light.svg",
+      "format": "svg",
+      "use": "Logo on light backgrounds"
+    },
+    {
+      "path": "logos/logo-white.svg",
+      "format": "svg",
+      "use": "One-colour logo on plum or photos"
+    },
+    {
+      "path": "logos/mark-ink.svg",
+      "format": "svg",
+      "use": "One-colour mark for print and stamps"
+    },
+    {
+      "path": "logos/mark-marigold.svg",
+      "format": "svg",
+      "use": "Mark on dark backgrounds"
+    },
+    {
+      "path": "logos/mark-plum.svg",
+      "format": "svg",
+      "use": "Mark on light backgrounds"
+    },
+    {
+      "path": "logos/mark-small-marigold.svg",
+      "format": "svg",
+      "use": "Mark under 32 px, dark backgrounds"
+    },
+    {
+      "path": "logos/mark-small-plum.svg",
+      "format": "svg",
+      "use": "Mark under 32 px, light backgrounds"
+    },
+    {
+      "path": "logos/mark-white.svg",
+      "format": "svg",
+      "use": "One-colour mark on plum or photos"
+    },
+    {
+      "path": "web/apple-touch-icon.png",
+      "format": "png",
+      "size": "180x180",
+      "use": "iOS home screen"
+    },
+    {
+      "path": "web/favicon.ico",
+      "format": "ico",
+      "use": "Fallback tab icon"
+    },
+    {
+      "path": "web/favicon.svg",
+      "format": "svg",
+      "use": "Browser tab icon"
+    },
+    {
+      "path": "web/icon-192.png",
+      "format": "png",
+      "size": "192x192",
+      "use": "PWA icon"
+    },
+    {
+      "path": "web/icon-512.png",
+      "format": "png",
+      "size": "512x512",
+      "use": "PWA icon"
+    },
+    {
+      "path": "web/icon-maskable-512.png",
+      "format": "png",
+      "size": "512x512",
+      "use": "PWA icon for masked launchers"
+    },
+    {
+      "path": "web/social-1200x630.png",
+      "format": "png",
+      "size": "1200x630",
+      "use": "Link previews"
+    }
+  ],
+  "planned": [
+    {
+      "name": "Hero image",
+      "use": "Landing page",
+      "due": "Phase 8"
+    },
+    {
+      "name": "Feature images",
+      "use": "Landing page",
+      "due": "Phase 8"
+    },
+    {
+      "name": "Product screenshots",
+      "use": "Landing page and docs",
+      "due": "Phase 9, from the real screens"
+    },
+    {
+      "name": "Mesh background",
+      "use": "Landing page",
+      "due": "Phase 8"
+    },
+    {
+      "name": "Windows installer graphics",
+      "use": "Installer",
+      "due": "Phase 9"
+    },
+    {
+      "name": "macOS DMG background",
+      "use": "Installer",
+      "due": "When macOS ships"
+    },
+    {
+      "name": "Docs images",
+      "use": "Docs",
+      "due": "Phase 8"
+    },
+    {
+      "name": "Pricing visuals",
+      "use": "Pricing page",
+      "due": "Phase 8"
+    },
+    {
+      "name": "Email header",
+      "use": "Customer emails",
+      "due": "Phase 3"
+    },
+    {
+      "name": "Store graphics",
+      "use": "App stores",
+      "due": "When mobile ships"
+    }
+  ]
+}

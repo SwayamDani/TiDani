@@ -1,0 +1,205 @@
+{
+  "_comment": "Access tokens (server/src/services/auth.py; cloud/packages/crypto/src/access.ts): EdDSA JWTs with header {alg,kid,typ}. `keys`: Ed25519 private keys as hex seeds; `jwks`: the published set (ak-unpublished is not in it). `verify`: each token checked against `jwks` and `context` (issuer, leeway). Outcomes: ok (with the claims), expired (detail 'Token expired'), not_access (detail 'Not an access token'), unknown_key (refresh the key set; then refused), refused (detail 'Invalid or malformed token'). The epoch is the server's check against the account and is not part of these vectors: every claimed epoch is 0. Valid tokens expire in 2100.",
+  "keys": {
+    "ak-a": {
+      "seed": "4f3c2b1a09f8e7d6c5b4a3928170f6e5d4c3b2a1908f7e6d5c4b3a2918071625",
+      "jwk": {
+        "x": "fhcdAVbU6xhN5meJs3s_IzXgKe8W71Y7Y27U0hQMTqI",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "ak-a",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    },
+    "ak-b": {
+      "seed": "9a8b7c6d5e4f30211203f4e5d6c7b8a99a8b7c6d5e4f30211203f4e5d6c7b8a9",
+      "jwk": {
+        "x": "n8QTw5xvgs6eK7cZ8t7akcjb3QyX5EVpiNlURwXbc8o",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "ak-b",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    },
+    "ak-unpublished": {
+      "seed": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+      "jwk": {
+        "x": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "ak-unpublished",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    }
+  },
+  "jwks": {
+    "keys": [
+      {
+        "x": "fhcdAVbU6xhN5meJs3s_IzXgKe8W71Y7Y27U0hQMTqI",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "ak-a",
+        "alg": "EdDSA",
+        "use": "sig"
+      },
+      {
+        "x": "n8QTw5xvgs6eK7cZ8t7akcjb3QyX5EVpiNlURwXbc8o",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "ak-b",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    ]
+  },
+  "verify": {
+    "context": {
+      "issuer": "swarm-server",
+      "leeway_seconds": 30
+    },
+    "cases": [
+      {
+        "name": "member",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.mFIq6HDgmNJ-qkJj5_qjfNA3QbU8kR10gIb0sbzrxpVTIbBcyzHWyRsCFkJU2y5YtmNaTT8E5GgjqUz8zmN4Bg",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "email": "alice@example.com",
+          "role": "member",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "orchestrator_id": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "jur": "default",
+          "epoch": 0,
+          "type": "access",
+          "iat": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "node",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6InVzZXIiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJvcmNoZXN0cmF0b3JfaWQiOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJqdXIiOiJkZWZhdWx0IiwiZXBvY2giOjAsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMCwibm9kZV9uYW1lIjoibGFwdG9wIiwibm9kZV9pZCI6IjViNmM3ZDhlLTlmMGEtNGIxYy04ZDJlLTNmNGE1YjZjN2Q4ZSJ9.8Rgu2lJfkMwbfnO-88L4591HWwSTESK1E2DPUh3vS81HjTfHqJwifuPNUV-LfaNEZp1j32RG1j127BELtf3UCg",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "email": "alice@example.com",
+          "role": "user",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "orchestrator_id": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "jur": "default",
+          "epoch": 0,
+          "type": "access",
+          "iat": 1767225600,
+          "exp": 4102444800,
+          "node_name": "laptop",
+          "node_id": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e"
+        }
+      },
+      {
+        "name": "superadmin, no account and no workspace",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiJ0ZXN0YWRtaW4iLCJlbWFpbCI6InRlc3RhZG1pbiIsInJvbGUiOiJzdXBlcmFkbWluIiwib3JnIjpudWxsLCJvcmNoZXN0cmF0b3JfaWQiOm51bGwsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.tc2juFtbI5t-LVn1JDW6KSrdAQqwM_lJXVbrnkrgz_afFs3-ExzqqZ28TLvLMoAhs-41ryyg-TxMYvdrOf4dCA",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "sub": "testadmin",
+          "email": "testadmin",
+          "role": "superadmin",
+          "org": null,
+          "orchestrator_id": null,
+          "jur": "default",
+          "epoch": 0,
+          "type": "access",
+          "iat": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "signed by the second published key",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.VposFRKRQ_E6L-zvntdxCC1uYbOltB393aa_zTAHHDODSoqULcsf5uNZWEVW-NjZQKzstuAkMnw17Px82q9hBA",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "email": "alice@example.com",
+          "role": "member",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "orchestrator_id": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "jur": "default",
+          "epoch": 0,
+          "type": "access",
+          "iat": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "expired",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo5NzgzMDcyMDB9.HpP7FxZbwT3lZk-5F7yfwjnmoY_zvEPvgmpEaViGRA7SFMVfjLvvby3DANQAZsnsNfFzzU-eqfeou-UV1WtmDg",
+        "outcome": "expired"
+      },
+      {
+        "name": "another issuer",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzb21lb25lLWVsc2UiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.FEMKRuQK8CTn3TEhzC_4r4GV1zSlaJ5xvsrmTW0gXCxqMzEizG2iIdYmHPBYuQ8-BVrw88Xxxvr_4p0NM5kqBA",
+        "outcome": "refused"
+      },
+      {
+        "name": "a refresh type",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6InJlZnJlc2giLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.KOmEit7OVnS8qEH3Eqair9urIcsDG9HpIZRkfDg-1F7ormjHVZC-MWZ3S9aimfMtNRJTKljfhfREh4BdcWpyDA",
+        "outcome": "not_access"
+      },
+      {
+        "name": "an unpublished kid",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLXVucHVibGlzaGVkIiwidHlwIjoiSldUIn0.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.8R5MrpGbqquzQBgVmrNVbSBcqaUQ6dqeE-Daa0-qRAUilUjM_vZxBEoj9Ae4fSq_K6QcyH389thZpr2RacWMCw",
+        "outcome": "unknown_key"
+      },
+      {
+        "name": "a published kid, signed by another key",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.uaccNzBRrxK8FKoTeM3rD55YiW2UQiwhlS2DPXu83bZyWx8RMGvl_5VrJn11f6XJY9Cye4D-WzEuylg551PaCQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "HS256",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.lbUThlE0qYQltT_kzBJLOxVzs00-BlmrFO08Ls36nEA",
+        "outcome": "refused"
+      },
+      {
+        "name": "alg none",
+        "token": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.",
+        "outcome": "refused"
+      },
+      {
+        "name": "no kid",
+        "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.s13FiAl-OB-kSsqJ5BUcrKIWvOi4TyUQi52BfkZLom7zT-VHwKwVquGhTbKSXhxJrG2EJixNxxbXHzj5oO9EBw",
+        "outcome": "refused"
+      },
+      {
+        "name": "no email",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJyb2xlIjoibWVtYmVyIiwib3JnIjoiNmYxYzJhNGUtOGIzZC00YzVlLTlmNzAtMWEyYjNjNGQ1ZTZmIiwib3JjaGVzdHJhdG9yX2lkIjoiNmYxYzJhNGUtOGIzZC00YzVlLTlmNzAtMWEyYjNjNGQ1ZTZmIiwianVyIjoiZGVmYXVsdCIsImVwb2NoIjowLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.XJQql3FS8uwoH2LJBxJdB0l7uAOra85EzYyUsQs544KSDkdJU8m82xOxbWrSvPpTA6LKFurnmFhongErojqgCQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "no epoch",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.DS6zDzvsdTAqgDBogpy4CmbNB63k3YhKpYVgvqm_i634xnwCvoCzE1CExp-9OsHNr2VwNCITl_u5G_ysNRGRAw",
+        "outcome": "refused"
+      },
+      {
+        "name": "no exp",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6Im1lbWJlciIsIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsIm9yY2hlc3RyYXRvcl9pZCI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsImp1ciI6ImRlZmF1bHQiLCJlcG9jaCI6MCwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc2NzIyNTYwMH0._ZO4of_RXpfjMZLHMl2bcBSrD2t6lw3d8T1wooVxSHZrGNBoCjPnwjYDRkbJpazTSkI7x_4zvLDeNd-n2GenBA",
+        "outcome": "refused"
+      },
+      {
+        "name": "a tampered payload",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwicm9sZSI6InN1cGVyYWRtaW4iLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJvcmNoZXN0cmF0b3JfaWQiOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJqdXIiOiJkZWZhdWx0IiwiZXBvY2giOjAsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.mFIq6HDgmNJ-qkJj5_qjfNA3QbU8kR10gIb0sbzrxpVTIbBcyzHWyRsCFkJU2y5YtmNaTT8E5GgjqUz8zmN4Bg",
+        "outcome": "refused"
+      },
+      {
+        "name": "not a JWT",
+        "token": "not-a-jwt",
+        "outcome": "refused"
+      }
+    ]
+  }
+}

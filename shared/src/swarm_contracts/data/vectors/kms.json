@@ -1,0 +1,160 @@
+{
+  "_comment": "The KMS root (server/src/services/kms.py) and its TypeScript twin @swarm/kms. `encryption_context`: what a KEK of scope at version is wrapped under (org_id exactly for org: scopes; the key policy requires it). `arns`: KMS_KEY_ARNS parsed to [region, arn] primary first, and values that must be refused. `sigv4`: KMS JSON requests (POST https://kms.{region}.amazonaws.com/, Content-Type application/x-amz-json-1.1, X-Amz-Target) signed by botocore's SigV4Auth at amz_date; the expected headers are what any signer must add.",
+  "encryption_context": [
+    {
+      "scope": "platform",
+      "version": 1,
+      "context": {
+        "scope": "platform",
+        "kek_version": "1"
+      }
+    },
+    {
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "version": 1,
+      "context": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "kek_version": "1",
+        "org_id": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f"
+      }
+    },
+    {
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "version": 12,
+      "context": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "kek_version": "12",
+        "org_id": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f"
+      }
+    }
+  ],
+  "arns": {
+    "valid": [
+      {
+        "value": "arn:aws:kms:us-east-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab",
+        "keys": [
+          [
+            "us-east-1",
+            "arn:aws:kms:us-east-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab"
+          ]
+        ]
+      },
+      {
+        "value": "arn:aws:kms:us-east-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab, arn:aws:kms:eu-west-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab",
+        "keys": [
+          [
+            "us-east-1",
+            "arn:aws:kms:us-east-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab"
+          ],
+          [
+            "eu-west-1",
+            "arn:aws:kms:eu-west-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab"
+          ]
+        ]
+      },
+      {
+        "value": "arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+        "keys": [
+          [
+            "us-west-2",
+            "arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"
+          ]
+        ]
+      },
+      {
+        "value": "arn:aws-us-gov:kms:us-gov-west-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab",
+        "keys": [
+          [
+            "us-gov-west-1",
+            "arn:aws-us-gov:kms:us-gov-west-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab"
+          ]
+        ]
+      }
+    ],
+    "invalid": [
+      {
+        "name": "empty",
+        "value": ""
+      },
+      {
+        "name": "only commas",
+        "value": " , "
+      },
+      {
+        "name": "an alias, not a key",
+        "value": "arn:aws:kms:us-east-1:111122223333:alias/swarm"
+      },
+      {
+        "name": "a bare key id",
+        "value": "mrk-1234abcd12ab34cd56ef1234567890ab"
+      },
+      {
+        "name": "two keys that are not replicas",
+        "value": "arn:aws:kms:us-east-1:111122223333:key/mrk-aaaa, arn:aws:kms:eu-west-1:111122223333:key/mrk-bbbb"
+      },
+      {
+        "name": "two single-region keys",
+        "value": "arn:aws:kms:us-east-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab, arn:aws:kms:eu-west-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"
+      },
+      {
+        "name": "one region twice",
+        "value": "arn:aws:kms:us-east-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab, arn:aws:kms:us-east-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab"
+      },
+      {
+        "name": "a short account",
+        "value": "arn:aws:kms:us-east-1:1111:key/mrk-1234abcd12ab34cd56ef1234567890ab"
+      }
+    ]
+  },
+  "sigv4": [
+    {
+      "name": "decrypt",
+      "region": "us-east-1",
+      "target": "TrentService.Decrypt",
+      "body": "{\"KeyId\": \"arn:aws:kms:us-east-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab\", \"CiphertextBlob\": \"AQID\", \"EncryptionContext\": {\"scope\": \"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\", \"kek_version\": \"1\", \"org_id\": \"6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\"}}",
+      "credentials": {
+        "access_key_id": "AKIDEXAMPLE",
+        "secret_access_key": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY",
+        "session_token": null
+      },
+      "amz_date": "20261020T123456Z",
+      "expected": {
+        "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261020/us-east-1/kms/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=2973177970855e38cf39015a6d9eabf75278bd1bd62426f6d23b3508e8589af7",
+        "x-amz-date": "20261020T123456Z"
+      }
+    },
+    {
+      "name": "encrypt, with a session token, another region",
+      "region": "eu-west-1",
+      "target": "TrentService.Encrypt",
+      "body": "{\"KeyId\": \"arn:aws:kms:eu-west-1:111122223333:key/mrk-1234abcd12ab34cd56ef1234567890ab\", \"Plaintext\": \"AAAA\", \"EncryptionContext\": {\"scope\": \"platform\", \"kek_version\": \"1\"}}",
+      "credentials": {
+        "access_key_id": "ASIAEXAMPLE",
+        "secret_access_key": "secret/with+slashes",
+        "session_token": "FQoGZXIvYXdzEXAMPLE//token=="
+      },
+      "amz_date": "20261020T123456Z",
+      "expected": {
+        "authorization": "AWS4-HMAC-SHA256 Credential=ASIAEXAMPLE/20261020/eu-west-1/kms/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-security-token;x-amz-target, Signature=52ec9c8c34ba57559a67e15ff020221f8d978acc81bfe7954a23ccc1945ad910",
+        "x-amz-date": "20261020T123456Z",
+        "x-amz-security-token": "FQoGZXIvYXdzEXAMPLE//token=="
+      }
+    },
+    {
+      "name": "non-ASCII body",
+      "region": "us-east-1",
+      "target": "TrentService.Decrypt",
+      "body": "{\"Note\": \"é✓\"}",
+      "credentials": {
+        "access_key_id": "AKIDEXAMPLE",
+        "secret_access_key": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY",
+        "session_token": null
+      },
+      "amz_date": "20260102T030405Z",
+      "expected": {
+        "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20260102/us-east-1/kms/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=ee834b73be2603b3fc9508ae13d4780cf52095bd86afc3db13359500333221a6",
+        "x-amz-date": "20260102T030405Z"
+      }
+    }
+  ]
+}

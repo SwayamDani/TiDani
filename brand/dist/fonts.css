@@ -1,0 +1,13 @@
+/* Self-hosted, so no customer's browser calls a font service. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../fonts/SchibstedGrotesk-Variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: url("../fonts/FiraCode-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}

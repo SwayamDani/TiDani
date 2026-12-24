@@ -1,0 +1,152 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/pages/PageHero.astro";
+import Icon from "../components/pages/Icon.astro";
+import GlowCard from "../components/GlowCard.astro";
+import Reveal from "../components/Reveal.astro";
+import Backdrop from "../components/Backdrop.astro";
+import { organizationLd } from "../data/jsonld";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { SECURITY_EMAIL, SUPPORT_EMAIL } from "../data/legal";
+
+const title = "How TiDani handles your data";
+const description =
+  "Privacy in plain words: what stays on your computers, what TiDani stores and for how long, who can see what, how it is protected and where it is hosted.";
+
+const STORED = [
+  { what: "Your account", detail: "Email, name, and a one-way scrambled form of your password (a hash).", why: "To sign you in", how: "Until you delete the account, plus 30 days to change your mind" },
+  { what: "Your chat history", detail: "Questions, answers, the file paths of cited sources, and short excerpts from deep-mode answers.", why: "So you can come back to a conversation", how: "Until you delete the conversation or your account. Deleting a conversation is permanent." },
+  { what: "The latest answer", detail: "The finished answer with short snippets of its sources.", why: "So an answer survives a dropped connection", how: "10 minutes" },
+  { what: "Usage records", detail: "Who asked, when, whether it worked, a one or two word topic, and which computers answered. Never the question or the answer.", why: "Admin insight and fixing problems", how: "Detailed records up to 400 days; hourly counts per person until an admin clears them or the workspace is deleted" },
+  { what: "Security log", detail: "Account and admin actions, such as changing someone's access. No questions or answers.", why: "Safety, and proof of who changed what", how: "At least 7 years, also after deletion" },
+  { what: "Computer descriptions", detail: "File-type counts and routing summaries worked out from the shared files: averages, and coded lists of distinctive words and file names. No passages of text.", why: "To pick which computers to ask", how: "Until removed, at the latest until the workspace is deleted" },
+  { what: "Workspace details", detail: "People, roles, access levels, teams, computer names, and the access rules admins write.", why: "To run your workspace", how: "Until removed, at the latest until the workspace is deleted" },
+  { what: "Technical logs", detail: "Request addresses, identifiers and error codes.", why: "To keep the service running", how: "About 7 days" },
+  { what: "Backups", detail: "Our hosting provider's copies of earlier data.", why: "To recover from failures", how: "About 30 more days after something is deleted" },
+];
+
+const CARDS = [
+  { icon: "users", title: "Who can see what", text: "The TiDani app on a colleague's computer receives the text of your question when that computer may hold the answer. It sends back only passages you are allowed to see. Workspace admins see people, activity counts and the one or two word topic of each question, per person. They do not see questions, answers or chat history." },
+  { icon: "lock", title: "How it is protected", text: "Your account, chat history and access rules are encrypted with keys unique to your workspace. Those keys are protected by a master key in Amazon's key service (AWS KMS), and every use of it is logged. This is industry-standard encryption, but not end-to-end: we manage the keys so the service can work for you, which means TiDani can technically decrypt what it stores. Names of workspaces, teams and computers, usage records and computer descriptions are not encrypted with your workspace keys." },
+  { icon: "laptop", title: "Your computer's description", text: "Each computer that shares documents sends counts of its files by type and routing summaries: a few averages of the numbers our search model works out for its passages, and two coded lists, of distinctive words and of file names. The lists are scrambled with your workspace's key: TiDani can check whether a given word or file name is on a computer, but cannot read the lists back. No passages of text are sent this way. It is sent automatically, and the app has no switch to turn it off yet." },
+  { icon: "mic", title: "Voice and Google Drive", text: "Voice questions are turned into text by our own speech model, and the recording is not stored. Google Drive is connected read-only: files pass through our servers to your computer and are not stored by us. We keep the access token and the synced file names encrypted, and your Google email address." },
+  { icon: "cloud", title: "Where it is hosted", text: "Your data is hosted in the United States by default. Encryption keys are held in AWS US East, with a copy in Europe. EU-only hosting is not available yet." },
+  { icon: "server", title: "Who helps us run it", text: "Cloudflare for hosting and storage (questions, passages and answers pass through its servers while an answer is made), Amazon Web Services for encryption keys, Resend for email, Google if you use Google sign-in or Drive, and Sentry for error reports that contain no content. This website counts page views with Cloudflare Web Analytics." },
+] as const;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    url: `${SITE_URL}/privacy`,
+    inLanguage: "en",
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  },
+  organizationLd,
+];
+---
+<Base title={`${title} | ${SITE_NAME}`} description={description} path="/privacy" jsonLd={jsonLd} headerTone="dark">
+  <PageHero
+    kicker="Privacy, in plain words"
+    title="AI which stays private."
+    accent="Here is exactly how."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Privacy" }]}
+  >
+    <Fragment slot="strap">We would rather tell you precisely what we do than promise something vague. This page covers what stays on your computers, what we store, who can see it, and for how long. The legal version is our <a href="/privacy-policy">privacy policy</a>.</Fragment>
+  </PageHero>
+
+  <div class="wrap pv-layout">
+    <nav class="pv-nav" aria-label="On this page" data-spy>
+      <p class="pv-nav-t">On this page</p>
+      <ol>
+        <li><a href="#pv-where">Where your data lives</a></li>
+        <li><a href="#pv-never">What we never do</a></li>
+        <li><a href="#pv-stored">What we store, and for how long</a></li>
+        <li><a href="#pv-details">Who sees it and how it is protected</a></li>
+        <li><a href="#pv-q">Questions about your data?</a></li>
+      </ol>
+    </nav>
+
+    <div class="pv-main">
+      <section aria-labelledby="pv-where" class="pv-sec">
+        <h2 class="h2 pv-h" id="pv-where">Where your data lives</h2>
+        <ol class="flow" data-play>
+          <li class="zone zone-you reveal">
+            <span class="zone-ico"><Icon name="laptop" /></span>
+            <strong>On your computers</strong>
+            <span>Your files, and the search index built from them. They are never uploaded to us.</span>
+          </li>
+          <li class="flow-link" aria-hidden="true"><span class="rail"></span><span class="pk pk-1"></span><span class="pk pk-2"></span><span class="pk pk-3"></span><span class="lk"><Icon name="lock" /></span></li>
+          <li class="zone zone-mid reveal">
+            <span class="zone-ico"><Icon name="server" /></span>
+            <strong>Passing through</strong>
+            <span>When someone asks, the question goes to the computers that may hold the answer. The matching passages travel encrypted to our servers and our AI model, and are used for that answer.</span>
+          </li>
+          <li class="flow-link" aria-hidden="true"><span class="rail"></span><span class="pk pk-1"></span><span class="pk pk-2"></span><span class="pk pk-3"></span></li>
+          <li class="zone zone-kept reveal">
+            <span class="zone-ico"><Icon name="db" /></span>
+            <strong>Stored for you</strong>
+            <span>Your account and your chat history, encrypted with keys unique to your workspace, plus the usage records and descriptions listed below.</span>
+          </li>
+        </ol>
+        <p class="muted pv-note">Passages are not kept after the answer, with two small exceptions: the finished answer with short snippets is kept for 10 minutes in case your connection drops, and answers made in deep mode keep short excerpts in your chat history so later questions in the conversation can build on them.</p>
+      </section>
+
+      <section aria-labelledby="pv-never" class="pv-sec">
+        <h2 class="h2 pv-h" id="pv-never">What we never do</h2>
+        <Reveal as="ul" class="never" stagger={80}>
+          <li class="reveal"><span class="never-x"><Icon name="x" /></span>Train AI on your data</li>
+          <li class="reveal"><span class="never-x"><Icon name="x" /></span>Sell your data</li>
+          <li class="reveal"><span class="never-x"><Icon name="x" /></span>Send your questions to outside AI services</li>
+          <li class="reveal"><span class="never-x"><Icon name="x" /></span>Upload your files or their index</li>
+        </Reveal>
+        <p class="muted pv-note">Our AI models run on hardware operated by TiDani. To route questions well, we keep simple statistics inside your own workspace, such as which computers tend to hold the answers to which kinds of question. They are never shared with other workspaces.</p>
+      </section>
+
+      <section aria-labelledby="pv-stored" class="pv-sec">
+        <h2 class="h2 pv-h" id="pv-stored">What we store, and for how long</h2>
+        <Reveal variant="fade">
+          <table class="rt">
+            <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead>
+            <tbody>
+              {STORED.map((r) => (
+                <tr>
+                  <th scope="row"><strong>{r.what}</strong><span class="rt-detail">{r.detail}</span></th>
+                  <td data-label="Why">{r.why}</td>
+                  <td data-label="How long">{r.how}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Reveal>
+      </section>
+
+      <section class="pv-sec" id="pv-details" aria-label="Who sees it and how it is protected">
+        <Reveal class="pv-two" stagger={90}>
+          {CARDS.map((c) => (
+            <GlowCard class="reveal pv-card">
+              <span class="card-ico"><Icon name={c.icon} /></span>
+              <h3>{c.title}</h3>
+              <p class="muted">{c.text}</p>
+            </GlowCard>
+          ))}
+        </Reveal>
+      </section>
+
+      <section class="pv-cta has-backdrop theme-dark" aria-labelledby="pv-q">
+        <Backdrop mesh grain />
+        <div>
+          <h2 id="pv-q">Questions about your data?</h2>
+          <p class="muted">Write to us and a person will answer. To report a security issue, use <a href={`mailto:${SECURITY_EMAIL}`}>{SECURITY_EMAIL}</a>.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="/privacy-policy">Read the privacy policy</a>
+          <a class="btn pri" href={`mailto:${SUPPORT_EMAIL}`}>Contact us</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,38 @@
+// The superadmin plane (RFC 0001 plan §2, P7 step 8): the operators' API, on its own hostname
+// behind Cloudflare Access (cloud/infra: the Access application and who may pass it). Access
+// does the sign-in; this Worker verifies the Cf-Access-Jwt-Assertion it adds (its team's keys,
+// the application's audience), so a request that reached it some other way is refused, and
+// calls control's AdminApi entrypoint, naming the operator Access verified.
+{
+  "name": "swarm-admin",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "vars": {
+    // Sentry (@swarm/telemetry): a secret in deployed environments; empty, nothing is sent.
+    "SENTRY_DSN": "",
+    // The Access team's domain (<team>.cloudflareaccess.com) and the application's AUD tag
+    // (terraform output admin_access_aud). Empty refuses everything.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  },
+  "services": [{ "binding": "CONTROL", "service": "swarm-control", "entrypoint": "AdminApi" }],
+  "env": {
+    "dev": {
+      "name": "swarm-dev-admin",
+      "vars": { "SENTRY_ENVIRONMENT": "dev", "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" },
+      "services": [{ "binding": "CONTROL", "service": "swarm-dev-control", "entrypoint": "AdminApi" }]
+    },
+    "staging": {
+      "name": "swarm-staging-admin",
+      "vars": { "SENTRY_ENVIRONMENT": "staging", "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" },
+      "services": [{ "binding": "CONTROL", "service": "swarm-staging-control", "entrypoint": "AdminApi" }]
+    },
+    "prod": {
+      "name": "swarm-prod-admin",
+      "vars": { "SENTRY_ENVIRONMENT": "prod", "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" },
+      "services": [{ "binding": "CONTROL", "service": "swarm-prod-control", "entrypoint": "AdminApi" }]
+    }
+  }
+}

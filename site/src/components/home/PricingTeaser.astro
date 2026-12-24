@@ -1,0 +1,32 @@
+---
+/** Pricing teaser: the three plans from data/plans.ts . */
+import { PLANS } from "../../data/plans";
+---
+<section class="s h-price-s has-backdrop" aria-labelledby="price-h">
+  <div class="backdrop" aria-hidden="true"><div class="h-price-glow"></div></div>
+  <div class="wrap">
+    <div class="h-head h-head--row">
+      <div>
+        <div class="eyebrow">Pricing</div>
+        <h2 id="price-h" class="h2">Simple plans that grow with your team.</h2>
+      </div>
+      <a class="btn" href="/pricing">Compare plans<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+    </div>
+    <div class="h-plans" data-stagger="100">
+      {PLANS.map((p) => (
+        <article class:list={["h-plan reveal", { "is-hot": p.highlight }]} aria-labelledby={`hp-${p.id}`}>
+          {p.highlight && <span class="h-plan-ring" aria-hidden="true" data-play></span>}
+          <div class="h-plan-in">
+            <div class="h-plan-top"><h3 id={`hp-${p.id}`} class="h3">{p.name}</h3>{p.highlight && <span class="h-plan-badge mono">Recommended</span>}</div>
+            <p class="muted h-plan-blurb">{p.blurb}</p>
+            <p class="h-plan-price"><span>{p.price}</span><small class="muted">{p.priceNote}</small></p>
+            <ul class="h-plan-f">
+              {p.features.slice(0, 4).map((f) => <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{f}</li>)}
+            </ul>
+            <a class:list={["btn", "h-plan-cta", { pri: p.highlight, shine: p.highlight }]} href="/pricing">See {p.name} details<span class="sr-only"> on the pricing page</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

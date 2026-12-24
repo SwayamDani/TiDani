@@ -1,0 +1,493 @@
+<title>Swarm Control Plane Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a single reading column of engineering figures, each figure scrolls on its own when narrow */
+:root {
+  --bg: #f5f7f9;
+  --panel: #ffffff;
+  --fg: #16202b;
+  --muted: #5b6979;
+  --line: #c6cfd9;
+  --device: #0d7a6b;
+  --cf: #b85309;
+  --ext: #6a4ab5;
+  --warn: #b42318;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --panel: #151d25; --fg: #e2e8ee; --muted: #93a1af; --line: #2d3a47;
+    --device: #3fc4ae; --cf: #f0943f; --ext: #a68cf2; --warn: #f97066; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --panel: #151d25; --fg: #e2e8ee; --muted: #93a1af; --line: #2d3a47;
+  --device: #3fc4ae; --cf: #f0943f; --ext: #a68cf2; --warn: #f97066; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.6; }
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+  display: grid; gap: 56px;
+}
+header { display: grid; gap: 12px; max-width: 72ch; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.25; margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 70ch; }
+.lede { color: var(--muted); font-size: 16px; }
+code { font-family: var(--mono); font-size: .9em; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; }
+.sw.dev { border-color: var(--device); background: color-mix(in srgb, var(--device) 14%, transparent); }
+.sw.cf  { border-color: var(--cf);     background: color-mix(in srgb, var(--cf) 10%, transparent); }
+.sw.ext { border-color: var(--ext);    background: color-mix(in srgb, var(--ext) 10%, transparent); }
+.dash { width: 22px; height: 0; border-top: 2px dashed var(--muted); }
+
+section { display: grid; gap: 16px; }
+figure { margin: 0; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.scroll svg { display: block; width: 100%; min-width: 900px; height: auto; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 80ch; }
+
+/* SVG vocabulary */
+svg { color: var(--fg); }
+.zone { stroke-width: 1.5; }
+.z-dev { fill: color-mix(in srgb, var(--device) 9%, transparent); stroke: var(--device); stroke-dasharray: 6 5; }
+.z-cf  { fill: color-mix(in srgb, var(--cf) 6%, transparent);     stroke: var(--cf); }
+.z-ext { fill: color-mix(in srgb, var(--ext) 7%, transparent);    stroke: var(--ext); }
+.zl { font: 500 12px var(--mono); letter-spacing: .08em; }
+.zl.dev { fill: var(--device); } .zl.cf { fill: var(--cf); } .zl.ext { fill: var(--ext); } .zl.plain { fill: var(--muted); }
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+.box.do { stroke: var(--cf); }
+.box.hot { stroke: var(--cf); stroke-width: 2.2; fill: color-mix(in srgb, var(--cf) 9%, var(--panel)); }
+.box.dev { stroke: var(--device); }
+.box.ext { stroke: var(--ext); }
+.box.warn { stroke: var(--warn); stroke-width: 1.75; }
+.inner { fill: color-mix(in srgb, var(--device) 12%, var(--panel)); stroke: var(--device); stroke-width: 1; }
+.dia { fill: var(--panel); stroke: var(--cf); stroke-width: 1.5; }
+.t  { fill: var(--fg); font: 600 13px var(--sans); text-anchor: middle; }
+.tl { fill: var(--fg); font: 600 13px var(--sans); }
+.s  { fill: var(--muted); font: 11px var(--mono); text-anchor: middle; }
+.el { fill: var(--muted); font: 11px var(--mono); text-anchor: middle; }
+.el.start { text-anchor: start; } .el.end { text-anchor: end; }
+.el.dev { fill: var(--device); } .el.warn { fill: var(--warn); } .el.cf { fill: var(--cf); }
+.note { font: 500 11.5px var(--mono); text-anchor: middle; fill: var(--device); }
+.e { fill: none; stroke: var(--fg); stroke-width: 1.3; }
+.e.dev { stroke: var(--device); stroke-width: 1.8; }
+.e.soft { stroke: var(--muted); }
+.e.meta { stroke: var(--muted); stroke-dasharray: 5 4; stroke-width: 1.4; }
+.life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.ah { fill: var(--fg); } .ah.dev { fill: var(--device); } .ah.soft { fill: var(--muted); }
+.vt { fill: var(--fg); font: 600 13px var(--sans); text-anchor: middle; }
+
+/* tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.pill { display: inline-block; font: 500 11px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.pill.ok   { color: var(--device); border-color: var(--device); }
+.pill.opt  { color: var(--cf); border-color: var(--cf); }
+.pill.warn { color: var(--warn); border-color: var(--warn); }
+footer { color: var(--muted); font-size: 13px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">RFC 0001 · Swarm control plane on Cloudflare · revision 2</div>
+    <h1>Where every piece runs, and what crosses each boundary</h1>
+    <p class="lede">The aligner and its index stay on the user's PC. Every question gets its own QueryDO, placed next to the GPUs, which runs retrieval and context assembly. The router ranks nodes from metadata the org and node objects copy to it: descriptions, teams, file types.</p>
+    <div class="legend" aria-label="Legend">
+      <span><i class="sw dev"></i>User's PC</span>
+      <span><i class="sw cf"></i>Cloudflare (Workers, Durable Objects)</span>
+      <span><i class="sw ext"></i>Outside Cloudflare</span>
+      <span><i class="dash"></i>metadata copied through the outbox</span>
+    </div>
+  </header>
+
+  <!-- 1. Topology -->
+  <section>
+    <h2>1. System map</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1250 620" role="img" aria-label="System map: the browser and the local aligner connect out to a gateway Worker. UserDO starts a QueryDO per question; QueryDO asks RouterDO which nodes to query, retrieves through NodeDOs with the grants OrgDO signed, and calls the GPU pool. OrgDO and NodeDO copy metadata into RouterDO. The local index never leaves the PC.">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a1d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah dev" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah soft" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <rect class="zone z-dev" x="16" y="24" width="236" height="580" rx="10"/>
+          <text class="zl dev" x="32" y="50">USER'S PC</text>
+          <rect class="zone z-cf" x="268" y="24" width="744" height="580" rx="10"/>
+          <text class="zl cf" x="284" y="50">CLOUDFLARE</text>
+          <rect class="zone z-ext" x="1028" y="24" width="206" height="580" rx="10"/>
+          <text class="zl ext" x="1044" y="50">OUTSIDE CLOUDFLARE</text>
+
+          <!-- PC -->
+          <rect class="box dev" x="40" y="70" width="190" height="80" rx="7"/>
+          <text class="t" x="135" y="104">Browser / desktop app</text>
+          <text class="s" x="135" y="124">asks questions</text>
+
+          <rect class="box dev" x="40" y="300" width="190" height="150" rx="7"/>
+          <text class="t" x="135" y="326">Aligner</text>
+          <text class="s" x="135" y="344">local process</text>
+          <rect class="inner" x="56" y="358" width="158" height="78" rx="5"/>
+          <text class="t" x="135" y="382">Local index</text>
+          <text class="s" x="135" y="401">ChromaDB · BM25</text>
+          <text class="s" x="135" y="418">DuckDB · offsets</text>
+
+          <rect class="box dev" x="40" y="490" width="190" height="56" rx="7"/>
+          <text class="t" x="135" y="514">Original files</text>
+          <text class="s" x="135" y="532">text rebuilt at query time</text>
+          <line class="e dev" x1="135" y1="450" x2="135" y2="488" marker-end="url(#a1d)"/>
+          <text class="el start dev" x="145" y="473">reads</text>
+          <text class="note" x="135" y="582">index + files stay here</text>
+
+          <!-- gateway -->
+          <rect class="box do" x="290" y="70" width="60" height="470" rx="7"/>
+          <text class="vt" x="320" y="305" transform="rotate(-90 320 305)">gateway Worker · auth · WAF · routes by name</text>
+
+          <!-- column A -->
+          <rect class="box do" x="400" y="70" width="150" height="80" rx="7"/>
+          <text class="t" x="475" y="104">UserDO</text>
+          <text class="s" x="475" y="124">history · sockets</text>
+          <rect class="box do" x="400" y="340" width="150" height="80" rx="7"/>
+          <text class="t" x="475" y="374">NodeDO</text>
+          <text class="s" x="475" y="394">socket end · node meta</text>
+          <text class="note" x="475" y="440">stores no index data</text>
+
+          <!-- column B -->
+          <rect class="box do" x="620" y="70" width="150" height="80" rx="7"/>
+          <text class="t" x="695" y="104">OrgDO</text>
+          <text class="s" x="695" y="124">policy · keys · teams</text>
+          <rect class="box do" x="620" y="210" width="150" height="80" rx="7"/>
+          <text class="t" x="695" y="244">RouterDO</text>
+          <text class="s" x="695" y="264">ranks nodes</text>
+
+          <!-- column C -->
+          <rect class="box hot" x="840" y="210" width="150" height="80" rx="7"/>
+          <text class="t" x="915" y="244">QueryDO</text>
+          <text class="s" x="915" y="264">one per question</text>
+          <rect class="box do" x="840" y="340" width="150" height="80" rx="7"/>
+          <text class="t" x="915" y="374">AccountDO</text>
+          <text class="s" x="915" y="394">login · tokens</text>
+
+          <!-- storage strip -->
+          <rect class="box" x="400" y="480" width="180" height="60" rx="7"/>
+          <text class="t" x="490" y="505">D1 directory</text>
+          <text class="s" x="490" y="525">hashed email → org</text>
+          <rect class="box" x="605" y="480" width="180" height="60" rx="7"/>
+          <text class="t" x="695" y="505">Workflows</text>
+          <text class="s" x="695" y="525">provisioning · deletion</text>
+          <rect class="box" x="810" y="480" width="180" height="60" rx="7"/>
+          <text class="t" x="900" y="505">Queues → R2</text>
+          <text class="s" x="900" y="525">audit · query events</text>
+
+          <!-- external -->
+          <rect class="box ext" x="1045" y="70" width="170" height="80" rx="7"/>
+          <text class="t" x="1130" y="104">External KMS</text>
+          <text class="s" x="1130" y="124">HSM root · BYOK</text>
+          <rect class="box ext" x="1045" y="210" width="170" height="80" rx="7"/>
+          <text class="t" x="1130" y="244">GPU pool</text>
+          <text class="s" x="1130" y="264">LLM · rerank · STT</text>
+
+          <!-- edges: client side -->
+          <line class="e" x1="230" y1="110" x2="288" y2="110" marker-end="url(#a1)"/>
+          <text class="el" x="259" y="101">WSS</text>
+          <line class="e" x1="350" y1="110" x2="398" y2="110" marker-end="url(#a1)"/>
+          <line class="e dev" x1="230" y1="375" x2="288" y2="375" marker-end="url(#a1d)"/>
+          <text class="el dev" x="259" y="366">outbound</text>
+          <text class="el dev" x="259" y="392">WSS</text>
+          <line class="e" x1="350" y1="375" x2="398" y2="375" marker-end="url(#a1)"/>
+
+          <!-- access -->
+          <line class="e" x1="550" y1="100" x2="618" y2="100" marker-end="url(#a1)"/>
+          <text class="el" x="584" y="91">authorize</text>
+          <line class="e" x1="620" y1="122" x2="552" y2="122" marker-end="url(#a1)"/>
+          <text class="el" x="584" y="141">grants</text>
+          <line class="e" x1="770" y1="100" x2="1043" y2="100" marker-end="url(#a1)"/>
+          <text class="el" x="905" y="91">unwrap KEK · ctx = org</text>
+
+          <!-- UserDO <-> QueryDO -->
+          <polyline class="e" points="530,152 530,300 880,300 880,292" marker-start="url(#a1)" marker-end="url(#a1)"/>
+          <text class="el end" x="522" y="222">start(grants,</text>
+          <text class="el end" x="522" y="236">nodes)</text>
+          <text class="el end" x="522" y="256">tokens back</text>
+
+          <!-- QueryDO work -->
+          <line class="e" x1="840" y1="250" x2="772" y2="250" marker-end="url(#a1)"/>
+          <text class="el" x="806" y="241">route()</text>
+          <line class="e" x1="990" y1="250" x2="1043" y2="250" marker-end="url(#a1)"/>
+          <text class="el" x="1016" y="241">near</text>
+          <text class="el" x="1016" y="268">GPUs</text>
+          <polyline class="e" points="950,292 950,322 500,322 500,338" marker-start="url(#a1)" marker-end="url(#a1)"/>
+          <text class="el" x="725" y="337">retrieve + grant ⇄ results ≤ level</text>
+
+          <!-- metadata copies -->
+          <line class="e meta" x1="695" y1="150" x2="695" y2="208" marker-end="url(#a1s)"/>
+          <text class="el start" x="703" y="176">teams · descriptions</text>
+          <text class="el start" x="703" y="190">asker role</text>
+          <polyline class="e meta" points="550,360 598,360 598,270 618,270" marker-end="url(#a1s)"/>
+          <text class="el start" x="556" y="352">node meta</text>
+
+          <polyline class="e soft" points="350,462 915,462 915,422" marker-end="url(#a1s)"/>
+          <text class="el" x="700" y="456">sign-in · refresh</text>
+        </svg>
+      </div>
+      <figcaption>Both the browser and the aligner dial out; nothing dials into the PC. UserDO starts a QueryDO for each question and gets tokens back from it. QueryDO is created with a location hint near the GPU pool, so each LLM hop is short. The dashed lines are metadata OrgDO and NodeDO push to RouterDO when it changes, so ranking reads one object's memory instead of calling every node.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 2. Query path -->
+  <section>
+    <h2>2. One question, end to end</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1100 740" role="img" aria-label="Sequence of one question: UserDO stores the prompt, OrgDO authorizes and signs grants, UserDO starts a QueryDO, QueryDO asks the router for a subset of nodes, retrieves through NodeDO from the aligner which searches locally at the granted level, runs the context engine, streams tokens to UserDO, and deletes its own storage.">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah dev" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <rect class="zone z-dev" x="935" y="16" width="150" height="714" rx="10"/>
+          <text class="zl dev" x="1010" y="722" text-anchor="middle">USER'S PC</text>
+
+          <rect class="box dev" x="15"  y="26" width="130" height="36" rx="6"/><text class="t" x="80"   y="49">Browser</text>
+          <rect class="box do"  x="170" y="26" width="130" height="36" rx="6"/><text class="t" x="235"  y="49">UserDO</text>
+          <rect class="box do"  x="325" y="26" width="130" height="36" rx="6"/><text class="t" x="390"  y="49">OrgDO</text>
+          <rect class="box hot" x="480" y="26" width="130" height="36" rx="6"/><text class="t" x="545"  y="49">QueryDO</text>
+          <rect class="box do"  x="635" y="26" width="130" height="36" rx="6"/><text class="t" x="700"  y="49">RouterDO</text>
+          <rect class="box do"  x="790" y="26" width="130" height="36" rx="6"/><text class="t" x="855"  y="49">NodeDO</text>
+          <rect class="box dev" x="945" y="26" width="130" height="36" rx="6"/><text class="t" x="1010" y="49">Aligner</text>
+          <line class="life" x1="80"   y1="62" x2="80"   y2="706"/>
+          <line class="life" x1="235"  y1="62" x2="235"  y2="706"/>
+          <line class="life" x1="390"  y1="62" x2="390"  y2="706"/>
+          <line class="life" x1="545"  y1="62" x2="545"  y2="706"/>
+          <line class="life" x1="700"  y1="62" x2="700"  y2="706"/>
+          <line class="life" x1="855"  y1="62" x2="855"  y2="706"/>
+          <line class="life" x1="1010" y1="62" x2="1010" y2="706"/>
+
+          <line class="e" x1="80" y1="90" x2="233" y2="90" marker-end="url(#a2)"/><text class="el" x="157" y="82">prompt</text>
+          <rect class="box" x="170" y="106" width="130" height="26" rx="5"/><text class="s" x="235" y="123">seal prompt</text>
+          <line class="e" x1="235" y1="160" x2="388" y2="160" marker-end="url(#a2)"/><text class="el" x="312" y="152">authorize(user)</text>
+          <line class="e" x1="390" y1="195" x2="237" y2="195" marker-end="url(#a2)"/><text class="el" x="312" y="187">eligible + grants</text>
+          <line class="e" x1="235" y1="235" x2="543" y2="235" marker-end="url(#a2)"/><text class="el" x="390" y="227">start(grants, nodes, turns)</text>
+          <line class="e" x1="545" y1="275" x2="698" y2="275" marker-end="url(#a2)"/><text class="el" x="622" y="267">route(q, asker team)</text>
+          <line class="e" x1="700" y1="310" x2="547" y2="310" marker-end="url(#a2)"/><text class="el" x="622" y="302">subset of eligible</text>
+          <line class="e" x1="545" y1="350" x2="853" y2="350" marker-end="url(#a2)"/><text class="el" x="700" y="342">retrieve + grant</text>
+          <line class="e dev" x1="855" y1="385" x2="1008" y2="385" marker-end="url(#a2d)"/><text class="el dev" x="932" y="377">over its WSS</text>
+          <rect class="box dev" x="945" y="400" width="130" height="38" rx="5"/>
+          <text class="s" x="1010" y="416">verify grant</text><text class="s" x="1010" y="431">search at level</text>
+          <line class="e dev" x1="1010" y1="460" x2="857" y2="460" marker-end="url(#a2d)"/><text class="el dev" x="932" y="452">chunks ≤ level</text>
+          <line class="e" x1="855" y1="495" x2="547" y2="495" marker-end="url(#a2)"/><text class="el" x="700" y="487">re-checked results</text>
+          <rect class="box hot" x="465" y="510" width="160" height="48" rx="5"/>
+          <text class="s" x="545" y="528">context engine (§4)</text><text class="s" x="545" y="545">then synthesize on GPU</text>
+          <line class="e" x1="545" y1="585" x2="237" y2="585" marker-end="url(#a2)"/><text class="el" x="390" y="577">tokens</text>
+          <line class="e" x1="235" y1="620" x2="82" y2="620" marker-end="url(#a2)"/><text class="el" x="157" y="612">token batches</text>
+          <rect class="box" x="160" y="636" width="150" height="26" rx="5"/><text class="s" x="235" y="653">seal answer, no snippets</text>
+          <rect class="box hot" x="485" y="636" width="120" height="26" rx="5"/><text class="s" x="545" y="653">deleteAll()</text>
+          <line class="e" x1="235" y1="690" x2="82" y2="690" marker-end="url(#a2)"/><text class="el" x="157" y="682">done + sources</text>
+        </svg>
+      </div>
+      <figcaption>Access is decided once, in OrgDO, when the question starts. QueryDO holds the grants but never puts them in the model's context. Anything it saves mid-question is sealed under a key that lives only in its memory: if the object is evicted, the saved data is unreadable and it fetches the chunks again by id. When the answer is done it deletes its own storage.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 3. Before / after -->
+  <section>
+    <h2>3. What changes: one process → one set of objects per org</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1100 400" role="img" aria-label="Before and after: today every browser, the orchestrator and every aligner connect to one FastAPI process backed by one shared Postgres; proposed, each org has its own OrgDO, UserDOs, NodeDOs and a QueryDO per question, sharing only the GPU pool, which queues fairly per org.">
+          <defs>
+            <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah soft" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="zl plain" x="30" y="40">TODAY</text>
+          <text class="zl cf" x="590" y="40">PROPOSED</text>
+          <line class="life" x1="560" y1="20" x2="560" y2="380"/>
+
+          <rect class="box" x="40" y="70" width="140" height="44" rx="6"/><text class="t" x="110" y="97">Browsers</text>
+          <rect class="box" x="40" y="150" width="140" height="44" rx="6"/><text class="t" x="110" y="177">Orchestrator</text>
+          <rect class="box" x="40" y="230" width="140" height="44" rx="6"/><text class="t" x="110" y="257">Aligners</text>
+          <line class="e soft" x1="180" y1="92"  x2="248" y2="105" marker-end="url(#a3)"/>
+          <line class="e soft" x1="180" y1="172" x2="248" y2="148" marker-end="url(#a3)"/>
+          <line class="e soft" x1="180" y1="252" x2="248" y2="195" marker-end="url(#a3)"/>
+
+          <rect class="box warn" x="250" y="60" width="260" height="170" rx="8"/>
+          <text class="t" x="380" y="88">FastAPI · one process</text>
+          <text class="s" x="380" y="118">RelayBroker: every node socket</text>
+          <text class="s" x="380" y="140">RelayHub: every session</text>
+          <text class="s" x="380" y="162">the orchestrator link</text>
+          <text class="el warn" x="380" y="206">one replica: deploy = everyone drops</text>
+          <line class="e soft" x1="380" y1="230" x2="380" y2="268" marker-end="url(#a3)"/>
+          <rect class="box" x="250" y="270" width="260" height="62" rx="8"/>
+          <text class="t" x="380" y="296">Postgres + RLS</text>
+          <text class="s" x="380" y="316">every org · one MASTER_KEY</text>
+
+          <rect class="zone z-cf" x="590" y="60" width="220" height="250" rx="8"/>
+          <text class="tl" x="604" y="82">Org A</text>
+          <rect class="box do"  x="605" y="94"  width="190" height="40" rx="6"/><text class="t" x="700" y="119">OrgDO</text>
+          <rect class="box do"  x="605" y="144" width="190" height="40" rx="6"/><text class="t" x="700" y="169">UserDO × users</text>
+          <rect class="box do"  x="605" y="194" width="190" height="40" rx="6"/><text class="t" x="700" y="219">NodeDO × nodes</text>
+          <rect class="box hot" x="605" y="244" width="190" height="40" rx="6"/><text class="t" x="700" y="269">QueryDO × questions</text>
+          <text class="s" x="700" y="301">own storage · own KEK</text>
+
+          <rect class="zone z-cf" x="840" y="60" width="220" height="250" rx="8"/>
+          <text class="tl" x="854" y="82">Org B</text>
+          <rect class="box do"  x="855" y="94"  width="190" height="40" rx="6"/><text class="t" x="950" y="119">OrgDO</text>
+          <rect class="box do"  x="855" y="144" width="190" height="40" rx="6"/><text class="t" x="950" y="169">UserDO × users</text>
+          <rect class="box do"  x="855" y="194" width="190" height="40" rx="6"/><text class="t" x="950" y="219">NodeDO × nodes</text>
+          <rect class="box hot" x="855" y="244" width="190" height="40" rx="6"/><text class="t" x="950" y="269">QueryDO × questions</text>
+          <text class="s" x="950" y="301">own storage · own KEK</text>
+
+          <line class="e soft" x1="700" y1="310" x2="700" y2="328" marker-end="url(#a3)"/>
+          <line class="e soft" x1="950" y1="310" x2="950" y2="328" marker-end="url(#a3)"/>
+          <rect class="box ext" x="590" y="330" width="470" height="44" rx="8"/>
+          <text class="t" x="825" y="357">GPU pool · the only shared runtime · fair-queued per org</text>
+        </svg>
+      </div>
+      <figcaption>Today a deploy or crash drops every node and every session for every customer. In the proposal, a question's state lives in its own QueryDO and dies with it, and an org's state, keys and failures stay inside its own objects. The GPU pool is the only thing orgs share, so admission is queued fairly by org. There is still no object per team: the access rule spans teams, so it lives in OrgDO.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 4. Context engine -->
+  <section>
+    <h2>4. Inside QueryDO: the context engine</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1100 270" role="img" aria-label="Context engine: retrieved chunks are pooled, deduplicated, reranked, cut at a calibrated relevance threshold, budgeted per sub-question, diversified across nodes, compressed to relevant spans and ordered; if the evidence is enough the model synthesizes the answer, otherwise routing widens once, and if it is still not enough the reply says the sources the user can access do not contain it.">
+          <defs>
+            <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a5w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah soft" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <polyline class="e soft" points="985,62 985,36 70,36 70,68" marker-end="url(#a5w)"/>
+          <text class="el" x="527" y="28">not enough → widen routing (phase 2), once</text>
+
+          <rect class="box do" x="20"  y="70" width="100" height="56" rx="6"/><text class="t" x="70"  y="103">Pool</text>
+          <rect class="box do" x="134" y="70" width="100" height="56" rx="6"/><text class="t" x="184" y="103">Dedupe</text>
+          <rect class="box do" x="248" y="70" width="100" height="56" rx="6"/><text class="t" x="298" y="103">Rerank</text>
+          <rect class="box do" x="362" y="70" width="100" height="56" rx="6"/><text class="t" x="412" y="103">Cut at τ</text>
+          <rect class="box do" x="476" y="70" width="100" height="56" rx="6"/><text class="t" x="526" y="103">Cover</text>
+          <rect class="box do" x="590" y="70" width="100" height="56" rx="6"/><text class="t" x="640" y="103">Diversify</text>
+          <rect class="box do" x="704" y="70" width="100" height="56" rx="6"/><text class="t" x="754" y="103">Compress</text>
+          <rect class="box do" x="818" y="70" width="100" height="56" rx="6"/><text class="t" x="868" y="103">Order</text>
+          <line class="e" x1="120" y1="98" x2="132" y2="98" marker-end="url(#a5)"/>
+          <line class="e" x1="234" y1="98" x2="246" y2="98" marker-end="url(#a5)"/>
+          <line class="e" x1="348" y1="98" x2="360" y2="98" marker-end="url(#a5)"/>
+          <line class="e" x1="462" y1="98" x2="474" y2="98" marker-end="url(#a5)"/>
+          <line class="e" x1="576" y1="98" x2="588" y2="98" marker-end="url(#a5)"/>
+          <line class="e" x1="690" y1="98" x2="702" y2="98" marker-end="url(#a5)"/>
+          <line class="e" x1="804" y1="98" x2="816" y2="98" marker-end="url(#a5)"/>
+          <line class="e" x1="918" y1="98" x2="938" y2="98" marker-end="url(#a5)"/>
+          <text class="s" x="70"  y="146">nodes × sub-Qs</text>
+          <text class="s" x="184" y="146">cos &gt; 0.95</text>
+          <text class="s" x="298" y="146">cross-encoder</text>
+          <text class="s" x="412" y="146">calibrated</text>
+          <text class="s" x="526" y="146">budget per Q</text>
+          <text class="s" x="640" y="146">MMR by node</text>
+          <text class="s" x="754" y="146">extractive</text>
+          <text class="s" x="868" y="146">best at ends</text>
+
+          <polygon class="dia" points="985,62 1030,98 985,134 940,98"/>
+          <text class="s" x="985" y="95">enough</text>
+          <text class="s" x="985" y="109">evidence?</text>
+          <line class="e" x1="985" y1="134" x2="985" y2="186" marker-end="url(#a5)"/>
+          <text class="el start" x="993" y="164">yes</text>
+          <rect class="box hot" x="920" y="188" width="130" height="56" rx="6"/>
+          <text class="t" x="985" y="212">Synthesize</text>
+          <text class="s" x="985" y="231">map-reduce if broad</text>
+          <text class="el end warn" x="905" y="212">still not enough after widening →</text>
+          <text class="el end warn" x="905" y="228">"not in the sources you can access"</text>
+          <text class="el start" x="20" y="212">fixed evidence budget ≈ 6–12k tokens, tuned by eval, not the full window</text>
+          <text class="el start" x="20" y="228">levels, LLM ceiling and history watermark applied before Pool</text>
+        </svg>
+      </div>
+      <figcaption>The engine spends a fixed evidence budget instead of filling the window. Each step has one job: drop duplicates across laptops, keep only chunks above a relevance threshold fitted on the eval set, give each sub-question its share, stop one node from flooding the context, and keep only the relevant spans with their offsets so citations stay exact. When the evidence is weak it widens once, then says so instead of guessing.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 5. Keys -->
+  <section>
+    <h2>5. Key hierarchy</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1000 285" role="img" aria-label="Key hierarchy: an external KMS key wraps each org's KEK, bound to the org id; the org KEK wraps the user, node, grant-signing and blind-index keys.">
+          <defs>
+            <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <rect class="box ext" x="370" y="20" width="260" height="52" rx="7"/>
+          <text class="t" x="500" y="42">External KMS key</text>
+          <text class="s" x="500" y="61">HSM · customer-owned with BYOK</text>
+          <line class="e" x1="500" y1="72" x2="500" y2="108" marker-end="url(#a4)"/>
+          <text class="el start" x="512" y="94">wraps · encryption context = org_id</text>
+          <rect class="box do" x="370" y="110" width="260" height="52" rx="7"/>
+          <text class="t" x="500" y="132">Org KEK</text>
+          <text class="s" x="500" y="151">wrapped in OrgDO · cached ≤ 1 h</text>
+          <polyline class="e" points="500,162 500,188"/>
+          <line class="e" x1="130" y1="188" x2="870" y2="188"/>
+          <line class="e" x1="130" y1="188" x2="130" y2="213" marker-end="url(#a4)"/>
+          <line class="e" x1="375" y1="188" x2="375" y2="213" marker-end="url(#a4)"/>
+          <line class="e" x1="625" y1="188" x2="625" y2="213" marker-end="url(#a4)"/>
+          <line class="e" x1="870" y1="188" x2="870" y2="213" marker-end="url(#a4)"/>
+          <text class="el start" x="512" y="181">wraps</text>
+          <rect class="box do" x="25"  y="215" width="210" height="52" rx="7"/><text class="t" x="130" y="237">User DEK</text><text class="s" x="130" y="256">chat history · UserDO</text>
+          <rect class="box do" x="270" y="215" width="210" height="52" rx="7"/><text class="t" x="375" y="237">Node DEK</text><text class="s" x="375" y="256">rule paths · NodeDO</text>
+          <rect class="box do" x="520" y="215" width="210" height="52" rx="7"/><text class="t" x="625" y="237">Grant keys</text><text class="s" x="625" y="256">Ed25519, per org</text>
+          <rect class="box do" x="765" y="215" width="210" height="52" rx="7"/><text class="t" x="870" y="237">Blind-index keys</text><text class="s" x="870" y="256">lookups on sealed fields</text>
+        </svg>
+      </div>
+      <figcaption>Child objects never call the KMS; they ask OrgDO for their own DEK, and OrgDO refuses one whose subject isn't the caller. QueryDO's key sits outside this tree on purpose: it is generated in memory per question and never wrapped or stored, so nothing QueryDO saves outlives it. Destroying an org's KMS key shreds every copy, including the 30 days of point-in-time history.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 6. Objects -->
+  <section>
+    <h2>6. What each object owns</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Object</th><th>Named</th><th>Owns</th><th>Never holds</th></tr></thead>
+        <tbody>
+          <tr><td>OrgDO</td><td><code>org:{org}</code></td><td>Membership, roles and positions, team tree and <b>team descriptions</b>, collaborations, node registry, presence, the access rule, grant keys, wrapped KEK, audit log</td><td>Chat content, retrieved text</td></tr>
+          <tr><td>UserDO</td><td><code>user:{org}:{user}</code></td><td>One person's sealed history, their browser sockets, the list of their questions in flight</td><td>Anyone else's data; there is no admin read path</td></tr>
+          <tr><td>QueryDO</td><td><code>query:{org}:{sid}</code></td><td>One question: grants, deadline alarm, retrieval and context engine, LLM calls, resume checkpoints sealed under an in-memory key</td><td>Anything after the answer: it deletes its storage</td></tr>
+          <tr><td>NodeDO</td><td><code>node:{org}:{node}</code></td><td>The cloud end of the aligner's socket, retrievals in flight, classification rules, <b>node description</b>, <b>file-type counts per clearance band</b></td><td>The index, embeddings of document chunks, files</td></tr>
+          <tr><td>RouterDO</td><td><code>router:{org}</code></td><td>A copy of the routing metadata, citation history per node, node latency, embedded descriptions</td><td>Anything authoritative; it can be rebuilt from OrgDO and NodeDOs</td></tr>
+          <tr><td>AccountDO</td><td><code>acct:{user}</code></td><td>Email, password hash, refresh tokens, OTP, sign-in throttling</td><td>Org data</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. Routing signals -->
+  <section>
+    <h2>7. What the router ranks with</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Signal</th><th>Source of truth</th><th>Tier</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Node description</td><td>NodeDO, written by its owner or an admin</td><td><span class="pill ok">0 · default</span></td><td>Highest signal for the least risk: people wrote it for people</td></tr>
+          <tr><td>Team descriptions</td><td>OrgDO</td><td><span class="pill ok">0 · default</span></td><td>Visible to anyone who can reach the team's nodes; admins see that warning when editing</td></tr>
+          <tr><td>Asker's teams, position</td><td>OrgDO</td><td><span class="pill ok">0 · default</span></td><td>A prior, not a filter: exploration keeps other teams' nodes reachable</td></tr>
+          <tr><td>Citations, latency</td><td>RouterDO</td><td><span class="pill ok">0 · default</span></td><td>Learned per type of question and asker's team, within one org only</td></tr>
+          <tr><td>File-type counts</td><td>NodeDO, counted on the PC</td><td><span class="pill ok">0 · opt-out per node</span></td><td>Per clearance band; the router reads only bands at or below the user's level on that node</td></tr>
+          <tr><td>Score-only probe</td><td>Aligner, on the PC</td><td><span class="pill opt">1 · opt-in per org</span></td><td>Top scores only, at the user's level; every node still sees the question</td></tr>
+          <tr><td>Column names, content sketches</td><td>NodeDO</td><td><span class="pill warn">2 · opt-in org + node</span></td><td>Column names are content; the only data derived from the index ever stored off the PC</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Source: <code>docs/rfc/0001-cloudflare-control-plane.md</code>, revision 2 (QueryDO and routing metadata are in its prose).</footer>
+</div>

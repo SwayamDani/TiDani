@@ -1,0 +1,34 @@
+[package]
+name = "convert"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "File converters: format registry, element streams, isolated worker (RFC 0002 §5)"
+
+[dependencies]
+# The one element model (`ingest::document`), re-exported as `convert::document`.
+ingest = { path = "../ingest" }
+calamine = { version = "0.38.0", features = ["dates"] }
+cfb = "0.16.0"
+chardetng = "1.0.0"
+chrono = "0.4"
+csv = "1.4.0"
+encoding_rs = "0.8.44"
+html5ever = "0.40"
+lopdf = { version = "0.42", default-features = false }
+mail-parser = "0.11.9"
+markup5ever_rcdom = "0.40.1"
+pdf-extract = "0.12.1"
+pulldown-cmark = "0.13.6"
+quick-xml = "0.42.0"
+serde = { version = "1.0.229", features = ["derive", "rc"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+flate2 = "1"

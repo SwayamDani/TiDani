@@ -1,0 +1,249 @@
+/* The UI's styles. Every colour, font, size and radius comes from brand/; Tailwind's own palette
+   is switched off so nothing can use a colour the brand doesn't define. */
+@import "tailwindcss";
+@import "../../../../brand/dist/fonts.css";
+@import "../../../../brand/dist/tokens.css";
+
+@theme {
+  --color-*: initial;
+}
+@import "../../../../brand/dist/tailwind-theme.css";
+
+@source "./";
+
+/* dark: follows data-theme, and the system setting when there is none. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Glass: how much of the surface shows through, and how much the page behind is blurred. Where
+   blur isn't available, or the person asked for less transparency, the surface is solid so text
+   never depends on it. */
+:root {
+  --glass-fill: 62%;
+  --glass-fill-strong: 84%;
+  --glass-blur: 20px;
+  --glass-hi: color-mix(in srgb, white 70%, transparent);
+  --glass-edge: 62%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-fill: 58%;
+    --glass-fill-strong: 82%;
+    --glass-hi: color-mix(in srgb, white 9%, transparent);
+    --glass-edge: 80%;
+  }
+}
+:root[data-theme="dark"] {
+  --glass-fill: 58%;
+  --glass-fill-strong: 82%;
+  --glass-hi: color-mix(in srgb, white 9%, transparent);
+  --glass-edge: 80%;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --glass-fill: 100%;
+    --glass-fill-strong: 100%;
+    --glass-blur: 0px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --glass-fill: 100%;
+    --glass-fill-strong: 100%;
+    --glass-blur: 0px;
+  }
+}
+
+/* A translucent panel: surface tinted by what is behind it, a hairline edge, a faint light edge
+   on top and a soft shadow. Set the radius where it is used. */
+@utility glass {
+  background: color-mix(in srgb, var(--color-surface) var(--glass-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--color-line) var(--glass-edge), transparent);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow-raised);
+}
+/* The same, mostly opaque: for panels that hold text to read. */
+@utility glass-strong {
+  background: color-mix(in srgb, var(--color-surface) var(--glass-fill-strong), transparent);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(1.4);
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--color-line) var(--glass-edge), transparent);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow-overlay);
+}
+
+/* Hover and press: lifts a pixel with a soft glow of the accent, settles when pressed. */
+@utility lift {
+  transition-property: transform, box-shadow, background-color, border-color, color, filter;
+  transition-duration: var(--ti-motion-fast);
+  transition-timing-function: var(--ti-motion-ease);
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent), var(--shadow-raised);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      transform: translateY(-1px);
+    }
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      transform: scale(0.98);
+    }
+  }
+}
+
+/* A light that sweeps across a filled button on hover. */
+@utility sheen {
+  background-image: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--color-on-accent) 26%, transparent) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  background-repeat: no-repeat;
+  &:hover:not(:disabled) {
+    background-position: -30% 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-position 600ms var(--ti-motion-ease), transform var(--ti-motion-fast) var(--ti-motion-ease), box-shadow var(--ti-motion-fast) var(--ti-motion-ease), filter var(--ti-motion-fast) var(--ti-motion-ease);
+  }
+}
+
+/* A small label from data-tip, on hover and keyboard focus, for buttons that are only an icon. */
+@utility tip {
+  position: relative;
+  @media (hover: hover) {
+    &[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      z-index: 60;
+      inset-inline-start: calc(100% + 0.6rem);
+      top: 50%;
+      translate: 0 -50%;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-md);
+      white-space: nowrap;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-fg);
+      background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+      box-shadow: var(--shadow-raised);
+      opacity: 0;
+      pointer-events: none;
+    }
+    &[data-tip]:hover::after, &[data-tip]:focus-visible::after {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-tip]::after {
+        transition: opacity var(--ti-motion-fast) var(--ti-motion-ease);
+      }
+    }
+  }
+}
+
+/* How strong each orb is: light pages need more colour than dark ones to read as more than white. */
+:root {
+  --orb-1: 30%;
+  --orb-2: 22%;
+  --orb-3: 26%;
+  --orb-2-color: var(--color-accent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --orb-1: 14%; --orb-2: 13%; --orb-3: 9%; --orb-2-color: var(--color-second); }
+}
+:root[data-theme="dark"] { --orb-1: 14%; --orb-2: 13%; --orb-3: 9%; --orb-2-color: var(--color-second); }
+
+/* The soft colour behind a page, for the glass to blur: static unless motion is welcome. */
+.ti-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ti-orbs > span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(40px);
+}
+.ti-orbs > span:nth-child(1) {
+  width: 46rem;
+  height: 46rem;
+  top: -16rem;
+  right: -10rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) var(--orb-1), transparent), transparent);
+}
+.ti-orbs > span:nth-child(2) {
+  width: 40rem;
+  height: 40rem;
+  bottom: -14rem;
+  left: 8%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--orb-2-color) var(--orb-2), transparent), transparent);
+}
+.ti-orbs > span:nth-child(3) {
+  width: 44rem;
+  height: 44rem;
+  top: 30%;
+  left: 38%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) var(--orb-3), transparent), transparent);
+}
+@keyframes ti-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(3rem, 2rem, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ti-orbs > span {
+    animation: ti-drift 40s ease-in-out infinite alternate;
+  }
+  .ti-orbs > span:nth-child(2) { animation-duration: 52s; animation-direction: alternate-reverse; }
+  .ti-orbs > span:nth-child(3) { animation-duration: 64s; }
+}
+
+/* Panels arrive from their edge, dialogs settle in; nothing moves for people who ask for less. */
+@keyframes ti-from-left { from { transform: translateX(-1.5rem); opacity: 0; } }
+@keyframes ti-from-right { from { transform: translateX(1.5rem); opacity: 0; } }
+@keyframes ti-pop { from { transform: scale(0.97); opacity: 0; } }
+@keyframes ti-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ti-in-left { animation: ti-from-left var(--ti-motion-base) var(--ti-motion-ease); }
+  .ti-in-right { animation: ti-from-right var(--ti-motion-base) var(--ti-motion-ease); }
+  .ti-in-pop { animation: ti-pop var(--ti-motion-base) var(--ti-motion-ease); }
+  .ti-in-fade { animation: ti-fade var(--ti-motion-base) var(--ti-motion-ease); }
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* A soft wash of the brand colour from the top corner, so the page isn't a flat sheet. */
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(60rem 28rem at 90% -8%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%),
+      radial-gradient(40rem 24rem at -5% 105%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 70%),
+      var(--color-bg);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+  }
+  /* Figures line up in columns and stat tiles. */
+  table, [data-figures] {
+    font-variant-numeric: tabular-nums;
+  }
+  /* The browser's own blue otherwise. */
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}

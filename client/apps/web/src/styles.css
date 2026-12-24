@@ -1,0 +1,4 @@
+@import "@tidani/ui/styles.css";
+
+/* The shared screens' classes. */
+@source "../../../packages/features/src";

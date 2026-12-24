@@ -1,0 +1,753 @@
+{
+  "_comment": "Every place a value is sealed at (RFC 0001 plan P4.5). The AAD's `table` and `column` are LOGICAL names, fixed here, not the SQL table of whatever stores the value: Postgres today, a Durable Object's SQLite after P4–P7. Data moves between them as ciphertext, so a store that renames its tables must keep sealing and opening at these names. `places`: the closed set. `scopes`: the key scopes a place may be sealed in (org = org:<uuid>). `subject`: none (empty), user (the person whose data it is, in their workspace) or account (the person, at platform scope). `row`: what the AAD row is. `home`: where it lives after the migration (implementation plan §9). `seal`: one value per place and scope, sealed with a fixed key and nonce; both languages must produce these bytes. `refuse`: (table, column) pairs that are not places. `wrong_shape`: places with a scope or subject they may not have. A seal or open at anything but a listed place, in a listed scope, with the listed subject, is refused.",
+  "places": [
+    {
+      "table": "conversations",
+      "column": "title",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{conversation_id}",
+      "home": "UserDO"
+    },
+    {
+      "table": "conversations",
+      "column": "preview",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{conversation_id}",
+      "home": "UserDO"
+    },
+    {
+      "table": "messages",
+      "column": "content",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{message_id}",
+      "home": "UserDO"
+    },
+    {
+      "table": "messages",
+      "column": "sources",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{message_id}",
+      "home": "UserDO"
+    },
+    {
+      "table": "messages",
+      "column": "context",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{message_id}",
+      "home": "UserDO"
+    },
+    {
+      "table": "questions",
+      "column": "final",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{sid}",
+      "home": "UserDO"
+    },
+    {
+      "table": "user_ingest_file_cache",
+      "column": "name",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{identity_id}:{drive_file_id}",
+      "home": "UserDO"
+    },
+    {
+      "table": "node_classifications",
+      "column": "path",
+      "scopes": [
+        "org"
+      ],
+      "subject": "none",
+      "row": "{node_id}:{path_bidx}",
+      "home": "NodeDO"
+    },
+    {
+      "table": "node_classification_history",
+      "column": "path",
+      "scopes": [
+        "org"
+      ],
+      "subject": "none",
+      "row": "{node_id}:{path_bidx}",
+      "home": "NodeDO"
+    },
+    {
+      "table": "node_manifest_state",
+      "column": "unmatched",
+      "scopes": [
+        "org"
+      ],
+      "subject": "none",
+      "row": "{node_id}",
+      "home": "NodeDO"
+    },
+    {
+      "table": "grant_signing_keys",
+      "column": "private_key",
+      "scopes": [
+        "platform",
+        "org"
+      ],
+      "subject": "none",
+      "row": "{kid}",
+      "home": "OrgDO (org scope); the platform set is retired"
+    },
+    {
+      "table": "auth_signing_keys",
+      "column": "private_key",
+      "scopes": [
+        "platform"
+      ],
+      "subject": "none",
+      "row": "{kid}",
+      "home": "control"
+    },
+    {
+      "table": "oauth_sessions",
+      "column": "token",
+      "scopes": [
+        "platform"
+      ],
+      "subject": "none",
+      "row": "{session_id}",
+      "home": "HandoffDO"
+    },
+    {
+      "table": "oauth_sessions",
+      "column": "refresh_token",
+      "scopes": [
+        "platform"
+      ],
+      "subject": "none",
+      "row": "{session_id}",
+      "home": "HandoffDO"
+    },
+    {
+      "table": "gdrive_oauth_tokens",
+      "column": "refresh_token",
+      "scopes": [
+        "platform"
+      ],
+      "subject": "account",
+      "row": "{token_id}",
+      "home": "AccountDO"
+    },
+    {
+      "table": "oauth_accounts",
+      "column": "email",
+      "scopes": [
+        "platform"
+      ],
+      "subject": "account",
+      "row": "{user_id}",
+      "home": "AccountDO"
+    },
+    {
+      "table": "oauth_accounts",
+      "column": "name",
+      "scopes": [
+        "platform"
+      ],
+      "subject": "account",
+      "row": "{user_id}",
+      "home": "AccountDO"
+    },
+    {
+      "table": "members",
+      "column": "email",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{user_id}",
+      "home": "OrgDO"
+    },
+    {
+      "table": "members",
+      "column": "name",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{user_id}",
+      "home": "OrgDO"
+    },
+    {
+      "table": "invites",
+      "column": "token",
+      "scopes": [
+        "org"
+      ],
+      "subject": "user",
+      "row": "{token_hash}",
+      "home": "OrgDO"
+    },
+    {
+      "table": "routing_keys",
+      "column": "key",
+      "scopes": [
+        "org"
+      ],
+      "subject": "none",
+      "row": "{key_id}",
+      "home": "OrgDO"
+    }
+  ],
+  "blind_indexes": [
+    {
+      "purpose": "classification.path",
+      "scopes": [
+        "org"
+      ],
+      "home": "NodeDO"
+    }
+  ],
+  "seal": [
+    {
+      "name": "conversations.title (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000001000000",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "conversations.title",
+        "key": "eda7f945c557ed6824804c4d8c133553a8fd3497d0aaa45baf230c01798a5f83"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "conversations",
+        "column": "title",
+        "row": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"title\",\"key\":\"5ea1ed00-0000-4000-8000-000001000000\",\"row\":\"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"conversations\",\"v\":2}",
+      "nonce": "4cf289a7d150c17eaea9ed05",
+      "plaintext": "Q3 plan",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000001000000:TPKJp9FQwX6uqe0FUe7X/6iOQ8X/H/Binw3QJrmkBlluyYw="
+    },
+    {
+      "name": "conversations.preview (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000002000001",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "conversations.preview",
+        "key": "bf250a1832277acb36bea235b26b746d8185862417afe22751d87110fe49922c"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "conversations",
+        "column": "preview",
+        "row": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"preview\",\"key\":\"5ea1ed00-0000-4000-8000-000002000001\",\"row\":\"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"conversations\",\"v\":2}",
+      "nonce": "77897b1d4a09b6be833a3b3a",
+      "plaintext": "What did we ship",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000002000001:d4l7HUoJtr6DOjs6SQmGLVDJhyqcDBlmZ0/jIG96hjSocBr9sGFY9nzRqvI="
+    },
+    {
+      "name": "messages.content (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000003000002",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "messages.content",
+        "key": "1ae418eecd131ddcb0d6d983e6d5a4901f591881eb9bfef23e5d018f645cb187"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "messages",
+        "column": "content",
+        "row": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"content\",\"key\":\"5ea1ed00-0000-4000-8000-000003000002\",\"row\":\"1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"messages\",\"v\":2}",
+      "nonce": "7329538a5bc8ed4dfd20ef7d",
+      "plaintext": "Quarterly numbers",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000003000002:cylTilvI7U39IO9974zq3qPP+Igjh9+m6Dcvo3QQKtjbFHp7TThSDol0Zj/v"
+    },
+    {
+      "name": "messages.sources (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000004000003",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "messages.sources",
+        "key": "9530cd4a3dd9363b791a0f56d462262c8004139ead96593131023d162a94ea95"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "messages",
+        "column": "sources",
+        "row": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"sources\",\"key\":\"5ea1ed00-0000-4000-8000-000004000003\",\"row\":\"1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"messages\",\"v\":2}",
+      "nonce": "fb5d2895eda300a71a6879ff",
+      "plaintext": "[{\"file\":\"a.md\"}]",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000004000003:+10ole2jAKcaaHn/YWT6fG/MGnO6LHiqFcnySshmL+i3+qj6s2mUJDzkvxEh"
+    },
+    {
+      "name": "messages.context (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000005000004",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "messages.context",
+        "key": "a548bd27e685bbb843f0bb3d3a4aad6d4b29b7a35dade912a70ccae2466ebead"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "messages",
+        "column": "context",
+        "row": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"context\",\"key\":\"5ea1ed00-0000-4000-8000-000005000004\",\"row\":\"1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"messages\",\"v\":2}",
+      "nonce": "23e7ffbe1ef127c3114afe63",
+      "plaintext": "narrowed to Finance",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000005000004:I+f/vh7xJ8MRSv5jRGsap+Bigbwh1BU3i1NS3Bg7GX8J/BePbtC2bGffydKdBiE="
+    },
+    {
+      "name": "questions.final (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000015000015",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "questions.final",
+        "key": "1b487240fb47bb66ae5599c17ccf85bebb03172b129aabcfb1f63e49aeefde51"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "questions",
+        "column": "final",
+        "row": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"final\",\"key\":\"5ea1ed00-0000-4000-8000-000015000015\",\"row\":\"2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"questions\",\"v\":2}",
+      "nonce": "74cb0b60a873dd2fe2d01499",
+      "plaintext": "{\"type\":\"done\",\"answer\":\"Q3\"}",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000015000015:dMsLYKhz3S/i0BSZSpAp+9QqIWyDUAyiY9hGpgNGptwbiL2O0l++0ZiDCgHD+hJHZm0/YZGSgk2p"
+    },
+    {
+      "name": "user_ingest_file_cache.name (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000006000005",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "user_ingest_file_cache.name",
+        "key": "5a71b66ef08b7505f21a56145cdba60ea9e75fcaaea15a80fccf81805743e49a"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "user_ingest_file_cache",
+        "column": "name",
+        "row": "7d6c5b4a-3e2f-4d1c-9b8a-7f6e5d4c3b2a:1AbCdEf",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"name\",\"key\":\"5ea1ed00-0000-4000-8000-000006000005\",\"row\":\"7d6c5b4a-3e2f-4d1c-9b8a-7f6e5d4c3b2a:1AbCdEf\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"user_ingest_file_cache\",\"v\":2}",
+      "nonce": "1aeac13a8266e97d71c46081",
+      "plaintext": "Budget.xlsx",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000006000005:GurBOoJm6X1xxGCBusU+ohIHCdPGiReZLnudHejPAZffJPeF3jzw"
+    },
+    {
+      "name": "node_classifications.path (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000007000006",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "",
+        "purpose": "node_classifications.path",
+        "key": "7f4462c257664e5323a811d47d4b3b3cfc49cb33bf09f14a094d057d67252de5"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "node_classifications",
+        "column": "path",
+        "row": "5b4a3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d:abababababababababababababababababababababababababababababababab",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"path\",\"key\":\"5ea1ed00-0000-4000-8000-000007000006\",\"row\":\"5b4a3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d:abababababababababababababababababababababababababababababababab\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"\",\"table\":\"node_classifications\",\"v\":2}",
+      "nonce": "f59811d9d92dc5b363d51cbf",
+      "plaintext": "finance/budget.xlsx",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000007000006:9ZgR2dktxbNj1Ry/axXI3TBH1vatfn4I/F4VRtyKoBwhUz2+06OZuiNHbeigKHM="
+    },
+    {
+      "name": "node_classification_history.path (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000008000007",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "",
+        "purpose": "node_classification_history.path",
+        "key": "fe0549c37dfa08740bf869efba5cd1011d931124418f7c282684d35f0706ad59"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "node_classification_history",
+        "column": "path",
+        "row": "5b4a3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"path\",\"key\":\"5ea1ed00-0000-4000-8000-000008000007\",\"row\":\"5b4a3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"\",\"table\":\"node_classification_history\",\"v\":2}",
+      "nonce": "024e5fcfb93567ecf8d4ed7b",
+      "plaintext": "finance/old.xlsx",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000008000007:Ak5fz7k1Z+z41O17EQBVLdMiJQOiArvvYdosM5IbkcrSsxQz6UFFu9K134c="
+    },
+    {
+      "name": "node_manifest_state.unmatched (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000009000008",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "",
+        "purpose": "node_manifest_state.unmatched",
+        "key": "62042a319afd23526a7940bdec339c7b2612df3d5fc4de32e81df4e10b77a9ed"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "node_manifest_state",
+        "column": "unmatched",
+        "row": "5b4a3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"unmatched\",\"key\":\"5ea1ed00-0000-4000-8000-000009000008\",\"row\":\"5b4a3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"\",\"table\":\"node_manifest_state\",\"v\":2}",
+      "nonce": "f5c922a4f8391eb339a80e57",
+      "plaintext": "[\"misc/x.txt\"]",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000009000008:9ckipPg5HrM5qA5X/fb8H5Jh7V54q6ATRW4CkRvX8TAijERjiqDi8s6E"
+    },
+    {
+      "name": "grant_signing_keys.private_key (platform)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000010000009",
+        "scope": "platform",
+        "subject": "",
+        "purpose": "grant_signing_keys.private_key",
+        "key": "6ad603f80e42adf96fc5de502f401935c39dc15ab98ca227e545245a80825015"
+      },
+      "aad": {
+        "scope": "platform",
+        "table": "grant_signing_keys",
+        "column": "private_key",
+        "row": "gk-0123456789abcdef",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"private_key\",\"key\":\"5ea1ed00-0000-4000-8000-000010000009\",\"row\":\"gk-0123456789abcdef\",\"scope\":\"platform\",\"subject\":\"\",\"table\":\"grant_signing_keys\",\"v\":2}",
+      "nonce": "329c7c23b568c2aed9e0eff2",
+      "plaintext": "c2VlZA==",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000010000009:Mpx8I7Vowq7Z4O/ylTSzZuGVyW4ThIT7uLVzmVYKiw83f4ca"
+    },
+    {
+      "name": "grant_signing_keys.private_key (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000010000010",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "",
+        "purpose": "grant_signing_keys.private_key",
+        "key": "b3538ac7849bee88184bbc2d14597fce5d68066f4443e7db959322cc9a20daee"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "grant_signing_keys",
+        "column": "private_key",
+        "row": "gk-0123456789abcdef",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"private_key\",\"key\":\"5ea1ed00-0000-4000-8000-000010000010\",\"row\":\"gk-0123456789abcdef\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"\",\"table\":\"grant_signing_keys\",\"v\":2}",
+      "nonce": "c362937954dfec6ca1cc147a",
+      "plaintext": "c2VlZA==",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000010000010:w2KTeVTf7GyhzBR64hbiOmDMczX2dAS8JsJ5UEliiVewYteH"
+    },
+    {
+      "name": "auth_signing_keys.private_key (platform)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000011000011",
+        "scope": "platform",
+        "subject": "",
+        "purpose": "auth_signing_keys.private_key",
+        "key": "cfb43c35bbf9b8118845b064bd22d5be2c3300a31328109c1fc41b5efc824ded"
+      },
+      "aad": {
+        "scope": "platform",
+        "table": "auth_signing_keys",
+        "column": "private_key",
+        "row": "ak-0123456789abcdef",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"private_key\",\"key\":\"5ea1ed00-0000-4000-8000-000011000011\",\"row\":\"ak-0123456789abcdef\",\"scope\":\"platform\",\"subject\":\"\",\"table\":\"auth_signing_keys\",\"v\":2}",
+      "nonce": "7976df8a9eeda6aa7a122b62",
+      "plaintext": "c2VlZA==",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000011000011:eXbfip7tpqp6EitiaMsq8dKKjYHUMU6sXkMNSqFLtVmq3lta"
+    },
+    {
+      "name": "oauth_sessions.token (platform)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000012000012",
+        "scope": "platform",
+        "subject": "",
+        "purpose": "oauth_sessions.token",
+        "key": "94602d19a29038cf1b8e3b2abc17c5cbba057b6f072538ee33314bd2b78ce99c"
+      },
+      "aad": {
+        "scope": "platform",
+        "table": "oauth_sessions",
+        "column": "token",
+        "row": "sess-1",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"token\",\"key\":\"5ea1ed00-0000-4000-8000-000012000012\",\"row\":\"sess-1\",\"scope\":\"platform\",\"subject\":\"\",\"table\":\"oauth_sessions\",\"v\":2}",
+      "nonce": "f5f4021648a3125a33322f4a",
+      "plaintext": "t",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000012000012:9fQCFkijElozMi9KNN0wr7GyeW5VNskxrs2tvzs="
+    },
+    {
+      "name": "oauth_sessions.refresh_token (platform)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000013000013",
+        "scope": "platform",
+        "subject": "",
+        "purpose": "oauth_sessions.refresh_token",
+        "key": "cc3631f3c7e5f0c428418b6387fe0930acf12097fb36521f10bd1e8beb14c862"
+      },
+      "aad": {
+        "scope": "platform",
+        "table": "oauth_sessions",
+        "column": "refresh_token",
+        "row": "sess-1",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"refresh_token\",\"key\":\"5ea1ed00-0000-4000-8000-000013000013\",\"row\":\"sess-1\",\"scope\":\"platform\",\"subject\":\"\",\"table\":\"oauth_sessions\",\"v\":2}",
+      "nonce": "3bbdc727e92e69619d19d63c",
+      "plaintext": "r",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000013000013:O73HJ+kuaWGdGdY89q+L1VeiEK7+EpheSch3SKA="
+    },
+    {
+      "name": "gdrive_oauth_tokens.refresh_token (platform)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000014000014",
+        "scope": "platform",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "gdrive_oauth_tokens.refresh_token",
+        "key": "2161e6bb8672065fffc689d68a088b666e877dc36efe566afbadd63f097fd6b3"
+      },
+      "aad": {
+        "scope": "platform",
+        "table": "gdrive_oauth_tokens",
+        "column": "refresh_token",
+        "row": "4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"refresh_token\",\"key\":\"5ea1ed00-0000-4000-8000-000014000014\",\"row\":\"4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8\",\"scope\":\"platform\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"gdrive_oauth_tokens\",\"v\":2}",
+      "nonce": "890d286661d15f0a8cc1aec7",
+      "plaintext": "1//refresh",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000014000014:iQ0oZmHRXwqMwa7H+azrdOF0v57+RYuRGJQzFJbD0081iRoyxWY="
+    },
+    {
+      "name": "oauth_accounts.email (platform)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000016000016",
+        "scope": "platform",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "oauth_accounts.email",
+        "key": "2c8e5f3a91d04b7e8a6c1d2e3f4051622c8e5f3a91d04b7e8a6c1d2e3f405162"
+      },
+      "aad": {
+        "scope": "platform",
+        "table": "oauth_accounts",
+        "column": "email",
+        "row": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"email\",\"key\":\"5ea1ed00-0000-4000-8000-000016000016\",\"row\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"scope\":\"platform\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"oauth_accounts\",\"v\":2}",
+      "nonce": "a1b2c3d4e5f60718293a4b5c",
+      "plaintext": "verena@example.com",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000016000016:obLD1OX2BxgpOktc6vBqJGNPUqmX57VcLUBu4yCrPbVrwaSHduZGDkwk+pGfJg=="
+    },
+    {
+      "name": "oauth_accounts.name (platform)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000017000017",
+        "scope": "platform",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "oauth_accounts.name",
+        "key": "7d1e9a3b5c2f48e6a0b4c8d2e6f01a3b7d1e9a3b5c2f48e6a0b4c8d2e6f01a3b"
+      },
+      "aad": {
+        "scope": "platform",
+        "table": "oauth_accounts",
+        "column": "name",
+        "row": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"name\",\"key\":\"5ea1ed00-0000-4000-8000-000017000017\",\"row\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"scope\":\"platform\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"oauth_accounts\",\"v\":2}",
+      "nonce": "5c4b3a291807f6e5d4c3b2a1",
+      "plaintext": "Verena Brandt",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000017000017:XEs6KRgH9uXUw7KhC5RxiYkWv2hDBesBqku4bCfZ/VQFoNf+c76wHO0="
+    },
+    {
+      "name": "members.email (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000018000018",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "members.email",
+        "key": "4e2a8c1f6b3d59e7a0c4f8b2d6e1a9c34e2a8c1f6b3d59e7a0c4f8b2d6e1a9c3"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "members",
+        "column": "email",
+        "row": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"email\",\"key\":\"5ea1ed00-0000-4000-8000-000018000018\",\"row\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"members\",\"v\":2}",
+      "nonce": "0f1e2d3c4b5a69788796a5b4",
+      "plaintext": "verena@example.com",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000018000018:Dx4tPEtaaXiHlqW0uzdiqKNnTR9+CoAbB97VLWaYqG0+KJVZj/uXpGeJ60XtHg=="
+    },
+    {
+      "name": "members.name (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000019000019",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "members.name",
+        "key": "9b3f1d7e5a2c48b6e0d4a8c2f6e1b9d39b3f1d7e5a2c48b6e0d4a8c2f6e1b9d3"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "members",
+        "column": "name",
+        "row": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"name\",\"key\":\"5ea1ed00-0000-4000-8000-000019000019\",\"row\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"members\",\"v\":2}",
+      "nonce": "6d5c4b3a291807f6e5d4c3b2",
+      "plaintext": "Verena Brandt",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000019000019:bVxLOikYB/bl1MOyjO0wOOszyYYQyDfv9pAot3VcY9F6Bzrt50OQC1U="
+    },
+    {
+      "name": "invites.token (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000020000020",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "purpose": "invites.token",
+        "key": "2c7a5e9b1d3f46a8c0e2b4d6f8a1c3e52c7a5e9b1d3f46a8c0e2b4d6f8a1c3e5"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "invites",
+        "column": "token",
+        "row": "4b8e2f1a9c3d7e6b5a0f1e2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6e5f4a3",
+        "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+      },
+      "aad_bytes": "{\"column\":\"token\",\"key\":\"5ea1ed00-0000-4000-8000-000020000020\",\"row\":\"4b8e2f1a9c3d7e6b5a0f1e2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6e5f4a3\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"3e2d1c0b-a987-4654-b321-0fedcba98765\",\"table\":\"invites\",\"v\":2}",
+      "nonce": "7e6d5c4b3a291807f6e5d4c3",
+      "plaintext": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f.Q2hhbmdlIG1lOiBhbiBpbnZpdGUgdG9rZW4gZm9yIHRlc3Rz",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000020000020:fm1cSzopGAf25dTDtosTJnegH0qu9ocWmaNrnR3kW/b8e0C6eDgR+zPYsY8R7gD2oIm9o1g3fHsOh5e7nrIfN3DAo0V/8DXjADEAK+OhmvhL9CQxTWEFfu3Uc/cqZecs1NKkUc5c5qSpUkCsr1O7tos="
+    },
+    {
+      "name": "routing_keys.key (org)",
+      "dek": {
+        "id": "5ea1ed00-0000-4000-8000-000021000021",
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "subject": "",
+        "purpose": "routing_keys.key",
+        "key": "3d8b6f0a2e4c57b9d1f3a5c7e9b2d4f63d8b6f0a2e4c57b9d1f3a5c7e9b2d4f6"
+      },
+      "aad": {
+        "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "table": "routing_keys",
+        "column": "key",
+        "row": "rk-0123456789abcdef",
+        "subject": ""
+      },
+      "aad_bytes": "{\"column\":\"key\",\"key\":\"5ea1ed00-0000-4000-8000-000021000021\",\"row\":\"rk-0123456789abcdef\",\"scope\":\"org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f\",\"subject\":\"\",\"table\":\"routing_keys\",\"v\":2}",
+      "nonce": "8f7e6d5c4b3a291807f6e5d4",
+      "plaintext": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "ciphertext": "v2:5ea1ed00-0000-4000-8000-000021000021:j35tXEs6KRgH9uXUBNgp+xJtDipD7tYa437QdRZ+224gpbriwFaYpeM2RWTraFHxAp09AMsbBN13Jw4nAA0ElZSMACTRmnc="
+    }
+  ],
+  "refuse": [
+    {
+      "name": "a physical DO table name, not the logical one",
+      "table": "conversation",
+      "column": "title"
+    },
+    {
+      "name": "a column that is not sealed",
+      "table": "messages",
+      "column": "role"
+    },
+    {
+      "name": "the envelope vectors' made-up place",
+      "table": "oauth_sessions",
+      "column": "tokens"
+    },
+    {
+      "name": "a known table, another table's column",
+      "table": "messages",
+      "column": "preview"
+    },
+    {
+      "name": "an empty column",
+      "table": "messages",
+      "column": ""
+    }
+  ],
+  "wrong_shape": [
+    {
+      "name": "a person's history at platform scope",
+      "table": "messages",
+      "column": "content",
+      "scope": "platform",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+    },
+    {
+      "name": "a person's history with no subject",
+      "table": "messages",
+      "column": "content",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": ""
+    },
+    {
+      "name": "a node path with a subject",
+      "table": "node_classifications",
+      "column": "path",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765"
+    },
+    {
+      "name": "a handoff token in a workspace",
+      "table": "oauth_sessions",
+      "column": "token",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": ""
+    },
+    {
+      "name": "a Drive token with no account",
+      "table": "gdrive_oauth_tokens",
+      "column": "refresh_token",
+      "scope": "platform",
+      "subject": ""
+    }
+  ]
+}

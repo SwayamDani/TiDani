@@ -1,0 +1,98 @@
+{
+  "_comment": [
+    "Canonical clearance-level ordering, shared across all four implementations.",
+    "",
+    "The ladder is two-dimensional: the first letter is the tier (A-Z) and the",
+    "optional second letter is a sub-level within that tier. Score = tier*27 + sub,",
+    "where sub is 0 for a bare tier letter and (letter - 'A' + 1) otherwise.",
+    "A caller at score S may read anything scoring <= S.",
+    "",
+    "This is NOT lexicographic: 'AC' (3) sorts far below 'B' (27), and 'Z' (675)",
+    "below 'ZA' (676). Comparing these as strings is the bug this file exists to",
+    "prevent.",
+    "",
+    "Implementations pinned to this file:",
+    "  shared/src/swarm_contracts/clearance.py   Clearance (the shared type; the orchestrator uses it)",
+    "  aligner/src/security/security_level.py    SecurityLevel.to_score",
+    "  server/src/services/clearance.py          clearance_score",
+    "  cloud/packages/contracts/src/clearance.ts parseClearance, clearanceScore",
+    "  app/src/lib/clearance.ts                  clearanceScore",
+    "  web-ui/lib/clearance.ts                   clearanceScore",
+    "",
+    "Each Python one, and the cloud/ one, has a test asserting agreement with these",
+    "vectors; app/ and web-ui/ have no test runner, so theirs do not yet. If you change the formula, change it in all of",
+    "them and update this file — a drifting copy silently mis-filters instead of",
+    "failing. The Python copies converge on swarm_contracts.Clearance as the",
+    "remediation plan proceeds."
+  ],
+
+  "scores": {
+    "A": 0,
+    "AA": 1,
+    "AB": 2,
+    "AC": 3,
+    "AZ": 26,
+    "B": 27,
+    "BA": 28,
+    "BB": 29,
+    "BZ": 53,
+    "C": 54,
+    "M": 324,
+    "MA": 325,
+    "Y": 648,
+    "YZ": 674,
+    "Z": 675,
+    "ZA": 676,
+    "ZE": 680,
+    "ZY": 700,
+    "ZZ": 701
+  },
+
+  "ordering": [
+    ["A", "AA"],
+    ["AA", "AB"],
+    ["AB", "AC"],
+    ["AC", "AZ"],
+    ["AC", "B"],
+    ["AZ", "B"],
+    ["B", "BA"],
+    ["BZ", "C"],
+    ["Y", "YZ"],
+    ["YZ", "Z"],
+    ["Z", "ZA"],
+    ["ZA", "ZE"],
+    ["ZE", "ZY"],
+    ["ZY", "ZZ"]
+  ],
+
+  "max_level": "ZZ",
+  "min_level": "A",
+
+  "_normalisation_comment": [
+    "Implementations differ in strictness on bad input and that is acceptable:",
+    "the aligner's SecurityLevel raises (it guards ingest), while the",
+    "orchestrator/server/app score functions coerce to 0 (they guard reads, and",
+    "must fail closed rather than 500). Both behaviours are fail-closed.",
+    "Only the values below are required to normalise identically everywhere."
+  ],
+  "normalises": {
+    "a": 0,
+    "  b  ": 27,
+    "ac": 3,
+    "": 0
+  },
+
+  "_rejects_comment": [
+    "Not levels, everywhere: a strict parser raises, a score function scores 0.",
+    "Levels are ASCII letters with optional surrounding ASCII whitespace, checked",
+    "before upper-casing. Python's upper() turns 'ß' into 'SS' and 'ı' into 'I',",
+    "JavaScript's toUpperCase() does the same, and both languages' isalpha/isupper",
+    "or Unicode-aware strip accept far more than A-Z (REMEDIATION_PLAN.md N25)."
+  ],
+  "rejects": [
+    "ß", "ſ", "ı", "ﬀ", "ﬁ",
+    "Ä", "é", "ÄA", "AÄ", "Ａ", "Ω", "A\u0301",
+    "\u001cA", "\u0085A", "\u00a0A", "\ufeffA", "\u3000A", "A\u2028",
+    "1", "A1", "-", "ZZZ", "A B"
+  ]
+}

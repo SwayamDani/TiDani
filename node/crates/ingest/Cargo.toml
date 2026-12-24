@@ -1,0 +1,38 @@
+[package]
+name = "ingest"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Ingestion: document model, structure-first chunker, admission control and read-time passage selection"
+
+[features]
+# `TokenCounter` for `embed::Embedder` (the model's own tokenizer). Off by
+# default so the crate and its tests never need a model.
+embed = ["dep:embed"]
+# The measurement binary (`ingest-bench`); needs the model.
+bench = ["embed", "dep:serde_json"]
+
+[dependencies]
+index = { path = "../index" }
+swarm-tokenizer = { path = "../tokenizer" }
+embed = { path = "../embed", optional = true }
+blake3 = "1"
+ignore = "0.4"
+memchr = "2"
+pulldown-cmark = { version = "0.13", default-features = false }
+serde = { version = "1", features = ["derive", "rc"] }
+thiserror = "2"
+serde_json = { version = "1", optional = true }
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+tempfile = "3"
+
+[[bin]]
+name = "ingest-bench"
+path = "src/bin/ingest-bench.rs"
+required-features = ["bench"]
+
+[lints]
+workspace = true

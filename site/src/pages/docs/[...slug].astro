@@ -1,0 +1,56 @@
+---
+import { render } from "astro:content";
+import Docs from "../../layouts/Docs.astro";
+import { orderedDocs, docPath } from "../../data/docs";
+import { SITE_NAME, SITE_URL } from "../../data/site";
+import Icon from "../../components/pages/Icon.astro";
+import Pill from "../../components/Pill.astro";
+
+export async function getStaticPaths() {
+  const docs = await orderedDocs();
+  return docs.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: docs[i - 1], next: docs[i + 1] },
+  }));
+}
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const path = docPath(entry.id);
+const updated = entry.data.updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: entry.data.title,
+  description: entry.data.description,
+  dateModified: entry.data.updated.toISOString().slice(0, 10),
+  url: new URL(path, SITE_URL).href,
+  publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+};
+---
+<Docs
+  title={`${entry.data.title} | ${SITE_NAME} docs`}
+  description={entry.data.description}
+  path={path}
+  jsonLd={jsonLd}
+  toc={toc}
+  hero={{ kicker: entry.data.section, title: entry.data.title, strap: entry.data.description, crumbs: [{ label: "Home", href: "/" }, { label: "Docs", href: "/docs" }, { label: entry.data.section }, { label: entry.data.title }], compact: true }}
+>
+  <link slot="head" rel="alternate" type="text/markdown" href={`${path}.md`} />
+  <Fragment slot="hero"><Pill mono>Updated {updated}</Pill></Fragment>
+  <article class="article">
+    {toc.length > 1 && (
+      <nav class="toc" aria-label="On this page">
+        <b>On this page</b>
+        <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+    )}
+    <div class="prose" data-anchors data-prose><Content /></div>
+    <nav class="pager" aria-label="Previous and next">
+      {prev
+        ? <a class="pg pg-prev" href={docPath(prev.id)}><span class="pg-k"><Icon name="back" />Previous</span><span class="pg-t">{prev.data.title}</span></a>
+        : <a class="pg pg-prev" href="/docs"><span class="pg-k"><Icon name="back" />Previous</span><span class="pg-t">Overview</span></a>}
+      {next && <a class="pg pg-next" href={docPath(next.id)}><span class="pg-k">Next<Icon name="arrow" /></span><span class="pg-t">{next.data.title}</span></a>}
+    </nav>
+  </article>
+</Docs>

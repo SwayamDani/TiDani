@@ -1,0 +1,88 @@
+{
+  "_comment": [
+    "display_source(source, rel_path): what the cloud keeps of a result's source (RFC 0002 section 10).",
+    "A relative source passes through; an absolute one from an older node becomes <label>/<rel_path>",
+    "(label '~' for a home folder or above), or just the file name when rel_path is not its tail.",
+    "Consumed by shared/tests/test_sources.py and cloud/packages/contracts/test/sources.test.ts."
+  ],
+  "cases": [
+    {
+      "name": "relative source unchanged",
+      "source": "Projects/q3/plan.pdf",
+      "rel_path": "Projects/q3/plan.pdf",
+      "expected": "Projects/q3/plan.pdf"
+    },
+    {
+      "name": "home path with matching rel path",
+      "source": "/home/alice/Projects/q3/plan.pdf",
+      "rel_path": "q3/plan.pdf",
+      "expected": "Projects/q3/plan.pdf"
+    },
+    {
+      "name": "shared folder is the home folder",
+      "source": "/home/alice/Projects/q3/plan.pdf",
+      "rel_path": "Projects/q3/plan.pdf",
+      "expected": "~/Projects/q3/plan.pdf"
+    },
+    {
+      "name": "file directly in the home folder",
+      "source": "/home/alice/notes.txt",
+      "rel_path": "notes.txt",
+      "expected": "~/notes.txt"
+    },
+    {
+      "name": "macOS home path",
+      "source": "/Users/carol/Work/r.md",
+      "rel_path": "r.md",
+      "expected": "Work/r.md"
+    },
+    {
+      "name": "windows path with matching rel path",
+      "source": "C:\\Users\\bob\\Docs\\a.txt",
+      "rel_path": "a.txt",
+      "expected": "Docs/a.txt"
+    },
+    {
+      "name": "windows file directly in the home folder",
+      "source": "C:\\Users\\bob\\a.txt",
+      "rel_path": "a.txt",
+      "expected": "~/a.txt"
+    },
+    {
+      "name": "file directly under the filesystem root",
+      "source": "/a.txt",
+      "rel_path": "a.txt",
+      "expected": "~/a.txt"
+    },
+    {
+      "name": "root's home folder",
+      "source": "/root/x",
+      "rel_path": "x",
+      "expected": "~/x"
+    },
+    {
+      "name": "absolute with no rel path",
+      "source": "/home/alice/Projects/q3/plan.pdf",
+      "rel_path": null,
+      "expected": "plan.pdf"
+    },
+    {
+      "name": "absolute whose rel path does not match its tail",
+      "source": "/home/alice/Projects/q3/plan.pdf",
+      "rel_path": "Other/plan.pdf",
+      "expected": "plan.pdf"
+    },
+    {
+      "name": "UNC path",
+      "source": "\\\\server\\share\\f.doc",
+      "rel_path": "f.doc",
+      "expected": "share/f.doc"
+    },
+    {
+      "name": "shared folder below the root",
+      "source": "/srv/data/team/x.csv",
+      "rel_path": "team/x.csv",
+      "expected": "data/team/x.csv"
+    }
+  ]
+}

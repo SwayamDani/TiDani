@@ -1,0 +1,22 @@
+---
+import { COPYRIGHT, FOOTER, TAGLINE } from "../data/site";
+import Backdrop from "./Backdrop.astro";
+---
+<footer class="site-footer theme-dark has-backdrop">
+  <Backdrop dots grain />
+  <div class="wrap">
+    <div class="cols">
+      <div class="foot-brand">
+        <img src="/brand/logo-dark.svg" alt="TiDani" width="152" height="36" loading="lazy" />
+        <p class="muted">{TAGLINE}. Your files stay on your own computers.</p>
+      </div>
+      {Object.entries(FOOTER).map(([title, links]) => (
+        <div>
+          <strong class="foot-h">{title}</strong>
+          {links.map((l) => <a href={l.href}><span class="link-u">{l.label}</span></a>)}
+        </div>
+      ))}
+    </div>
+    <p class="muted copy">{COPYRIGHT}</p>
+  </div>
+</footer>

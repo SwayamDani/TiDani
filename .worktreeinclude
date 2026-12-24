@@ -1,0 +1,17 @@
+# Gitignored files Claude Code copies into each new worktree.
+# Same syntax as .gitignore; only files that match here AND are gitignored get copied.
+# Keep this to local config and secrets: caches, venvs and build output are rebuilt per worktree.
+
+# Secrets and env files (any .env.example is tracked, so it is never copied twice)
+.env
+.env.*
+/cloudflare.env
+
+# Terraform state wiring for staging
+cloud/infra/envs/*/backend.hcl
+cloud/infra/envs/*/terraform.tfvars
+
+# Project-local Claude Code settings, agents and commands
+.claude/settings.local.json
+.claude/agents/
+.claude/commands/

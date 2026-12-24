@@ -1,0 +1,234 @@
+/* HeroJourney.astro. Default rules draw the final frame (no JS, reduced motion);
+   .is-anim + f-* flags (journey.js) stage it. Only opacity/transform animate. */
+.journey { margin: 0; position: relative; --j-q: var(--fx-rose); --j-a: var(--ti-accent); }
+
+/* ---------- stage ---------- */
+.j-stage { position: relative; aspect-ratio: 720 / 540; }
+.j-net { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.j-net--narrow { display: none; }
+.j-net--wide { --scan: 620%; }
+.j-net--narrow { --scan: 520%; }
+
+/* ---------- app window ---------- */
+.j-win {
+  position: absolute; left: 0; top: 9%; width: 50%; height: 82%; z-index: 2;
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 18px; border: 1px solid var(--fx-glass-border);
+  background: color-mix(in oklab, var(--ti-surface) 94%, transparent);
+  box-shadow: inset 0 1px 0 var(--fx-glass-hi), 0 0 0 1px color-mix(in oklab, var(--ti-ink) 40%, transparent), var(--fx-elev-4), 0 30px 90px -30px var(--fx-glow);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .j-win { background: color-mix(in oklab, var(--ti-surface) 80%, transparent); backdrop-filter: blur(20px) saturate(140%); }
+}
+.j-bar { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 14px; border-bottom: 1px solid var(--fx-line-soft); flex: none; }
+.j-lights { display: inline-flex; gap: 6px; }
+.j-lights i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in oklab, var(--ti-fg) 22%, transparent); }
+.j-title { display: inline-flex; align-items: center; gap: 7px; margin: 0 auto; font-size: 0.8125rem; font-weight: 600; color: var(--ti-muted); }
+.j-mark { width: 14px; height: 14px; fill: var(--ti-accent); color: var(--ti-accent); }
+.j-dots3 { width: 30px; }
+.j-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 4px; min-height: 0; transition: opacity 0.45s var(--fx-ease); }
+.j-q {
+  align-self: flex-end; max-width: 90%; padding: 9px 14px; border-radius: 16px 16px 4px 16px;
+  background: var(--ti-accent); color: var(--ti-on-accent); font-size: 0.9375rem; font-weight: 600; line-height: 1.35;
+  box-shadow: 0 8px 24px -8px var(--fx-glow);
+  transition: opacity var(--fx-dur-3) var(--fx-ease-out), transform var(--fx-dur-4) var(--fx-ease-spring);
+}
+.j-a { display: flex; flex-direction: column; gap: 10px; }
+.j-status { display: grid; min-height: 18px; font-family: var(--ti-font-mono); font-size: 0.75rem; color: var(--ti-muted); }
+.j-st { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; opacity: 0; transition: opacity var(--fx-dur-3) var(--fx-ease); }
+.j-st-done { opacity: 1; color: var(--ti-ok); }
+.j-ok { width: 14px; height: 14px; }
+.j-ask-b { display: none; }
+.v-b .j-ask-a { display: none; } .v-b .j-ask-b { display: inline; }
+.j-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--ti-accent) 30%, transparent); border-top-color: var(--ti-accent); animation: j-spin 0.9s linear infinite; }
+@keyframes j-spin { to { transform: rotate(1turn); } }
+.j-text { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--ti-fg); }
+.w { display: inline; transition: opacity 0.35s var(--fx-ease); }
+.j-cite {
+  display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin: 0 4px 0 1px; vertical-align: 1px;
+  border-radius: 5px; background: color-mix(in oklab, var(--ti-accent) 20%, transparent); color: var(--ti-accent);
+  font-family: var(--ti-font-mono); font-size: 0.6875rem; font-weight: 600;
+}
+.j-srcs { display: flex; flex-wrap: wrap; gap: 6px; }
+.j-chip {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 4px;
+  border-radius: 999px; border: 1px solid color-mix(in oklab, var(--ti-accent) 38%, transparent);
+  background: color-mix(in oklab, var(--ti-accent) 10%, transparent); color: var(--ti-fg);
+  font-family: var(--ti-font-mono); font-size: 0.75rem; white-space: nowrap;
+  transition: opacity var(--fx-dur-3) var(--fx-ease), transform var(--fx-dur-4) var(--fx-ease-spring);
+}
+.j-chip + .j-chip { transition-delay: 160ms; }
+.j-chip::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 0 1px var(--ti-accent), 0 0 22px var(--fx-glow); opacity: 0; }
+.j-chip-n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ti-accent); color: var(--ti-on-accent); font-size: 0.6875rem; font-weight: 700; }
+.j-file { width: 13px; height: 13px; color: var(--ti-muted); }
+.j-from { font-family: var(--ti-font-mono); font-size: 0.6875rem; color: var(--ti-muted); transition: opacity var(--fx-dur-3); }
+.j-compose {
+  display: flex; align-items: center; gap: 8px; margin: 10px 12px 12px; min-height: 46px; padding: 0 7px 0 14px; flex: none;
+  border-radius: 13px; border: 1px solid var(--fx-line-soft); background: color-mix(in oklab, var(--ti-bg) 70%, transparent);
+  transition: border-color var(--fx-dur-3), box-shadow var(--fx-dur-3);
+}
+.j-input { flex: 1; min-width: 0; display: flex; align-items: center; font-size: 0.875rem; white-space: nowrap; overflow: hidden; }
+.j-ph { color: var(--ti-muted); }
+.j-caret { width: 2px; height: 17px; margin-left: 1px; background: var(--ti-accent); display: none; animation: j-blink 1s steps(1) infinite; }
+@keyframes j-blink { 50% { opacity: 0; } }
+.j-send { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--ti-accent); color: var(--ti-on-accent); flex: none; transition: transform var(--fx-dur-2) var(--fx-ease-spring); }
+.j-send svg { width: 16px; height: 16px; }
+
+/* ---------- network (SVG) ---------- */
+.j-net text { font-family: var(--ti-font-sans); text-anchor: middle; }
+.j-base { fill: none; stroke: var(--fx-line-strong); stroke-width: 1.4; stroke-dasharray: 2 5; stroke-linecap: round; }
+.j-on { transition: opacity 0.55s var(--fx-ease); }
+.j-lit { fill: none; stroke: var(--j-a); stroke-width: 2; stroke-linecap: round; }
+.j-halo { fill: none; stroke: var(--j-a); stroke-width: 7; opacity: 0.35; }
+.journey:not(.is-anim) .j-link-3 .j-on { opacity: 0; }
+
+.j-hub-disc { fill: var(--ti-surface); stroke: color-mix(in oklab, var(--ti-accent) 70%, transparent); stroke-width: 1.5; }
+.j-hub-mark { fill: var(--ti-accent); stroke: var(--ti-accent); }
+.j-stop-a { stop-color: var(--ti-accent); stop-opacity: 0.38; }
+.j-stop-b { stop-color: var(--ti-accent); stop-opacity: 0; }
+.j-hub-halo, .j-ring, .j-pc-glow, .j-match, .j-tag, .j-pchip, .j-lock, .j-scan, .j-pc-lit, .j-pc-body, .j-folder {
+  transform-box: fill-box; transform-origin: center;
+}
+.j-hub-halo { animation: j-breathe 5s var(--fx-ease-in-out) infinite alternate; }
+@keyframes j-breathe { from { transform: scale(0.92); opacity: 0.75; } to { transform: scale(1.06); opacity: 1; } }
+.j-ring { fill: none; stroke: var(--ti-accent); stroke-width: 1.5; opacity: 0; }
+.j-label { fill: var(--ti-fg); font-size: 13px; font-weight: 650; }
+.j-net--narrow .j-label { font-size: 12px; }
+.j-tag-t { fill: var(--ti-muted); font-family: var(--ti-font-mono) !important; font-size: 10px; }
+.j-hub .j-tag-t { font-size: 10.5px; }
+
+.j-pc-body { fill: var(--ti-raised); stroke: var(--fx-line-strong); stroke-width: 1; transition: opacity var(--fx-dur-4); }
+.j-pc-stand { fill: var(--fx-line-strong); }
+.j-pc-screen { fill: var(--ti-bg); }
+.j-pc-lit { fill: color-mix(in oklab, var(--ti-accent) 16%, transparent); opacity: 0; transition: opacity var(--fx-dur-4) var(--fx-ease); }
+.j-pc-glow { fill: var(--ti-accent); opacity: 0; transition: opacity var(--fx-dur-4) var(--fx-ease); }
+.j-folder { fill: color-mix(in oklab, var(--fx-rose) 75%, transparent); transition: opacity var(--fx-dur-4); }
+.j-fl { fill: var(--fx-line-strong); transition: fill var(--fx-dur-3); }
+.j-scan { fill: var(--ti-accent); opacity: 0; }
+.j-lock circle { fill: var(--ti-warn); }
+.j-lock path { stroke: var(--ti-bg); stroke-width: 1.8; }
+.j-lock rect { fill: var(--ti-bg); }
+.j-lock { opacity: 0; transition: opacity var(--fx-dur-3), transform var(--fx-dur-4) var(--fx-ease-spring); }
+.j-tag rect { fill: color-mix(in oklab, var(--ti-surface) 85%, transparent); stroke: var(--fx-line-soft); }
+.j-tag-index circle { fill: var(--ti-ok); }
+.j-tag { transition: opacity var(--fx-dur-3) var(--fx-ease); }
+.j-tag-level rect { stroke: color-mix(in oklab, var(--ti-warn) 60%, transparent); }
+.j-tag-level .j-tag-t { fill: var(--ti-warn); }
+.j-tag-level, .j-tag-none { opacity: 0; }
+.j-match rect { fill: var(--ti-accent); }
+.j-match .j-tag-t { fill: var(--ti-on-accent); font-weight: 600; }
+.j-match-ok { fill: none; stroke: var(--ti-on-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.j-match { transition: opacity var(--fx-dur-3) var(--fx-ease), transform var(--fx-dur-4) var(--fx-ease-spring); }
+
+/* final frame: computers 1-2 found the passages; 3 is above the asker's level (variant B) */
+.j-pc-1 .j-pc-lit, .j-pc-2 .j-pc-lit { opacity: 1; }
+.j-pc-1 .j-pc-glow, .j-pc-2 .j-pc-glow { opacity: 0.28; }
+.j-pc-1 .j-fl-hit, .j-pc-2 .j-fl-hit { fill: var(--ti-accent); }
+.v-b .j-pc-3 :is(.j-pc-body, .j-folder) { opacity: 0.45; }
+.v-b .j-pc-3 .j-lock { opacity: 1; }
+.v-b .j-pc-3 .j-tag-index { opacity: 0; }
+.v-b .j-pc-3 .j-tag-level { opacity: 1; }
+
+.j-pchip rect { fill: var(--ti-accent); }
+.j-pchip text { fill: var(--ti-on-accent); font-family: var(--ti-font-mono); font-size: 10px; font-weight: 600; text-anchor: middle; }
+.j-pchip .j-lock-g path { stroke: var(--ti-on-accent); stroke-width: 1.5; }
+.j-pchip .j-lock-g rect { fill: var(--ti-on-accent); }
+.j-pchip--move { filter: drop-shadow(0 0 8px var(--fx-glow)); }
+.j-pulse circle { fill: var(--j-q); }
+.j-pulse.is-answer circle { fill: var(--j-a); }
+
+/* ---------- animated staging (.is-anim, flags from journey.js) ---------- */
+.is-anim .j-pchip--static { display: none; }
+.is-anim:not(.f-sent) .j-q { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+.is-anim:not(.f-sent) .j-a, .is-anim:not(.f-sent) .j-from { opacity: 0; }
+.is-anim .j-a { transition: opacity var(--fx-dur-3); }
+.is-anim .w:not(.on) { opacity: 0; }
+.is-anim:not(.f-sources) .j-chip { opacity: 0; transform: scale(0.82); }
+.is-anim.f-sources .j-chip::after { animation: j-pop-glow 1.6s var(--fx-ease-out) both; }
+.j-chip + .j-chip::after { animation-delay: 160ms !important; }
+@keyframes j-pop-glow { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.is-anim:not(.f-sources) .j-from { opacity: 0; }
+.is-anim:not(.f-done) .j-st-done { opacity: 0; }
+.is-anim.f-sent:not(.f-compose) .j-st-ask { opacity: 1; }
+.is-anim.f-compose:not(.f-done) .j-st-compose { opacity: 1; }
+.is-anim.f-typing .j-ph { display: none; }
+.is-anim.f-typing .j-caret { display: block; }
+.is-anim.f-typing .j-compose { border-color: color-mix(in oklab, var(--ti-accent) 55%, transparent); box-shadow: 0 0 0 4px var(--fx-glow-soft); }
+.is-anim.f-out .j-body { opacity: 0; }
+
+.is-anim .j-on { opacity: 0; }
+.is-anim.f-hub .j-link-0 .j-on { opacity: 1; }
+.is-anim.f-search :is(.j-link-1, .j-link-2) .j-on { opacity: 1; }
+.is-anim.f-search:not(.v-b):not(.f-match) .j-link-3 .j-on { opacity: 1; }
+.is-anim.f-out .j-on { opacity: 0; }
+.is-anim:not(.f-answer) .j-link-0 { --j-a: var(--j-q); }
+.is-anim:not(.f-travel) :is(.j-link-1, .j-link-2, .j-link-3) { --j-a: var(--j-q); }
+
+.is-anim:not(.f-scan) :is(.j-pc-1, .j-pc-2) :is(.j-pc-lit, .j-pc-glow) { opacity: 0; }
+.is-anim:not(.f-match) :is(.j-pc-1, .j-pc-2) .j-fl-hit { fill: var(--fx-line-strong); }
+.is-anim.f-scan:not(.v-b):not(.f-match) .j-pc-3 .j-pc-lit { opacity: 1; }
+.is-anim.f-scan:not(.f-match) .j-scan { animation: j-scan 1.1s var(--fx-ease-in-out) infinite; }
+.is-anim.v-b .j-pc-3 .j-scan { animation: none; }
+@keyframes j-scan { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.4; } 80% { opacity: 0.4; } 100% { opacity: 0; transform: translateY(var(--scan)); } }
+.is-anim:not(.f-match) .j-match { opacity: 0; transform: translateY(6px) scale(0.9); }
+.is-anim.v-b:not(.f-search) .j-pc-3 .j-lock { opacity: 0; transform: scale(0.6); }
+.is-anim.v-b:not(.f-search) .j-pc-3 .j-tag-level { opacity: 0; }
+.is-anim.v-b:not(.f-search) .j-pc-3 .j-tag-index { opacity: 1; }
+.is-anim:not(.v-b).f-match .j-pc-3 .j-tag-index { opacity: 0; }
+.is-anim:not(.v-b).f-match .j-pc-3 .j-tag-none { opacity: 1; }
+.is-anim:not(.v-b).f-match .j-pc-3 :is(.j-pc-body, .j-folder) { opacity: 0.55; }
+.is-anim.f-out :is(.j-match, .j-pc-lit, .j-pc-glow) { opacity: 0 !important; }
+
+.is-anim.f-compose:not(.f-answer) .j-ring-1 { animation: j-ring 1.4s var(--fx-ease-out) infinite; }
+.is-anim.f-compose:not(.f-answer) .j-ring-2 { animation: j-ring 1.4s var(--fx-ease-out) 0.7s infinite; }
+@keyframes j-ring { from { opacity: 0.7; transform: scale(0.9); } to { opacity: 0; transform: scale(1.7); } }
+.is-anim.f-compose:not(.f-answer) .j-hub-mark { animation: j-think 1.4s var(--fx-ease-in-out) infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes j-think { to { opacity: 0.55; } }
+
+/* ---------- captions + controls ---------- */
+.j-foot { display: flex; align-items: flex-start; gap: 16px; margin-top: 18px; }
+.j-caps { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.j-caps li { position: relative; display: flex; flex-direction: column; gap: 6px; padding-top: 12px; font-size: 0.8125rem; line-height: 1.35; color: var(--ti-muted); transition: color var(--fx-dur-3); }
+.j-caps li::before, .j-caps li::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: var(--fx-line-soft); }
+.j-caps li::after { background: var(--ti-accent); transform: scaleX(0); transform-origin: left center; }
+.j-caps strong { color: var(--ti-fg); font-weight: 650; }
+.j-n { font-family: var(--ti-font-mono); font-size: 0.75rem; color: var(--ti-accent); }
+.j-cap-b { display: none; }
+.v-b .j-cap-a { display: none; } .v-b .j-cap-b { display: inline; }
+.is-anim .j-caps li:not(.is-on) strong { color: var(--ti-muted); font-weight: 600; }
+.is-anim .j-caps li.is-on { color: var(--ti-fg); }
+.is-anim .j-caps li.is-done::after { transform: scaleX(1); opacity: 0.45; }
+.is-anim .j-caps li.is-on::after { animation: j-progress var(--cap-dur, 2s) linear both; }
+@keyframes j-progress { to { transform: scaleX(1); } }
+.j-ctrl { display: flex; gap: 6px; flex: none; }
+.j-ctrl[hidden] { display: none; }
+.j-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  border-radius: 50%; border: 1px solid var(--fx-glass-border); background: color-mix(in oklab, var(--ti-surface) 70%, transparent); color: var(--ti-fg);
+  transition: background-color var(--fx-dur-2), border-color var(--fx-dur-2), transform var(--fx-dur-2) var(--fx-ease-spring);
+}
+.j-btn:hover { background: var(--ti-raised); border-color: var(--fx-line-strong); }
+.j-btn:active { transform: scale(0.94); }
+.j-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.j-btn .i-play, .j-btn.is-play .i-pause { display: none; }
+.j-btn.is-play .i-play { display: block; }
+
+/* paused: freeze every CSS animation in the scene */
+.journey.is-paused, .journey.is-paused * { animation-play-state: paused !important; }
+
+/* ---------- phones: window above, network below ---------- */
+@media (max-width: 639px) {
+  .j-stage { aspect-ratio: auto; display: flex; flex-direction: column; }
+  .j-win { position: relative; left: auto; top: auto; width: 100%; height: auto; }
+  .j-body { padding-bottom: 6px; }
+  .j-net--wide { display: none; }
+  .j-net--narrow { display: block; position: relative; inset: auto; height: auto; aspect-ratio: 360 / 262; margin-top: 2px; }
+  .j-foot { flex-direction: column-reverse; gap: 10px; }
+  .j-ctrl { align-self: flex-end; margin-top: -4px; }
+  .j-caps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .j-hub-halo, .j-spin { animation: none; }
+}
+.j-net text.j-start { text-anchor: start; }

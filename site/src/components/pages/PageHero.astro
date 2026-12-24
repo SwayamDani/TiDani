@@ -1,0 +1,41 @@
+---
+import "../../styles/pages.css";
+import Backdrop from "../Backdrop.astro";
+/**
+ * Dark designed header band for inner pages. Pass headerTone="dark" to Base.
+ *   <PageHero kicker="Pricing" title="Pricing that stays" accent="simple." strap="..." crumbs={[{label:"Home",href:"/"},{label:"Pricing"}]} />
+ * The default slot goes under the strapline; the "strap" slot replaces the strap prop (for links).
+ */
+interface Props {
+  kicker?: string;
+  title: string;
+  accent?: string;
+  strap?: string;
+  crumbs?: { label: string; href?: string }[];
+  /** extra bottom padding so the next block can overlap the band */
+  overlap?: boolean;
+  compact?: boolean;
+}
+const { kicker, title, accent, strap, crumbs = [], overlap, compact } = Astro.props;
+const hasStrap = Astro.slots.has("strap") || !!strap;
+---
+<section class:list={["phero", "theme-dark", "has-backdrop", { "phero--overlap": overlap, "phero--compact": compact }]} data-header-dark>
+  <Backdrop mesh grid grain />
+  <div class="phero-orbs" aria-hidden="true" data-play><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <div class="wrap phero-in">
+    {crumbs.length > 0 && (
+      <nav class="pcrumbs enter enter-1" aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((c, i) => (
+            <li>{c.href && i < crumbs.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    {kicker && <p class="kicker enter enter-2">{kicker}</p>}
+    <h1 class="phero-title enter enter-3">{title}{accent && <> <span class="grad-text">{accent}</span></>}</h1>
+    {hasStrap && <p class="lead phero-strap enter enter-4">{Astro.slots.has("strap") ? <slot name="strap" /> : strap}</p>}
+    <div class="phero-extra enter enter-5"><slot /></div>
+  </div>
+</section>
+<script>import "../../scripts/pages.js";</script>

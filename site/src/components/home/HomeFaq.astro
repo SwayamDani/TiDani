@@ -1,0 +1,26 @@
+---
+/** FAQ: native <details>, ruled, with a smooth open/close where ::details-content is supported. */
+const faq = [
+  { q: "Where do my files live?", a: "On your own computers, exactly where they are now. TiDani reads them in place and keeps its search index on the same computer. Your files and the index are never uploaded to us." },
+  { q: "Who can see my questions?", a: "Your question goes to the computers in your workspace that may hold the answer, so a colleague's computer does receive the question text. Admins see activity counts and a short topic label, not the question itself." },
+  { q: "Do you train AI on my data?", a: "No. We never use your documents, questions or answers to train or fine-tune any AI model. TiDani does keep simple usage statistics inside your own workspace to decide which computers to ask, and they are never shared with other workspaces." },
+  { q: "What if a computer is switched off?", a: "Its files can't be searched until it is back on. The desktop app can keep sharing in the background when the window is closed." },
+];
+---
+<section class="s h-faq-s" aria-labelledby="faq-h">
+  <div class="wrap h-faq">
+    <div class="h-faq-side">
+      <div class="eyebrow">FAQ</div>
+      <h2 id="faq-h" class="h2">Questions people ask first.</h2>
+      <p class="muted">Straight answers. The <a class="link-u" href="/docs">docs</a> and the <a class="link-u" href="/privacy">privacy page</a> go deeper.</p>
+    </div>
+    <div class="h-faq-list">
+      {faq.map((f, i) => (
+        <details class="h-qa reveal" open={i === 0}>
+          <summary><span class="h-qa-n mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><span class="h-qa-q">{f.q}</span><span class="h-qa-x" aria-hidden="true"></span></summary>
+          <div class="h-qa-a"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

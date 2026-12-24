@@ -1,0 +1,48 @@
+---
+/** "What you get": bento grid of six tiles, each with a small live demo (demo/*.astro). */
+import LevelsDemo from "./demo/LevelsDemo.astro";
+import TeamsDemo from "./demo/TeamsDemo.astro";
+import VoiceDemo from "./demo/VoiceDemo.astro";
+import DriveDemo from "./demo/DriveDemo.astro";
+import SourcesDemo from "./demo/SourcesDemo.astro";
+import InsightDemo from "./demo/InsightDemo.astro";
+---
+<section class="s h-bento-s has-backdrop" aria-labelledby="bento-h">
+  <div class="backdrop" aria-hidden="true"><div class="dots"></div></div>
+  <div class="wrap">
+    <div class="h-head h-head--split">
+      <div>
+        <div class="eyebrow">What you get</div>
+        <h2 id="bento-h" class="h2">Find the answer fast. <span class="grad-text">See only what you should.</span></h2>
+      </div>
+      <p class="lead muted">Six things TiDani does, each one live below. Click, hover and switch them; nothing here is a real document.</p>
+    </div>
+
+    <div class="h-bento" data-stagger="90">
+      <article class="glow-card h-tile h-tile--levels reveal" aria-labelledby="t-levels">
+        <div class="h-tile-copy"><span class="h-tile-k mono">Access levels</span><h3 id="t-levels" class="h3">Same file, different eyes.</h3><p class="muted">Mark a file, a folder or even part of a file as more sensitive. People below that level never see it. Switch Sam's level to try.</p></div>
+        <LevelsDemo />
+      </article>
+      <article class="glow-card h-tile h-tile--sources reveal" aria-labelledby="t-sources">
+        <div class="h-tile-copy"><span class="h-tile-k mono">Answers with sources</span><h3 id="t-sources" class="h3">Every claim points home.</h3><p class="muted">Answers cite the files and lines they came from. Hover a number to see it.</p></div>
+        <SourcesDemo />
+      </article>
+      <article class="glow-card h-tile h-tile--voice reveal" aria-labelledby="t-voice">
+        <div class="h-tile-copy"><span class="h-tile-k mono">Ask by voice</span><h3 id="t-voice" class="h3">Say it instead.</h3><p class="muted">TiDani turns speech into text on its own hardware, and asks the question only once you have checked it.</p></div>
+        <VoiceDemo />
+      </article>
+      <article class="glow-card h-tile h-tile--teams reveal" aria-labelledby="t-teams">
+        <div class="h-tile-copy"><span class="h-tile-k mono">Teams that share</span><h3 id="t-teams" class="h3">Your org chart, wired up.</h3><p class="muted">Let one team's computers answer another team's questions, up to a level you choose.</p></div>
+        <TeamsDemo />
+      </article>
+      <article class="glow-card h-tile h-tile--drive reveal" aria-labelledby="t-drive">
+        <div class="h-tile-copy"><span class="h-tile-k mono">Google Drive</span><h3 id="t-drive" class="h3">Drive, read-only.</h3><p class="muted">Connect Drive and bring chosen files into your own computer's index. TiDani cannot change them.</p></div>
+        <DriveDemo />
+      </article>
+      <article class="glow-card h-tile h-tile--insight reveal" aria-labelledby="t-insight">
+        <div class="h-tile-copy"><span class="h-tile-k mono">Insight for admins</span><h3 id="t-insight" class="h3">Counts and topics.</h3><p class="muted">See how TiDani is used. Never anyone's questions or answers.</p></div>
+        <InsightDemo />
+      </article>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+---
+import Base from "../layouts/Base.astro";
+import Backdrop from "../components/Backdrop.astro";
+import GlowCard from "../components/GlowCard.astro";
+import { SITE_NAME } from "../data/site";
+import "../styles/notfound.css";
+
+const nodes = [
+  { id: "a", x: 70, y: 70 }, { id: "b", x: 410, y: 70 }, { id: "c", x: 430, y: 200 },
+  { id: "d", x: 50, y: 200 },
+];
+const dark = { x: 240, y: 270 };
+const hub = { x: 240, y: 140 };
+const links = [
+  { label: "Home", href: "/", text: "Start again from the front page." },
+  { label: "Docs", href: "/docs", text: "Guides for setting up and using TiDani." },
+  { label: "Pricing", href: "/pricing", text: "Plans for teams of any size." },
+  { label: "Download", href: "/download", text: "Get the app for your computer." },
+];
+---
+<Base title={`Page not found | ${SITE_NAME}`} description="That page does not exist." path="/404" noindex>
+  <section class="nf has-backdrop" data-nf>
+    <Backdrop mesh soft grid grain />
+    <div class="wrap nf-inner">
+      <div class="nf-scene-col">
+        <svg class="nf-scene" viewBox="0 0 480 310" role="img" aria-label="A network of computers around the TiDani mark. One computer has gone dark and is trying to reconnect.">
+          <g class="nf-links">
+            {nodes.map((n) => <path class="nf-link" d={`M${hub.x} ${hub.y}L${n.x} ${n.y}`} />)}
+            <path class="nf-link nf-link-x" d={`M${hub.x} ${hub.y}L${dark.x} ${dark.y}`} />
+            <path class="nf-retry" pathLength="1" d={`M${hub.x} ${hub.y}L${dark.x} ${dark.y}`} />
+          </g>
+          {nodes.map((n, i) => (
+            <g class="nf-pc" transform={`translate(${n.x - 26} ${n.y - 20})`} data-i={i}>
+              <rect class="nf-pc-body" width="52" height="36" rx="7" />
+              <rect class="nf-pc-a" x="8" y="9" width="14" height="10" rx="2" />
+              <rect class="nf-pc-b" x="27" y="10" width="18" height="3" rx="1.5" />
+              <rect class="nf-pc-c" x="27" y="17" width="12" height="3" rx="1.5" />
+            </g>
+          ))}
+          <g class="nf-hub">
+            <circle class="nf-halo" cx={hub.x} cy={hub.y} r="46" />
+            <circle class="nf-hub-ring" cx={hub.x} cy={hub.y} r="36" />
+            <g class="nf-mark" transform={`translate(${hub.x - 20} ${hub.y - 20}) scale(.83)`}>
+              <path d="M10 12H38M24 12V38" />
+              <circle cx="10" cy="12" r="6" /><circle cx="38" cy="12" r="6" /><circle cx="24" cy="38" r="6" />
+            </g>
+          </g>
+          <g class="nf-dark" data-nf-node tabindex="0" role="button" aria-label="Reconnect the dark computer" transform={`translate(${dark.x - 26} ${dark.y - 20})`}>
+            <circle class="nf-burst" cx="26" cy="18" r="22" />
+            <circle class="nf-burst nf-burst-2" cx="26" cy="18" r="22" />
+            <rect class="nf-hit" x="-12" y="-12" width="76" height="60" rx="14" />
+            <rect class="nf-pc-body" width="52" height="36" rx="7" />
+            <rect class="nf-pc-a" x="8" y="9" width="14" height="10" rx="2" />
+            <rect class="nf-pc-b" x="27" y="10" width="18" height="3" rx="1.5" />
+            <rect class="nf-pc-c" x="27" y="17" width="12" height="3" rx="1.5" />
+          </g>
+        </svg>
+        <p class="nf-status mono" aria-live="polite"><span class="nf-dot"></span><span data-nf-status>signal lost</span></p>
+      </div>
+      <div class="nf-copy">
+        <p class="kicker mono nf-code">404</p>
+        <h1 class="display nf-title">We can't find <span class="grad-text">that page.</span></h1>
+        <p class="lead muted nf-lead">The link may be old or mistyped. Nothing is wrong on your side, and nothing of yours went missing. Pick a way back.</p>
+        <p class="nf-hint muted" data-nf-hint hidden>Tip: press any key to reconnect the dark computer.</p>
+      </div>
+      <ul class="nf-cards u-plain-list">
+        {links.map((l) => (
+          <li><GlowCard as="a" href={l.href} class="nf-card"><span class="nf-card-t">{l.label}<svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span><span class="nf-card-d">{l.text}</span></GlowCard></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <script>import "../scripts/notfound.js";</script>
+</Base>

@@ -1,0 +1,13 @@
+# State for prod, e.g. in an R2 bucket made by hand in the prod account (Terraform can't hold
+# the state of the bucket it keeps its state in). R2 speaks S3; these flags turn off what it lacks.
+bucket                      = "swarm-prod-tfstate"
+key                         = "infra/terraform.tfstate"
+region                      = "auto"
+endpoints                   = { s3 = "https://<account id>.r2.cloudflarestorage.com" }
+use_lockfile                = true
+skip_credentials_validation = true
+skip_region_validation      = true
+skip_requesting_account_id  = true
+skip_metadata_api_check     = true
+skip_s3_checksum            = true
+use_path_style              = true

@@ -1,0 +1,314 @@
+name: Checks
+
+# The light checks: lint, types and tests that need no compile, on GitHub's runners, for the
+# parts a pull request changes. The Rust workspace and the client builds are in heavy.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ["**"]
+
+# A newer push to the same pull request or branch cancels the run still going.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Which parts changed. A push to main, or a change to the workflows, checks all.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    # paths-filter lists the pull request's files through the API.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      all: ${{ github.event_name == 'push' || steps.f.outputs.ci == 'true' }}
+      shared: ${{ steps.f.outputs.shared }}
+      brand: ${{ steps.f.outputs.brand }}
+      node: ${{ steps.f.outputs.node }}
+      client: ${{ steps.f.outputs.client }}
+      cloud: ${{ steps.f.outputs.cloud }}
+      infra: ${{ steps.f.outputs.infra }}
+      site: ${{ steps.f.outputs.site }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v4
+        id: f
+        with:
+          filters: |
+            ci: ['.github/workflows/**']
+            shared: ['shared/**', 'ruff.toml']
+            brand: ['brand/**']
+            node: ['node/**', 'shared/src/swarm_contracts/data/**']
+            client: ['client/**', 'brand/**']
+            cloud: ['cloud/**', 'shared/src/swarm_contracts/data/**', 'shared/schema/**']
+            infra: ['cloud/infra/**']
+            site: ['site/**', 'brand/**']
+
+  # Formatting needs no build: rustfmt only.
+  node-format:
+    name: Node format (rustfmt)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.node == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Format
+        working-directory: node
+        run: cargo fmt --check
+
+  shared-contracts:
+    name: Shared contracts (swarm_contracts)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install dependencies
+        working-directory: shared
+        run: uv sync --frozen --all-groups
+
+      - name: Lint
+        working-directory: shared
+        run: uv run ruff check .
+
+      - name: Type check (mypy --strict)
+        working-directory: shared
+        run: uv run mypy
+
+      - name: Run tests
+        working-directory: shared
+        run: uv run pytest
+
+  brand-checks:
+    name: Brand (contrast, generated files, manifest)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.brand == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: brand
+        run: npm ci
+
+      - name: Check
+        working-directory: brand
+        run: npm run check
+
+  client-checks:
+    name: Client (lint, types, tests)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.client == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # The version comes from "packageManager" in client/package.json.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          package_json_file: client/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        working-directory: client
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (brand colours and no inline styles included)
+        working-directory: client
+        run: pnpm lint
+
+      - name: Type check
+        working-directory: client
+        run: pnpm typecheck
+
+      - name: Run tests (behaviour and accessibility)
+        working-directory: client
+        run: pnpm test
+
+
+  cloud-checks:
+    name: Cloud (TypeScript, Workers)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.cloud == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # The version comes from "packageManager" in cloud/package.json.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          package_json_file: cloud/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        working-directory: cloud
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: cloud
+        run: pnpm lint
+
+      - name: Type check (tsc, strict)
+        working-directory: cloud
+        run: pnpm typecheck
+
+      # Workers tests run inside workerd, through @cloudflare/vitest-plugin.
+      - name: Run tests
+        working-directory: cloud
+        run: pnpm test
+
+  # Format and validate only: no credentials, nothing is planned or applied.
+  infra-checks:
+    name: Infra (Terraform)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.13.4"
+
+      - name: Format
+        working-directory: cloud/infra
+        run: terraform fmt -recursive -check -diff
+
+      - name: Validate each environment
+        working-directory: cloud/infra/envs
+        run: |
+          for env in dev staging prod; do
+            terraform -chdir="$env" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$env" validate
+          done
+
+      # Each module applied against mocked providers: what it makes, and that the names match
+      # what the Workers' wrangler.jsonc bind to. No credentials; nothing is created.
+      - name: Test each module
+        working-directory: cloud/infra/modules
+        run: |
+          for module in cloudflare-env kms-root environment; do
+            terraform -chdir="$module" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$module" test
+          done
+
+  site-checks:
+    name: Site (build, checks)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      # Full history so sitemap lastmod dates come from git.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # The version comes from "packageManager" in site/package.json.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          package_json_file: site/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        working-directory: site
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        working-directory: site
+        run: pnpm build
+
+      - name: Type check
+        working-directory: site
+        run: pnpm check
+
+      - name: Site checks (sitemap, robots, security.txt, canonicals, CSP hashes, links)
+        working-directory: site
+        run: pnpm check:site
+
+  # Known vulnerabilities in what the Python package ships (runtime dependencies, as locked).
+  dependency-audit:
+    name: Dependency audit (pip-audit)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [shared]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Audit the locked runtime dependencies
+        working-directory: ${{ matrix.service }}
+        run: |
+          uv export --frozen --no-dev --no-emit-project --no-emit-package swarm-contracts --format requirements-txt > /tmp/requirements.txt
+          # Accepted advisories, each with its reason, live next to the service.
+          ignored=""
+          if [ -f pip-audit-exceptions.txt ]; then
+            for id in $(grep -v '^#' pip-audit-exceptions.txt | awk 'NF {print $1}'); do
+              ignored="$ignored --ignore-vuln $id"
+            done
+          fi
+          uvx pip-audit==2.9.0 --requirement /tmp/requirements.txt --no-deps --disable-pip $ignored
+
+  # P8.6: a broad exception handler states why it is broad. A bare
+  # "# noqa: BLE001" (or S110/S112) fails the build.
+  broad-catches-have-reasons:
+    name: Broad catches have reasons
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: No bare broad-exception noqa
+        run: |
+          if grep -rnE "# noqa: ?(BLE001|S110|S112)\s*$" --include=*.py shared/src; then
+            echo "Each of these needs a narrower except, or '# noqa: BLE001 — <why>'." >&2
+            exit 1
+          fi

@@ -1,0 +1,1267 @@
+{
+  "orchestrator_to_server": {
+    "$defs": {
+      "ErrorCode": {
+        "description": "Why a session or call failed. Clients see the code, never exception text.",
+        "enum": [
+          "backpressure",
+          "cancelled",
+          "deadline_exceeded",
+          "internal",
+          "invalid_request",
+          "llm_unavailable",
+          "no_nodes",
+          "node_offline",
+          "node_error",
+          "grant_rejected",
+          "relay_disconnected",
+          "too_large"
+        ],
+        "title": "ErrorCode",
+        "type": "string"
+      },
+      "Hello": {
+        "additionalProperties": false,
+        "properties": {
+          "instance_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Instance Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "hello",
+            "default": "hello",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "instance_id"
+        ],
+        "title": "Hello",
+        "type": "object"
+      },
+      "Outcome": {
+        "enum": [
+          "ok",
+          "no_results"
+        ],
+        "title": "Outcome",
+        "type": "string"
+      },
+      "Pong": {
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "pong",
+            "default": "pong",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "title": "Pong",
+        "type": "object"
+      },
+      "RetrieveRequest": {
+        "additionalProperties": false,
+        "description": "One retrieval against one node.\n\n``mode``:\n\n* ``search`` \u2014 chunks matching ``query``, narrowed to ``source_mentions``\n  when given.\n* ``schema`` \u2014 the node's tabular schema, as one chunk.\n* ``sql`` \u2014 run ``sql`` against the node's tables.\n* ``sources`` \u2014 the names of the ``top_k`` documents a search for ``query``\n  at the grant's level ranks highest (``RetrieveResult.source_names``), so\n  never one the caller cannot read. A query is required: there is no\n  listing of every name.\n\n``source_mentions`` are file names found in the prompt; the node resolves\nthem against its own documents (an exact name pins, a close one boosts).",
+        "properties": {
+          "entities": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "default": {},
+            "maxProperties": 10,
+            "propertyNames": {
+              "maxLength": 100
+            },
+            "title": "Entities",
+            "type": "object"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Intent"
+          },
+          "mode": {
+            "default": "search",
+            "enum": [
+              "search",
+              "schema",
+              "sql",
+              "sources"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 1000,
+            "title": "Query",
+            "type": "string"
+          },
+          "query_type": {
+            "default": "search",
+            "enum": [
+              "search",
+              "broad",
+              "keyword",
+              "aggregate"
+            ],
+            "title": "Query Type",
+            "type": "string"
+          },
+          "schema_opts": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SchemaOptions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "source_mentions": {
+            "default": [],
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Source Mentions",
+            "type": "array"
+          },
+          "sql": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sql"
+          },
+          "top_k": {
+            "default": 5,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Top K",
+            "type": "integer"
+          },
+          "verticals": {
+            "default": [
+              "text",
+              "code",
+              "tabular"
+            ],
+            "items": {
+              "enum": [
+                "text",
+                "code",
+                "tabular"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Verticals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "RetrieveRequest",
+        "type": "object",
+        "x-refine": "RetrieveRequest"
+      },
+      "RetrieveRequestMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "grant": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Grant",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/$defs/RetrieveRequest"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "retrieve.request",
+            "default": "retrieve.request",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "org_id",
+          "request_id",
+          "node_id",
+          "grant",
+          "payload"
+        ],
+        "title": "RetrieveRequestMessage",
+        "type": "object"
+      },
+      "RpcResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error_code": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TranscribeResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "type": {
+            "const": "rpc.response",
+            "default": "rpc.response",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "org_id",
+          "ok"
+        ],
+        "title": "RpcResponse",
+        "type": "object"
+      },
+      "SchemaOptions": {
+        "additionalProperties": false,
+        "description": "How much of a node's tabular schema to return.",
+        "properties": {
+          "full": {
+            "default": false,
+            "title": "Full",
+            "type": "boolean"
+          },
+          "sample_values": {
+            "default": false,
+            "title": "Sample Values",
+            "type": "boolean"
+          }
+        },
+        "title": "SchemaOptions",
+        "type": "object"
+      },
+      "SessionDone": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "maxLength": 64000,
+            "title": "Answer",
+            "type": "string"
+          },
+          "context_note": {
+            "anyOf": [
+              {
+                "maxLength": 32000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Note"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source_levels": {
+            "additionalProperties": {
+              "description": "Clearance level, A to ZZ",
+              "format": "swarm-clearance",
+              "pattern": "^[A-Za-z]{1,2}$",
+              "type": "string"
+            },
+            "default": {},
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Source Levels",
+            "type": "object"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/SourceRef"
+            },
+            "maxItems": 200,
+            "title": "Sources",
+            "type": "array"
+          },
+          "telemetry": {
+            "$ref": "#/$defs/Telemetry"
+          },
+          "type": {
+            "const": "session.done",
+            "default": "session.done",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "org_id",
+          "answer",
+          "telemetry"
+        ],
+        "title": "SessionDone",
+        "type": "object"
+      },
+      "SessionError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "retryable": {
+            "default": false,
+            "title": "Retryable",
+            "type": "boolean"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "session.error",
+            "default": "session.error",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "org_id",
+          "code"
+        ],
+        "title": "SessionError",
+        "type": "object"
+      },
+      "SessionEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 4000,
+            "title": "Content",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "thinking",
+              "token"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "session.event",
+            "default": "session.event",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "org_id",
+          "kind",
+          "content"
+        ],
+        "title": "SessionEvent",
+        "type": "object"
+      },
+      "SourceRef": {
+        "additionalProperties": false,
+        "description": "A citation: which chunk on which node supported an answer.\n\nThe snippet goes to the live client only. What the server stores is the\nreference without it, so stored history never holds retrieved text.",
+        "properties": {
+          "chunk_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "level": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Level",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "score": {
+            "default": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snippet"
+          },
+          "source": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "source",
+          "chunk_id",
+          "level"
+        ],
+        "title": "SourceRef",
+        "type": "object"
+      },
+      "Telemetry": {
+        "additionalProperties": false,
+        "description": "What the server records about a finished query. Deliberately has no content fields.",
+        "properties": {
+          "chunks_returned": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Chunks Returned",
+            "type": "integer"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Intent"
+          },
+          "node_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 256,
+            "title": "Node Ids",
+            "type": "array"
+          },
+          "outcome": {
+            "$ref": "#/$defs/Outcome"
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Prompt Version"
+          },
+          "stage_ms": {
+            "additionalProperties": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "default": {},
+            "propertyNames": {
+              "maxLength": 200
+            },
+            "title": "Stage Ms",
+            "type": "object"
+          },
+          "verticals": {
+            "default": [],
+            "items": {
+              "enum": [
+                "text",
+                "code",
+                "tabular"
+              ],
+              "type": "string"
+            },
+            "title": "Verticals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "Telemetry",
+        "type": "object"
+      },
+      "TranscribeResult": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 64000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TranscribeResult",
+        "type": "object"
+      }
+    },
+    "discriminator": {
+      "mapping": {
+        "hello": "#/$defs/Hello",
+        "pong": "#/$defs/Pong",
+        "retrieve.request": "#/$defs/RetrieveRequestMessage",
+        "rpc.response": "#/$defs/RpcResponse",
+        "session.done": "#/$defs/SessionDone",
+        "session.error": "#/$defs/SessionError",
+        "session.event": "#/$defs/SessionEvent"
+      },
+      "propertyName": "type"
+    },
+    "oneOf": [
+      {
+        "$ref": "#/$defs/Hello"
+      },
+      {
+        "$ref": "#/$defs/RetrieveRequestMessage"
+      },
+      {
+        "$ref": "#/$defs/SessionEvent"
+      },
+      {
+        "$ref": "#/$defs/SessionDone"
+      },
+      {
+        "$ref": "#/$defs/SessionError"
+      },
+      {
+        "$ref": "#/$defs/RpcResponse"
+      },
+      {
+        "$ref": "#/$defs/Pong"
+      }
+    ]
+  },
+  "server_to_orchestrator": {
+    "$defs": {
+      "Context": {
+        "additionalProperties": false,
+        "description": "Earlier turns of the conversation, already filtered by the server to what the user may still see.",
+        "properties": {
+          "turns": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Turn"
+            },
+            "maxItems": 50,
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "title": "Context",
+        "type": "object"
+      },
+      "ErrorCode": {
+        "description": "Why a session or call failed. Clients see the code, never exception text.",
+        "enum": [
+          "backpressure",
+          "cancelled",
+          "deadline_exceeded",
+          "internal",
+          "invalid_request",
+          "llm_unavailable",
+          "no_nodes",
+          "node_offline",
+          "node_error",
+          "grant_rejected",
+          "relay_disconnected",
+          "too_large"
+        ],
+        "title": "ErrorCode",
+        "type": "string"
+      },
+      "HelloAck": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          },
+          "type": {
+            "const": "hello_ack",
+            "default": "hello_ack",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "title": "HelloAck",
+        "type": "object"
+      },
+      "Ping": {
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "ping",
+            "default": "ping",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "title": "Ping",
+        "type": "object"
+      },
+      "Principal": {
+        "additionalProperties": false,
+        "description": "Who a session or call is on behalf of. Identified by account id only \u2014 never by email.",
+        "properties": {
+          "role": {
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "role"
+        ],
+        "title": "Principal",
+        "type": "object"
+      },
+      "Query": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "default": "normal",
+            "enum": [
+              "normal",
+              "deep"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "Query",
+        "type": "object"
+      },
+      "RetrieveResult": {
+        "additionalProperties": false,
+        "properties": {
+          "error_code": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "results": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RetrievedChunk"
+            },
+            "maxItems": 50,
+            "title": "Results",
+            "type": "array"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source_names": {
+            "default": [],
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 2000,
+            "title": "Source Names",
+            "type": "array"
+          },
+          "type": {
+            "const": "retrieve.result",
+            "default": "retrieve.result",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "org_id",
+          "request_id",
+          "node_id",
+          "ok"
+        ],
+        "title": "RetrieveResult",
+        "type": "object"
+      },
+      "RetrievedChunk": {
+        "additionalProperties": false,
+        "description": "One result from a node.\n\nIt says nothing about which node produced it: the server stamps the node\nid on the enclosing ``retrieve.result`` from the channel the answer came\nin on, so a node cannot claim to be another node.\n\n``source`` names the document **relative to the folder the owner shared**, never\nabsolutely (RFC 0002 \u00a710): ``<folder label>/<path under it>``, ``/``-separated, where the\nlabel is the shared folder's own name, or ``~`` when the shared folder is the home\ndirectory or above it (an absolute path such as ``/home/<user>/...`` names the user).\nOlder nodes sent absolute paths: :func:`display_source` is what the cloud keeps of one.\n\n``metadata[\"match\"]``, when present, is the node's verdict on this one result\n(:data:`ResultMatch`, read with :func:`result_match`). It stays in the open metadata rather\nthan a typed field: schema cards carry it in their own closed metadata\n(``swarm_contracts.tabular``), and a node that predates it simply leaves it out.",
+        "properties": {
+          "chunk_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "level": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Level",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Metadata",
+            "type": "object"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "source": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 20000,
+            "title": "Text",
+            "type": "string"
+          },
+          "vertical": {
+            "enum": [
+              "text",
+              "code",
+              "tabular"
+            ],
+            "title": "Vertical",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "score",
+          "source",
+          "chunk_id",
+          "level",
+          "vertical"
+        ],
+        "title": "RetrievedChunk",
+        "type": "object"
+      },
+      "RpcRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/$defs/TranscribeArgs"
+          },
+          "method": {
+            "const": "transcribe",
+            "title": "Method",
+            "type": "string"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "principal": {
+            "$ref": "#/$defs/Principal"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "rpc.request",
+            "default": "rpc.request",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "org_id",
+          "principal",
+          "method",
+          "args"
+        ],
+        "title": "RpcRequest",
+        "type": "object"
+      },
+      "SessionCancel": {
+        "additionalProperties": false,
+        "properties": {
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "title": "Reason",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "session.cancel",
+            "default": "session.cancel",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "org_id",
+          "reason"
+        ],
+        "title": "SessionCancel",
+        "type": "object"
+      },
+      "SessionNode": {
+        "additionalProperties": false,
+        "description": "A node the user may query in this session, with the grant that proves it.\n\n``grant`` is an Ed25519 JWT the server signed for this person, this node and\nthis session (REMEDIATION_PLAN.md \u00a73.3). The orchestrator cannot read, widen\nor forge it: it passes the grant through untouched and never decides access.",
+        "properties": {
+          "grant": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Grant",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "company",
+              "team"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "name",
+          "scope",
+          "grant"
+        ],
+        "title": "SessionNode",
+        "type": "object"
+      },
+      "SessionStart": {
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "$ref": "#/$defs/Context",
+            "default": {
+              "turns": []
+            }
+          },
+          "deadline_ms": {
+            "exclusiveMinimum": 0,
+            "maximum": 600000,
+            "title": "Deadline Ms",
+            "type": "integer"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/$defs/SessionNode"
+            },
+            "maxItems": 256,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "principal": {
+            "$ref": "#/$defs/Principal"
+          },
+          "query": {
+            "$ref": "#/$defs/Query"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "session.start",
+            "default": "session.start",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "org_id",
+          "principal",
+          "query",
+          "nodes",
+          "deadline_ms"
+        ],
+        "title": "SessionStart",
+        "type": "object"
+      },
+      "TranscribeArgs": {
+        "additionalProperties": false,
+        "properties": {
+          "audio_b64": {
+            "maxLength": 34952537,
+            "minLength": 1,
+            "title": "Audio B64",
+            "type": "string"
+          },
+          "content_type": {
+            "default": "audio/webm",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Content Type",
+            "type": "string"
+          },
+          "filename": {
+            "default": "audio.webm",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio_b64"
+        ],
+        "title": "TranscribeArgs",
+        "type": "object"
+      },
+      "Turn": {
+        "additionalProperties": false,
+        "description": "One earlier turn. ``level`` is the highest level of what it drew on.\n\nAn assistant turn's level is the highest level among its sources (the server\nrecords them with the answer); a person's own words are the lowest level.\nThe orchestrator uses it to keep a turn away from an LLM endpoint that may\nnot see that level (REMEDIATION_PLAN.md P6.5).",
+        "properties": {
+          "content": {
+            "maxLength": 32000,
+            "title": "Content",
+            "type": "string"
+          },
+          "level": {
+            "default": "A",
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Level",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "Turn",
+        "type": "object"
+      }
+    },
+    "discriminator": {
+      "mapping": {
+        "hello_ack": "#/$defs/HelloAck",
+        "ping": "#/$defs/Ping",
+        "retrieve.result": "#/$defs/RetrieveResult",
+        "rpc.request": "#/$defs/RpcRequest",
+        "session.cancel": "#/$defs/SessionCancel",
+        "session.start": "#/$defs/SessionStart"
+      },
+      "propertyName": "type"
+    },
+    "oneOf": [
+      {
+        "$ref": "#/$defs/HelloAck"
+      },
+      {
+        "$ref": "#/$defs/SessionStart"
+      },
+      {
+        "$ref": "#/$defs/SessionCancel"
+      },
+      {
+        "$ref": "#/$defs/RetrieveResult"
+      },
+      {
+        "$ref": "#/$defs/RpcRequest"
+      },
+      {
+        "$ref": "#/$defs/Ping"
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+[package]
+name = "embed"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Embedding runtime: ONNX Runtime session, model tokeniser, pooling and vector quantisation"
+
+[dependencies]
+# ONNX Runtime, statically linked. `download-binaries` fetches pyke's
+# prebuilt static archive at build time (hash-pinned in ort-sys); nothing is
+# fetched at run time. `tls-rustls` is only for that build-time download.
+# See README.md, "Linking".
+ort = { version = "=2.0.0-rc.15", default-features = false, features = [
+    "std",
+    "download-binaries",
+    "tls-rustls",
+    "api-22",
+] }
+# The model's own tokeniser (tokenizer.json). `fancy-regex` instead of the
+# default oniguruma keeps the build free of C code; no `http`/`hf-hub`, so it
+# cannot download anything.
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "embed-tool"
+path = "src/bin/embed-tool.rs"
+
+[lints]
+workspace = true

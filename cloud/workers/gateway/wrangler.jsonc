@@ -1,0 +1,160 @@
+// The public edge (RFC 0001): everything external comes in here and goes to the control Worker
+// (src/index.ts). The top level is local development; `env` below holds the deployed
+// environments, and TURNSTILE_SECRET is set with `wrangler secret put` (cloud/infra outputs it).
+{
+  "name": "swarm-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Sentry (@swarm/telemetry): a secret in deployed environments; empty, nothing is sent.
+    "SENTRY_DSN": "",
+    // Who may call from a browser: the web UI, the Electron app (app://tidani), and the Tauri
+    // app (tauri://localhost on macOS and Linux, http://tauri.localhost on Windows).
+    "CORS_ORIGINS": "https://app.example.com,app://tidani,tauri://localhost,http://tauri.localhost",
+    // control's AUTH_ISSUER: the iss every access token carries.
+    "AUTH_ISSUER": "swarm-server",
+    // off | shadow | enforce, on /auth/register, /auth/login and /auth/request-otp.
+    "TURNSTILE_MODE": "off",
+    // A secret in deployed environments; empty here so `off` needs none.
+    "TURNSTILE_SECRET": "",
+    // P5.4: the GPU pool's OpenAI-compatible speech-to-text (…/v1, behind the Tunnel) and its
+    // model. Empty: voice prompts are refused (503). STT_API_KEY and the Access service token
+    // (STT_ACCESS_CLIENT_ID, STT_ACCESS_CLIENT_SECRET) are secrets.
+    "STT_URL": "",
+    "STT_MODEL": "",
+    "STT_API_KEY": "",
+    "STT_ACCESS_CLIENT_ID": "",
+    "STT_ACCESS_CLIENT_SECRET": ""
+  },
+  // The control Worker: everything the gateway doesn't answer itself goes there.
+  "services": [{ "binding": "CONTROL", "service": "swarm-control" }],
+  // The directory (read-only here): who a verified token's account is, and its workspace.
+  "d1_databases": [
+    {
+      "binding": "DIRECTORY",
+      "database_name": "swarm-directory",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../migrations/directory"
+    }
+  ],
+  "ratelimits": [
+    {
+      // Per client address and path, on the sign-in and guessable endpoints (src/abuse.ts).
+      "name": "AUTH_RATE_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
+  // Deployed environments (cloud/infra/README.md, "Deploying the Workers"). Names follow
+  // Terraform's (swarm-<env>-…). Before the first deploy of an environment, set database_id
+  // to `terraform output -raw` … d1_directory_id; the all-zero placeholder fails rather than
+  // reach anything. Secrets
+  // (TURNSTILE_SECRET) are set with `wrangler secret put --env <env>`, never here.
+  "env": {
+    "dev": {
+      "name": "swarm-dev-gateway",
+      "vars": { "SENTRY_ENVIRONMENT": "dev",
+        "CORS_ORIGINS": "https://app.example.com,app://tidani,tauri://localhost,http://tauri.localhost",
+        "AUTH_ISSUER": "swarm-server",
+        "TURNSTILE_MODE": "off",
+        "STT_URL": "",
+        "STT_MODEL": ""
+      },
+      "services": [
+        {
+          "binding": "CONTROL",
+          "service": "swarm-dev-control"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "swarm-dev-directory",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "../../migrations/directory"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "AUTH_RATE_LIMIT",
+          "namespace_id": "1001",
+          "simple": {
+            "limit": 10,
+            "period": 60
+          }
+        }
+      ]
+    },
+    "staging": {
+      "name": "swarm-staging-gateway",
+      "vars": { "SENTRY_ENVIRONMENT": "staging",
+        // The new website and the Electron app first; the old website and the Tauri app until the cutover (Phase 9).
+        "CORS_ORIGINS": "https://app.example.com,app://tidani,tauri://localhost,http://tauri.localhost",
+        "AUTH_ISSUER": "swarm-server",
+        "TURNSTILE_MODE": "off",
+        // The query Worker's LLM server; empty STT_MODEL, its default Whisper (WHISPER_MODEL).
+        "STT_URL": "https://llm-staging.example.com/v1",
+        "STT_MODEL": ""
+      },
+      "services": [
+        {
+          "binding": "CONTROL",
+          "service": "swarm-staging-control"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "swarm-staging-directory",
+          "database_id": "64125e5b-384d-4c65-ad7a-716cc77442ea",
+          "migrations_dir": "../../migrations/directory"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "AUTH_RATE_LIMIT",
+          "namespace_id": "1001",
+          "simple": {
+            "limit": 10,
+            "period": 60
+          }
+        }
+      ]
+    },
+    "prod": {
+      "name": "swarm-prod-gateway",
+      "vars": { "SENTRY_ENVIRONMENT": "prod",
+        "CORS_ORIGINS": "https://app.example.com,app://tidani,tauri://localhost,http://tauri.localhost",
+        "AUTH_ISSUER": "swarm-server",
+        "TURNSTILE_MODE": "off",
+        "STT_URL": "",
+        "STT_MODEL": ""
+      },
+      "services": [
+        {
+          "binding": "CONTROL",
+          "service": "swarm-prod-control"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "swarm-prod-directory",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "../../migrations/directory"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "AUTH_RATE_LIMIT",
+          "namespace_id": "1001",
+          "simple": {
+            "limit": 10,
+            "period": 60
+          }
+        }
+      ]
+    }
+  }
+}

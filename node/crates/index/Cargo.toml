@@ -1,0 +1,45 @@
+[package]
+name = "index"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The node's index store: files ledger, chunks, keyword index and routing tables in one SQLite database"
+
+[dependencies]
+# SQLite comes as SQLCipher (README, "At rest"): its page-level AES-256 encryption is used
+# when the index is given a key. Features per target below.
+rusqlite = "0.42"
+secrets = { path = "../secrets" }
+blake3 = "1"
+thiserror = "2"
+zstd = { version = "0.13", default-features = false }
+memmap2 = "0.9"
+# The vector files' length-preserving AES-256-CTR (README, "At rest"); the salts come from ring.
+aes = "0.8"
+ring = "0.17"
+
+# Benchmark binary only (`--features bench`).
+serde_json = { version = "1", optional = true }
+tantivy = { version = "0.27", optional = true }
+
+# SQLCipher's crypto: OpenSSL's libcrypto compiled in on Linux and Windows (no runtime
+# dependency on the system's OpenSSL version; Windows has none), CommonCrypto on macOS.
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+rusqlite = { version = "0.42", features = ["bundled-sqlcipher-vendored-openssl"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+rusqlite = { version = "0.42", features = ["bundled-sqlcipher"] }
+
+[features]
+bench = ["dep:serde_json", "dep:tantivy"]
+
+[dev-dependencies]
+tempfile = "3"
+# examples/store_size.rs (measurement only): the node's key, and JSON out.
+secrets = { path = "../secrets", features = ["os"] }
+serde_json = "1"
+
+[[bin]]
+name = "index-bench"
+path = "src/bin/index-bench/main.rs"
+required-features = ["bench"]

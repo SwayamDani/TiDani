@@ -1,0 +1,30 @@
+---
+/** Google Drive: chosen files travel one way, read-only, into this computer's index. Plays once in
+ *  view, replay button ([data-demo], home.js). Final frame by default. Generic icons, no logos. */
+import FileIcon from "../FileIcon.astro";
+---
+<div class="h-dr" data-demo>
+  <div class="h-dr-ends">
+    <div class="h-dr-end">
+      <span class="h-dr-ico h-dr-ico--cloud" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.5 24h14a5.5 5.5 0 0 0 .7-10.96A8 8 0 0 0 8.8 15.2 4.5 4.5 0 0 0 9.5 24z" /></svg></span>
+      <span class="h-dr-name">Google Drive</span>
+      <span class="h-dr-tag mono">read-only</span>
+    </div>
+    <div class="h-dr-pipe" aria-hidden="true">
+      <span class="h-dr-line"></span>
+      <svg class="h-dr-arrow" viewBox="0 0 12 12"><path d="M3 2l6 4-6 4" /></svg>
+      <span class="h-dr-fly h-dr-fly--1"><FileIcon tone="gold" /></span>
+      <span class="h-dr-fly h-dr-fly--2"><FileIcon tone="green" /></span>
+      <span class="h-dr-fly h-dr-fly--3"><FileIcon tone="plum" /></span>
+      <span class="h-dr-lock"><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg></span>
+      <span class="h-dr-via mono">passes through, not stored</span>
+    </div>
+    <div class="h-dr-end">
+      <span class="h-dr-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="22" height="15" rx="2.5" /><path d="M2.5 25.5h27" /></svg>
+        <span class="h-dr-got"><i></i><i></i><i></i></span></span>
+      <span class="h-dr-name">Your computer</span>
+      <span class="h-dr-tag h-dr-tag--ok mono">3 files indexed</span>
+    </div>
+  </div>
+  <button class="h-replay" type="button" data-replay><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.5h2.5" /></svg>Replay<span class="sr-only"> the Google Drive example</span></button>
+</div>

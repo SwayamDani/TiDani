@@ -1,0 +1,73 @@
+{
+  "_indexed_comment": [
+    "Every extension a node indexes, by pipeline. The orchestrator recognises a",
+    "file named in a prompt only if its extension is listed here; the aligner's",
+    "own sets must equal this list (aligner/tests/test_file_classes.py)."
+  ],
+  "indexed": {
+    "text": [".txt", ".md", ".rst", ".html", ".htm", ".go", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".sh", ".bash", ".zsh"],
+    "code": [".py", ".js", ".ts", ".tsx", ".java", ".cpp", ".c", ".h"],
+    "converted": [".pdf", ".docx", ".epub", ".pptx", ".tex"],
+    "tabular": [".csv", ".tsv", ".xlsx", ".xls", ".xlsm", ".json", ".jsonl", ".xml"]
+  },
+  "_comment": [
+    "How finely a file type can be classified.",
+    "",
+    "Enforcement is per chunk, and a chunk's level comes from",
+    "resolve_for_chunk(source, start_line, end_line). So a line range is only",
+    "offerable when the chunker's line numbers correspond to something the",
+    "person choosing them can actually see.",
+    "",
+    "  lines       - code and plain text. start_line/end_line are raw file lines,",
+    "                the same ones an editor shows.",
+    "  whole_file  - everything below. A line range would either be meaningless",
+    "                or actively wrong, so it is refused rather than accepted",
+    "                and quietly misapplied.",
+    "",
+    "Read by:",
+    "  aligner/src/api/source_routes.py   - reports the mode to the desktop app",
+    "  server/src/services/classification.py - rejects rules that cannot hold",
+    "",
+    "aligner/tests/security/test_file_classes.py pins this against the",
+    "aligner's own CONVERTIBLE_EXTENSIONS and TABULAR_EXTENSIONS, so adding a",
+    "converter without updating this file fails the suite instead of silently",
+    "offering line ranges for a format that cannot support them."
+  ],
+
+  "whole_file_only": {
+    "converted": [".pdf", ".docx", ".epub", ".pptx", ".tex"],
+    "tabular": [".csv", ".tsv", ".xlsx", ".xls", ".xlsm", ".json", ".jsonl", ".xml"],
+    "image": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".ico", ".svg"]
+  },
+
+  "reasons": {
+    "converted": "Indexed as extracted text, so line numbers don't match the document you see.",
+    "tabular": "Data files are classified as a whole table.",
+    "image": "Images have no text lines to select — classified as a whole file. (SVG is technically markup, but it's an image to anyone choosing a clearance for it.)"
+  },
+
+  "_why_converted": [
+    "The indexer chunks the converter's output, not the file. Line 42 of a",
+    "PPTX's extracted text is not line 42 of anything a user can point at, and",
+    "re-conversion can shift every number. Slide- and page-level rules are the",
+    "right unit here, but no converter emits a recoverable slide/page boundary",
+    "today - PptxConverter drops slides with no text, so the Nth block is not",
+    "slide N."
+  ],
+
+  "_why_tabular": [
+    "Security is attached per table, not per row. tabular/ingestor.py resolves",
+    "the level with the sentinel range 1..999999, so ANY line rule on a CSV",
+    "collapses to the whole file. Accepting 'lines 50-60' would silently",
+    "classify every row in the file."
+  ],
+
+  "_why_image": [
+    "Unlike converted/tabular, this group isn't pinned against a pipeline",
+    "constant — images aren't routed through any converter, they just have no",
+    "meaningful 'line' a person could point at. Binary formats (jpg, png, ...)",
+    "would hit the same read-as-text failure a .pptx once did if offered",
+    "'lines' mode; SVG is real text but is still an image to anyone picking a",
+    "clearance for it, so it's grouped here rather than treated as code."
+  ]
+}

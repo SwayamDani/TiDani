@@ -1,0 +1,96 @@
+---
+/**
+ * "Private by design" dark band: a three-zone data map (on your computers / passing through /
+ * stored for you) with flow dots in the pipes between them, then the six promises.
+ * Zones show their details on hover or focus (on touch screens and without hover the details are
+ * always shown). The flow loops, so it has a pause button (home.js); offscreen and reduced motion
+ * stop it too. Facts must match /privacy and docs/how-we-handle-data.
+ */
+const zones = [
+  {
+    id: "home", k: "01", t: "On your computers", tag: "Never uploaded",
+    items: ["Your files", "The search index"],
+    more: "TiDani reads files where they already are. No copy is uploaded to us, and the index that makes them searchable lives on the same computer.",
+    icon: '<rect x="3" y="4" width="22" height="15" rx="2.5"/><path d="M10 24h8M14 19v5"/>',
+  },
+  {
+    id: "transit", k: "02", t: "Passing through", tag: "Encrypted · not kept",
+    items: ["Your question", "Matching passages", "TiDani's own AI"],
+    more: "For each question, the passages that answer it and the names of their files travel, encrypted in transit, to our servers and our own AI model. They are used for that answer and then dropped.",
+    icon: '<rect x="6" y="12" width="16" height="11" rx="2.5"/><path d="M9.5 12V9a4.5 4.5 0 0 1 9 0v3"/><path d="M14 16.5v2.5"/>',
+  },
+  {
+    id: "kept", k: "03", t: "Stored for you", tag: "Encrypted per workspace",
+    items: ["Your account", "Chat history", "Usage records, never questions"],
+    more: "Chat history is encrypted with keys unique to your workspace, and you can delete a conversation for good. Deep-search answers keep short excerpts with them.",
+    icon: '<ellipse cx="14" cy="7" rx="9" ry="3.5"/><path d="M5 7v14c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5V7"/><path d="M5 14c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5"/>',
+  },
+];
+const promises = [
+  { t: "Files stay on your computers.", d: "Read in place, never uploaded to us. The search index stays right beside them.", i: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>' },
+  { t: "Only what is needed travels.", d: "For each question, the matching passages and their file names move, encrypted. The passages are not kept afterwards; chat history keeps the file names. Each computer also sends coded routing summaries.", i: '<path d="M4 12h12M12 7l5 5-5 5"/><path d="M20 5v14"/>' },
+  { t: "Our own AI, on our own hardware.", d: "No outside AI service ever sees your questions or your documents.", i: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>' },
+  { t: "Never used to train AI.", d: "Not our models, and not anyone else's.", i: '<circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/>' },
+  { t: "Chats encrypted, deletable for good.", d: "Locked with keys unique to your workspace. Delete a conversation and it is gone.", i: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/>' },
+  { t: "You decide who sees what.", d: "Access levels for every person, team and file.", i: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c1.8.8 3 2.6 3.5 5.1"/>' },
+];
+---
+<section class="s h-priv theme-dark has-backdrop" id="private" aria-labelledby="priv-h" data-header-dark>
+  <div class="backdrop" aria-hidden="true"><div class="gridlines"></div><div class="h-priv-glow"></div><div class="grain"></div></div>
+  <div class="wrap">
+    <div class="h-head h-head--split">
+      <div>
+        <div class="eyebrow">Private by design</div>
+        <h2 id="priv-h" class="h2">Your documents stay yours. <span class="grad-text">Here is the wiring.</span></h2>
+      </div>
+      <div>
+        <p class="lead muted">No jargon and no small print. This is how data moves today, and our privacy page says exactly what we store and for how long.</p>
+        <a class="btn ghost h-priv-link" href="/privacy">How we handle data<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+      </div>
+    </div>
+
+    <div class="h-map-w">
+      <div class="h-map" id="priv-map" data-play>
+        {zones.map((z, i) => (
+          <>
+            {i > 0 && (
+              <div class:list={["h-pipe", `h-pipe--${i}`]} aria-hidden="true">
+                <span class="h-pipe-line"></span>
+                <span class="h-flow"><i></i></span><span class="h-flow"><i></i></span><span class="h-flow"><i></i></span>
+                <span class="h-pipe-label mono">{i === 1 ? "passages · encrypted" : "answer · saved encrypted"}</span>
+              </div>
+            )}
+            <div class:list={["h-zone", `h-zone--${z.id}`]} tabindex="0" role="group" aria-labelledby={`zone-${z.id}`}>
+              <div class="h-zone-top">
+                <svg class="h-zone-i" viewBox="0 0 28 28" aria-hidden="true" set:html={z.icon} />
+                <span class="h-zone-k mono" aria-hidden="true">{z.k}</span>
+              </div>
+              <h3 class="h-zone-t" id={`zone-${z.id}`}>{z.t}</h3>
+              <span class="h-zone-tag mono">{z.tag}</span>
+              <div class="h-zone-body">
+                <ul class="h-zone-items">
+                  {z.items.map((t) => <li>{t}</li>)}
+                </ul>
+                <p class="h-zone-more">{z.more}</p>
+              </div>
+              <span class="h-zone-hint mono" aria-hidden="true">Hover for detail</span>
+            </div>
+          </>
+        ))}
+      </div>
+      <button class="h-pause h-pause--dark" type="button" data-pause="priv-map" aria-pressed="false" hidden>
+        <svg class="h-pause-i" viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9" /><path class="i-play" d="M5 3.2v9.6L12.5 8z" /></svg>
+        <span data-pause-label>Pause</span><span class="sr-only"> the data flow animation</span>
+      </button>
+    </div>
+
+    <ol class="h-prom" data-stagger="80">
+      {promises.map((p) => (
+        <li class="reveal">
+          <svg class="h-prom-i" viewBox="0 0 24 24" aria-hidden="true" set:html={p.i} />
+          <div><strong>{p.t}</strong><p class="muted">{p.d}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

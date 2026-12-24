@@ -1,0 +1,87 @@
+{
+  "_comment": "Blind indexes (KeyService.blind_index). index_key = HKDF-SHA256(ikm = the DEK of purpose 'index:<purpose>', salt = none, info = 'swarm/blind-index/1', 32 bytes); digest = hex HMAC-SHA256(index_key, UTF-8 value). The value is hashed as given: no case folding, trimming or Unicode normalisation, so NFC and NFD forms differ. Hex fields are bytes.",
+  "info": "swarm/blind-index/1",
+  "service": {
+    "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+    "purpose": "classification.path",
+    "dek_purpose": "index:classification.path"
+  },
+  "cases": [
+    {
+      "dek": "729d8a89a90520d4ffcd4f1e7d2d5fdb662a7a23095f0e334d9e01b8451e260c",
+      "index_key": "72d5ac5b6f7ba7438937e8d3cb2034cefc168ebf9854ab572513c34e6f136dde",
+      "values": [
+        {
+          "value": "",
+          "digest": "741ca3a8360987a4e2744fc119620956ef6e240d0694ca9f25a90b52306e1bc3"
+        },
+        {
+          "value": "report.pdf",
+          "digest": "b3e271401a5b3a8ad04f0b0d37fcb5b5dbdd56d27bc1ac32006d9c8b3395926c"
+        },
+        {
+          "value": "Report.pdf",
+          "digest": "9450c35f750c48ae13362db603f169185821cb33002ee6689588fc92efc2bdc1"
+        },
+        {
+          "value": "reports/2026/layoffs-2026.xlsx",
+          "digest": "3adc731741aba8dff9effb8cb2328df77e38ce19519ed4cecbf75e1fc0eb691e"
+        },
+        {
+          "value": "café",
+          "digest": "f1f2719e6567d190cb17a07fe76a4afb25eed648f2fe75d2544630bb63afb3de"
+        },
+        {
+          "value": "café",
+          "digest": "bacaf2a1b7d99575faf99066910fe0313df8ac5f999f36fd794a944449cb5d63"
+        },
+        {
+          "value": "📄 notes.md",
+          "digest": "d34666f8bddfb23dc3c0077bd1fc95f0165f3715aa39eb47101d0c8f397dccc8"
+        },
+        {
+          "value": " report.pdf",
+          "digest": "a4965599a3af261eef732551395ac3847757204ccabab2c5a7d995573c56f85e"
+        }
+      ]
+    },
+    {
+      "dek": "7836bad290bae284baf6c3ecc6080d689719c30afe5350786028aa2e7b2cbb28",
+      "index_key": "ff33ec9a21e966e4206d1245a34f0ef372af8fedb81e910e8a31628bc4e168ef",
+      "values": [
+        {
+          "value": "",
+          "digest": "e9309933d88c921c1dfea7abc94f44f107cfe4bfa0fb6816eda3559e9aa010d1"
+        },
+        {
+          "value": "report.pdf",
+          "digest": "fc208df2032406ca5b62f6461c20495d9943915c291a1eceb96e5563950f55cb"
+        },
+        {
+          "value": "Report.pdf",
+          "digest": "0f9d814e76b6feaaf8f4d4b871fdb50ee6084c440e35571af19c91bd50cc485a"
+        },
+        {
+          "value": "reports/2026/layoffs-2026.xlsx",
+          "digest": "4a698c081d79d93f675d883c8d617730be947caa41203eddbcd79eebab3a12cc"
+        },
+        {
+          "value": "café",
+          "digest": "29178cf177fd662fabe1bb475d6e473d5334339d5b36e8085e66db367965e933"
+        },
+        {
+          "value": "café",
+          "digest": "dc60cca1ecfa32661962a835d5a9426397738744f73e79a4c21ed43e6c60ecaf"
+        },
+        {
+          "value": "📄 notes.md",
+          "digest": "20af349e79b867f99081f4f65c0e21dd612d077bf80f17257dc35fbd156b389c"
+        },
+        {
+          "value": " report.pdf",
+          "digest": "fb1559f1dc75f50f85a2f4fa0b62c9f609621ae4733979fddedf3a2d4ddf316f"
+        }
+      ]
+    }
+  ]
+}

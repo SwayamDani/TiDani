@@ -1,0 +1,58 @@
+[package]
+name = "swarm-code"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Tree-sitter symbol extraction and code chunking for the node (RFC 0002 section 8.1)"
+
+[lib]
+name = "code"
+path = "src/lib.rs"
+
+[features]
+default = ["all-languages"]
+all-languages = [
+    "lang-python", "lang-javascript", "lang-typescript", "lang-go", "lang-rust",
+    "lang-java", "lang-c", "lang-cpp", "lang-csharp", "lang-ruby", "lang-php",
+    "lang-kotlin", "lang-swift", "lang-scala", "lang-bash", "lang-sql",
+]
+lang-python = ["dep:tree-sitter-python"]
+lang-javascript = ["dep:tree-sitter-javascript"]
+lang-typescript = ["dep:tree-sitter-typescript"]
+lang-go = ["dep:tree-sitter-go"]
+lang-rust = ["dep:tree-sitter-rust"]
+lang-java = ["dep:tree-sitter-java"]
+lang-c = ["dep:tree-sitter-c"]
+lang-cpp = ["dep:tree-sitter-cpp"]
+lang-csharp = ["dep:tree-sitter-c-sharp"]
+lang-ruby = ["dep:tree-sitter-ruby"]
+lang-php = ["dep:tree-sitter-php"]
+lang-kotlin = ["dep:tree-sitter-kotlin-ng"]
+lang-swift = ["dep:tree-sitter-swift"]
+lang-scala = ["dep:tree-sitter-scala"]
+lang-bash = ["dep:tree-sitter-bash"]
+lang-sql = ["dep:tree-sitter-sequel"]
+
+[dependencies]
+tree-sitter = "0.25"
+streaming-iterator = "0.1"
+tree-sitter-python = { version = "0.25", optional = true }
+tree-sitter-javascript = { version = "0.25", optional = true }
+tree-sitter-typescript = { version = "0.23", optional = true }
+tree-sitter-go = { version = "0.25", optional = true }
+tree-sitter-rust = { version = "0.24", optional = true }
+tree-sitter-java = { version = "0.23", optional = true }
+tree-sitter-c = { version = "0.24", optional = true }
+tree-sitter-cpp = { version = "0.23", optional = true }
+tree-sitter-c-sharp = { version = "0.23", optional = true }
+tree-sitter-ruby = { version = "0.23", optional = true }
+tree-sitter-php = { version = "0.25", optional = true }
+tree-sitter-kotlin-ng = { version = "1.1", optional = true }
+tree-sitter-swift = { version = "0.7", optional = true }
+tree-sitter-scala = { version = "0.26", optional = true }
+tree-sitter-bash = { version = "0.25", optional = true }
+tree-sitter-sequel = { version = "0.3", optional = true }
+
+[lints]
+workspace = true

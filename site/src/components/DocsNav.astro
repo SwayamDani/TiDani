@@ -1,0 +1,37 @@
+---
+import { SECTIONS, docPath, type DocEntry } from "../data/docs";
+import Icon from "./pages/Icon.astro";
+interface Props { docs: DocEntry[]; current: string; toc?: { slug: string; text: string }[] }
+const { docs, current, toc = [] } = Astro.props;
+---
+<div class="dside" data-docs-side>
+  <form class="dsearch" role="search" hidden data-docs-search action="/docs">
+    <label class="sr-only" for="docs-q">Search the docs</label>
+    <Icon name="search" class="dsearch-ico" />
+    <input id="docs-q" type="search" name="q" placeholder="Search the docs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="docs-results" aria-autocomplete="list" />
+    <kbd class="dsearch-key" aria-hidden="true">/</kbd>
+    <p class="sr-only" role="status" aria-live="polite" data-docs-status></p>
+  </form>
+  <ul class="dresults" id="docs-results" role="listbox" aria-label="Search results" hidden></ul>
+  <details class="dnav" open>
+    <summary>Browse the docs</summary>
+    <nav class="side" aria-label="Docs">
+      <a href="/docs" aria-current={current === "/docs" ? "page" : undefined}>Overview</a>
+      {SECTIONS.map((s) => (
+        <>
+          <b>{s}</b>
+          {docs.filter((d) => d.data.section === s).map((d) => (
+            <>
+              <a href={docPath(d.id)} aria-current={current === docPath(d.id) ? "page" : undefined}>{d.data.title}</a>
+              {current === docPath(d.id) && toc.length > 1 && (
+                <ul class="side-toc" data-spy>
+                  {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+                </ul>
+              )}
+            </>
+          ))}
+        </>
+      ))}
+    </nav>
+  </details>
+</div>

@@ -1,0 +1,176 @@
+// QueryDO (RFC 0001 §4.2, §6; implementation plan P5.2), in a script of its own (open
+// question Q4, decided at P5): it handles untrusted retrieved text, so it holds no KMS
+// credential and binds no OrgDO, and a deploy of `control` (every UserDO, NodeDO and OrgDO
+// restarts) leaves the questions in flight here running for their browsers to resume.
+// Not public: UserDO, in `control`, is its only caller.
+//
+// The pipeline runs here (P6.1) and calls the GPU pool's OpenAI-compatible server behind the
+// Tunnel: LLM_API_URL (ending /v1), a model per stage (LLM_<STAGE>_MODEL; rerank optional),
+// and LLM_TRUST_BOUNDARY, `internal` for our own pool. Any stage may have its own endpoint
+// (LLM_<STAGE>_URL, _API_KEY, _TRUST_BOUNDARY). An `external` content stage puts the content
+// ceiling, EXTERNAL_MAX_LEVEL, on everything sent to a model. LLM_CONTEXT_TOKENS (0 = ask the
+// server), ANSWER_RESERVE_TOKENS and LLM_TIMEOUT_SECONDS are the orchestrator's settings of the
+// same names; LLM_<STAGE>_REASONING_EFFORT (none, low, medium or high; empty: not sent) is the
+// stage's reasoning budget, `none` for the SQL stage, which needs only the statement; LLM_TEMPERATURE (empty: the server's default) goes with every chat call. The
+// context engine (P6.5, @swarm/context engine.ts): CONTEXT_STAGES names the stages that are on
+// (cover and compress, with the reranker, are on; the rest stay off), CONTEXT_CUT_TAU is the cut's share of the best score,
+// CONTEXT_WEAK_MIN_SCORE is the reranker score (assumed a sigmoid in [0, 1]; 0.5 is uncalibrated) a result a node flagged
+// "weak" needs to stay, and CONTEXT_WEAK_UNJUDGED ("drop" or "keep") says what happens to such a result when no reranker
+// scored it (unset in dev and prod: the defaults, 0.5 and "drop"; staging sets CONTEXT_WEAK_MIN_SCORE 0, no cut: the measurement session removed the third failed SQL question with it),
+// LLM_EMBED_MODEL embeds questions for routing, and must be the nodes' own embedding model
+// (`BAAI/bge-small-en-v1.5`); empty, routing asks every node. The answer ceiling (max_tokens) and the evidence budget are shares of the model's real
+// context, per question (@swarm/context budgets.ts: 2048 / 4096 tokens or 6% / 12% of it, and 40% / 65% of what is left for
+// ordinary / broad questions); ANSWER_RESERVE_TOKENS and CONTEXT_EVIDENCE_TOKENS are optional absolute overrides, unset here. LLM_RERANK_MODEL turns the reranker on: the eval's
+// default assumes it, so each environment names the GPU pool's cross-encoder there. Secrets: LLM_API_KEY, and the Tunnel's Access service token LLM_ACCESS_CLIENT_ID
+// and LLM_ACCESS_CLIENT_SECRET (`wrangler secret put …`).
+{
+  "name": "swarm-query",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "vars": {
+    // Sentry (@swarm/telemetry): a secret in deployed environments; empty, nothing is sent.
+    "SENTRY_DSN": "",
+    // The e2e stub LLM (e2e/stub_llm) under wrangler dev.
+    "LLM_API_URL": "http://127.0.0.1:29000/v1",
+    "LLM_TRUST_BOUNDARY": "internal",
+    "LLM_REWRITE_MODEL": "stub",
+    "LLM_SQL_MODEL": "stub",
+    "LLM_DEEP_MODEL": "stub",
+    "LLM_SYNTHESIS_MODEL": "stub",
+    "LLM_RERANK_MODEL": "",
+        "LLM_EMBED_MODEL": "",
+    "EXTERNAL_MAX_LEVEL": "A",
+    "LLM_CONTEXT_TOKENS": "0",
+    "ANSWER_RESERVE_TOKENS": "0",
+    "LLM_TIMEOUT_SECONDS": "60",
+    "LLM_TEMPERATURE": "",
+    "CONTEXT_STAGES": "cover,compress",
+    "CONTEXT_CUT_TAU": "0.3",
+    // Questions running at once on one GPU backend, in all and per org (P6.6): the
+    // orchestrator's SWARM_MAX_SESSIONS and SWARM_MAX_SESSIONS_PER_ORG.
+    "ADMISSION_MAX_SESSIONS": "64",
+    "ADMISSION_MAX_SESSIONS_PER_ORG": "8",
+    // Secrets in deployed environments; empty here.
+    "LLM_API_KEY": "",
+    "LLM_ACCESS_CLIENT_ID": "",
+    "LLM_ACCESS_CLIENT_SECRET": ""
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "QUERY", "class_name": "QueryDO" },
+      // One per GPU backend: the slots its questions share, fairly between orgs (P6.6).
+      { "name": "ADMISSION", "class_name": "AdmissionDO" },
+      // The question's asker, and the nodes it retrieves from: control's objects.
+      { "name": "USER", "class_name": "UserDO", "script_name": "swarm-control" },
+      { "name": "NODE", "class_name": "NodeDO", "script_name": "swarm-control" },
+          { "name": "ROUTER", "class_name": "RouterDO", "script_name": "swarm-control" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["QueryDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["AdmissionDO"] }
+  ],
+  // Deployed environments (cloud/infra/README.md, "Deploying the Workers").
+  "env": {
+    "dev": {
+      "name": "swarm-dev-query",
+      "vars": { "SENTRY_ENVIRONMENT": "dev",
+        "LLM_API_URL": "https://llm.dev.invalid/v1",
+        "LLM_TRUST_BOUNDARY": "internal",
+        "LLM_REWRITE_MODEL": "",
+        "LLM_SQL_MODEL": "",
+        "LLM_DEEP_MODEL": "",
+        "LLM_SYNTHESIS_MODEL": "",
+        "LLM_RERANK_MODEL": "",
+        "LLM_EMBED_MODEL": "",
+        "EXTERNAL_MAX_LEVEL": "A",
+        "LLM_CONTEXT_TOKENS": "0",
+        "ANSWER_RESERVE_TOKENS": "0",
+        "LLM_TIMEOUT_SECONDS": "60",
+        "LLM_TEMPERATURE": "",
+        "CONTEXT_STAGES": "cover,compress",
+        "CONTEXT_CUT_TAU": "0.3",
+        "ADMISSION_MAX_SESSIONS": "64",
+        "ADMISSION_MAX_SESSIONS_PER_ORG": "8"
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "QUERY", "class_name": "QueryDO" },
+      // One per GPU backend: the slots its questions share, fairly between orgs (P6.6).
+      { "name": "ADMISSION", "class_name": "AdmissionDO" },
+          { "name": "USER", "class_name": "UserDO", "script_name": "swarm-dev-control" },
+          { "name": "NODE", "class_name": "NodeDO", "script_name": "swarm-dev-control" },
+          { "name": "ROUTER", "class_name": "RouterDO", "script_name": "swarm-dev-control" }
+        ]
+      }
+    },
+    "staging": {
+      "name": "swarm-staging-query",
+      "vars": { "SENTRY_ENVIRONMENT": "staging",
+        "LLM_API_URL": "https://llm-staging.example.com/v1",
+        "LLM_TRUST_BOUNDARY": "internal",
+        "LLM_REWRITE_MODEL": "qwen3.5:0.8b",
+        "LLM_SQL_MODEL": "qwen3.5:4b",
+        "LLM_SQL_REASONING_EFFORT": "none",
+        "LLM_DEEP_MODEL": "qwen3.5:4b",
+        "LLM_SYNTHESIS_MODEL": "qwen3.5:4b",
+        "LLM_RERANK_MODEL": "BAAI/bge-reranker-v2-m3",
+        "LLM_EMBED_MODEL": "BAAI/bge-small-en-v1.5",
+        "EXTERNAL_MAX_LEVEL": "A",
+        "LLM_CONTEXT_TOKENS": "0",
+        "ANSWER_RESERVE_TOKENS": "0",
+        "LLM_TIMEOUT_SECONDS": "60",
+        "LLM_TEMPERATURE": "",
+        "CONTEXT_STAGES": "cover,compress,budget",
+        "CONTEXT_CUT_TAU": "0.3",
+        "CONTEXT_WEAK_MIN_SCORE": "0",
+        "ADMISSION_MAX_SESSIONS": "64",
+        "ADMISSION_MAX_SESSIONS_PER_ORG": "8"
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "QUERY", "class_name": "QueryDO" },
+      // One per GPU backend: the slots its questions share, fairly between orgs (P6.6).
+      { "name": "ADMISSION", "class_name": "AdmissionDO" },
+          { "name": "USER", "class_name": "UserDO", "script_name": "swarm-staging-control" },
+          { "name": "NODE", "class_name": "NodeDO", "script_name": "swarm-staging-control" },
+          { "name": "ROUTER", "class_name": "RouterDO", "script_name": "swarm-staging-control" }
+        ]
+      }
+    },
+    "prod": {
+      "name": "swarm-prod-query",
+      "vars": { "SENTRY_ENVIRONMENT": "prod",
+        "LLM_API_URL": "https://llm.prod.invalid/v1",
+        "LLM_TRUST_BOUNDARY": "internal",
+        "LLM_REWRITE_MODEL": "",
+        "LLM_SQL_MODEL": "",
+        "LLM_DEEP_MODEL": "",
+        "LLM_SYNTHESIS_MODEL": "",
+        "LLM_RERANK_MODEL": "",
+        "LLM_EMBED_MODEL": "",
+        "EXTERNAL_MAX_LEVEL": "A",
+        "LLM_CONTEXT_TOKENS": "0",
+        "ANSWER_RESERVE_TOKENS": "0",
+        "LLM_TIMEOUT_SECONDS": "60",
+        "LLM_TEMPERATURE": "",
+        "CONTEXT_STAGES": "cover,compress",
+        "CONTEXT_CUT_TAU": "0.3",
+        "ADMISSION_MAX_SESSIONS": "64",
+        "ADMISSION_MAX_SESSIONS_PER_ORG": "8"
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "QUERY", "class_name": "QueryDO" },
+      // One per GPU backend: the slots its questions share, fairly between orgs (P6.6).
+      { "name": "ADMISSION", "class_name": "AdmissionDO" },
+          { "name": "USER", "class_name": "UserDO", "script_name": "swarm-prod-control" },
+          { "name": "NODE", "class_name": "NodeDO", "script_name": "swarm-prod-control" },
+          { "name": "ROUTER", "class_name": "RouterDO", "script_name": "swarm-prod-control" }
+        ]
+      }
+    }
+  }
+}

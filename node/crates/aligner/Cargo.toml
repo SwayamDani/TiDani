@@ -1,0 +1,57 @@
+[package]
+name = "aligner"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The node binary: wires index, ingest, convert, code, tabular, embed, retrieve, relay and governor into a working node (RFC 0002 §14.2)"
+
+[[bin]]
+name = "aligner"
+path = "src/main.rs"
+
+[lib]
+name = "aligner"
+path = "src/lib.rs"
+
+[dependencies]
+index = { path = "../index" }
+ingest = { path = "../ingest", features = ["embed"] }
+embed = { path = "../embed" }
+convert = { path = "../convert" }
+code = { package = "swarm-code", path = "../code" }
+tabular = { path = "../tabular" }
+retrieve = { path = "../retrieve", features = ["embed"] }
+relay = { path = "../relay" }
+governor = { path = "../governor" }
+gdrive = { path = "../gdrive" }
+swarm-tokenizer = { path = "../tokenizer" }
+secrets = { path = "../secrets", features = ["os"] }
+zeroize = "1"
+
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+notify = "8"
+ignore = "0.4"
+blake3 = "1"
+base64 = "0.22"
+ring = "0.17"
+# The relay crate logs through `tracing`; `nodelog` is its subscriber (no tracing-subscriber).
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }
+# Only for one count on the index's own connection (`Tx::conn`); same version as `index`.
+rusqlite = "0.42"
+
+[dev-dependencies]
+tempfile = "3"
+# The Google Drive test calls the local API over a socket.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }
+# tests/at_rest_home.rs: decompress what the scan finds, and capture the node's stderr.
+zstd = { version = "0.13", default-features = false }
+flate2 = "1"
+libc = "0.2"
+
+[lints]
+workspace = true

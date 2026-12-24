@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["src", "test", "e2e", "vitest.config.ts", "vitest.e2e.config.ts"]
+}

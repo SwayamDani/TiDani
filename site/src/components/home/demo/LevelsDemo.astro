@@ -1,0 +1,60 @@
+---
+/**
+ * Access levels: a mock document whose lines are redacted above the chosen level. The control is
+ * a native radio group (arrow keys work); CSS :has() does the redaction, so it works without JS.
+ * home.js only updates the status line and hides redacted text from screen readers.
+ * Lines are fictional placeholder text.
+ */
+import FileIcon from "../FileIcon.astro";
+const LEVELS = ["A", "C", "M", "ZZ"];
+const LINES: [string, string][] = [
+  ["A", "Office moves to the new building on 2 September."],
+  ["A", "New starters get their laptops on the first morning."],
+  ["C", "The Northline supplier contract renews in June."],
+  ["C", "Warehouse overtime is capped at six hours a week."],
+  ["C", "Stock counts move from Fridays to Mondays."],
+  ["M", "Budget for the Leeds pilot rises in Q4."],
+  ["M", "Two suppliers are under review for late deliveries."],
+  ["ZZ", "Two roles in Operations will be restructured."],
+];
+const DEFAULT = "C";
+const visible = (lv: string) => LINES.filter(([l]) => LEVELS.indexOf(l) <= LEVELS.indexOf(lv)).length;
+---
+<div class="h-lv" data-levels data-levels-order={LEVELS.join(",")}>
+  <div class="h-lv-bar">
+    <span class="h-lv-who"><span class="h-avatar" aria-hidden="true">S</span><span>Viewing as Sam, level</span></span>
+    <fieldset class="h-seg">
+      <legend class="sr-only">Sam's access level</legend>
+      {LEVELS.map((l, i) => (
+        <label class="h-seg-o">
+          <input class="h-seg-in" type="radio" name="h-lv" value={l} checked={l === DEFAULT} data-i={i} />
+          <span>{l}</span>
+        </label>
+      ))}
+      <span class="h-seg-thumb" aria-hidden="true"></span>
+    </fieldset>
+  </div>
+  <div class="h-doc">
+    <div class="h-doc-head">
+      <FileIcon tone="plum" />
+      <span class="mono h-doc-name">ops-review-q3.docx</span>
+      <span class="h-doc-count mono" data-levels-status aria-live="polite">{visible(DEFAULT)} of {LINES.length} lines at level {DEFAULT}</span>
+    </div>
+    <ul class="h-doc-lines">
+      {LINES.map(([l, t]) => (
+        <li class:list={["h-ln", `h-ln--${l.toLowerCase()}`]} data-l={l}>
+          <span class="h-ln-t">{t}</span>
+          <span class="h-ln-x mono" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>Needs level {l}</span>
+          <span class="h-ln-tag mono" aria-label={`Level ${l}`}>{l}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="h-ladder" aria-hidden="true">
+    <div class="h-ladder-t"><span>Lowest</span><span>Higher levels read everything below them</span><span>Highest</span></div>
+    <div class="h-ladder-track"><span class="h-ladder-fill"></span></div>
+    <div class="h-ladder-stops mono">
+      <span>A<small>New starters</small></span><span>C<small>Sam</small></span><span>M<small>Managers</small></span><span>ZZ<small>Directors</small></span>
+    </div>
+  </div>
+</div>

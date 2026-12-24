@@ -1,0 +1,16 @@
+# Router lab (C6): builds each simulated computer's routing Bloom filter with the node's own crate and rules.
+# Standalone (not a member of node/'s workspace): cargo build --release --offline -j 2 (build dir via CARGO_TARGET_DIR).
+[package]
+name = "bloom-export"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+swarm-tokenizer = { path = "../../../node/crates/tokenizer" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3

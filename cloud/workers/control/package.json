@@ -1,0 +1,29 @@
+{
+  "name": "@swarm/control",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types --strict-vars=false",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.4.6",
+    "@swarm/testing": "workspace:*",
+    "@types/node": "22.20.5",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5",
+    "wrangler": "4.151.3"
+  },
+  "dependencies": {
+    "@phi-ag/argon2": "0.6.1",
+    "@swarm/contracts": "workspace:*",
+    "@swarm/crypto": "workspace:*",
+    "@swarm/kms": "workspace:*",
+    "@swarm/policy": "workspace:*",
+    "@swarm/router": "workspace:*",
+    "@swarm/tokenizer": "workspace:*",
+    "@swarm/telemetry": "workspace:*"
+  }
+}

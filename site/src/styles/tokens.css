@@ -1,0 +1,108 @@
+/* Generated from brand/tokens.json by scripts/tokens.mjs. Do not edit. */
+:root {
+  --ti-bg: #faf6fa;
+  --ti-surface: #ffffff;
+  --ti-raised: #f1e6f0;
+  --ti-fg: #25122a;
+  --ti-muted: #654f69;
+  --ti-line: #e6d6e6;
+  --ti-accent: #5b1f55;
+  --ti-on-accent: #ffffff;
+  --ti-second: #8a5a00;
+  --ti-ok: #1a6e45;
+  --ti-warn: #9a4a00;
+  --ti-err: #a8222e;
+  --ti-plum: #5b1f55;
+  --ti-marigold: #f2b83a;
+  --ti-ink: #1a0f1e;
+  --ti-white: #ffffff;
+  --ti-dark-bg: #1a0f1e;
+  --ti-dark-surface: #241529;
+  --ti-dark-raised: #311e37;
+  --ti-dark-fg: #f6edf6;
+  --ti-dark-muted: #bda9c0;
+  --ti-dark-line: #402a47;
+  --ti-dark-accent: #f2b83a;
+  --ti-dark-on-accent: #1a0f1e;
+  --ti-dark-second: #e6a8dc;
+  --ti-dark-ok: #7fdcae;
+  --ti-dark-warn: #ff9f5a;
+  --ti-dark-err: #ff9c94;
+  --ti-font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --ti-font-mono: "Fira Code", ui-monospace, monospace;
+  --ti-text-xs: 0.75rem;
+  --ti-text-xs-height: 1rem;
+  --ti-text-sm: 0.875rem;
+  --ti-text-sm-height: 1.25rem;
+  --ti-text-base: 1rem;
+  --ti-text-base-height: 1.5rem;
+  --ti-text-lg: 1.125rem;
+  --ti-text-lg-height: 1.625rem;
+  --ti-text-xl: 1.375rem;
+  --ti-text-xl-height: 1.75rem;
+  --ti-text-2xl: 1.75rem;
+  --ti-text-2xl-height: 2.125rem;
+  --ti-text-3xl: 2.25rem;
+  --ti-text-3xl-height: 2.625rem;
+  --ti-text-4xl: 3rem;
+  --ti-text-4xl-height: 3.375rem;
+  --ti-space-1: 0.25rem;
+  --ti-space-2: 0.5rem;
+  --ti-space-3: 0.75rem;
+  --ti-space-4: 1rem;
+  --ti-space-5: 1.5rem;
+  --ti-space-6: 2rem;
+  --ti-space-7: 3rem;
+  --ti-space-8: 4rem;
+  --ti-radius-sm: 0.5rem;
+  --ti-radius-md: 0.75rem;
+  --ti-radius-lg: 1.125rem;
+  --ti-radius-xl: 1.75rem;
+  --ti-radius-full: 999px;
+  --ti-shadow-raised: 0 1px 2px rgb(37 18 42 / 0.08), 0 6px 18px rgb(37 18 42 / 0.08);
+  --ti-shadow-overlay: 0 2px 6px rgb(37 18 42 / 0.12), 0 18px 48px rgb(37 18 42 / 0.2);
+  --ti-motion-fast: 120ms;
+  --ti-motion-base: 200ms;
+  --ti-motion-slow: 320ms;
+  --ti-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ti-bg: #1a0f1e;
+    --ti-surface: #241529;
+    --ti-raised: #311e37;
+    --ti-fg: #f6edf6;
+    --ti-muted: #bda9c0;
+    --ti-line: #402a47;
+    --ti-accent: #f2b83a;
+    --ti-on-accent: #1a0f1e;
+    --ti-second: #e6a8dc;
+    --ti-ok: #7fdcae;
+    --ti-warn: #ff9f5a;
+    --ti-err: #ff9c94;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ti-bg: #1a0f1e;
+  --ti-surface: #241529;
+  --ti-raised: #311e37;
+  --ti-fg: #f6edf6;
+  --ti-muted: #bda9c0;
+  --ti-line: #402a47;
+  --ti-accent: #f2b83a;
+  --ti-on-accent: #1a0f1e;
+  --ti-second: #e6a8dc;
+  --ti-ok: #7fdcae;
+  --ti-warn: #ff9f5a;
+  --ti-err: #ff9c94;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ti-motion-fast: 0ms;
+    --ti-motion-base: 0ms;
+    --ti-motion-slow: 0ms;
+  }
+}

@@ -1,0 +1,25 @@
+// The query Worker under test: QueryDO as deployed, with stand-ins for control's UserDO and
+// NodeDO (test/entry.ts) where the real script binds them by script_name.
+{
+  "name": "swarm-query-test",
+  "main": "entry.ts",
+  "compatibility_date": "2026-10-01",
+  "vars": {
+    "LLM_API_URL": "https://llm.test/v1", "LLM_TRUST_BOUNDARY": "internal", "LLM_REWRITE_MODEL": "m", "LLM_SQL_MODEL": "m",
+    "LLM_DEEP_MODEL": "m", "LLM_SYNTHESIS_MODEL": "m", "LLM_RERANK_MODEL": "", "LLM_EMBED_MODEL": "e", "EXTERNAL_MAX_LEVEL": "A", "LLM_CONTEXT_TOKENS": "0",
+    "ANSWER_RESERVE_TOKENS": "256", "LLM_TIMEOUT_SECONDS": "60", "LLM_API_KEY": "test-key", "LLM_ACCESS_CLIENT_ID": "",
+    "LLM_ACCESS_CLIENT_SECRET": "",
+    // Small, so test/admission.test.ts can fill them.
+    "ADMISSION_MAX_SESSIONS": "3", "ADMISSION_MAX_SESSIONS_PER_ORG": "2"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "QUERY", "class_name": "QueryDO" },
+      { "name": "ADMISSION", "class_name": "AdmissionDO" },
+      { "name": "USER", "class_name": "FakeUserDO" },
+      { "name": "NODE", "class_name": "FakeNodeDO" },
+      { "name": "ROUTER", "class_name": "FakeRouterDO" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QueryDO", "AdmissionDO", "FakeUserDO", "FakeNodeDO", "FakeRouterDO"] }]
+}

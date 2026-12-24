@@ -1,0 +1,20 @@
+# Keep build contexts small and free of local state. Builds use the repo root
+# as context so a service can include shared/.
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/node_modules
+**/.next
+**/dist
+**/build
+**/target
+**/.env
+**/*.db
+**/.coverage
+.git
+app/
+web-ui/
+testing-server/
+_eval_runs/

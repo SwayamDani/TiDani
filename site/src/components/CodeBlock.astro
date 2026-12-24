@@ -1,0 +1,20 @@
+---
+/**
+ * Dark code panel with a title bar and a copy button (site.js; the button is hidden without JS).
+ *   <CodeBlock code="curl -fsSL https://example.com/install.sh | sh" title="Terminal" prompt />
+ */
+interface Props { code: string; title?: string; /** show a "$" prompt (not copied) */ prompt?: boolean; class?: string }
+const { code, title = "Terminal", prompt, class: cls } = Astro.props;
+const id = "code-" + Math.abs([...code].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);
+---
+<div class:list={["codeblock", cls]}>
+  <div class="codeblock-bar">
+    <span class="codeblock-title">{title}</span>
+    <button class="copy-btn" type="button" data-copy={id} hidden>
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+      <svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>
+      <span>Copy</span><span class="sr-only" aria-live="polite" data-copy-status></span>
+    </button>
+  </div>
+  <pre>{prompt && <span class="tok-p" aria-hidden="true">$ </span>}<code id={id}>{code}</code></pre>
+</div>

@@ -1,0 +1,366 @@
+{
+  "_comment": "access_policy.decide (server/src/services/access_policy.py) as a pure function. principal.baseline is the workspace clearance, null for a non-member; team_levels maps a node name to the level reached through each team route to it. Every level here is canonical. Extend this table with every change to the rule.",
+  "reasons": [
+    "allowed",
+    "not_a_member",
+    "not_visible",
+    "below_floor"
+  ],
+  "cases": [
+    {
+      "name": "non-member, company node",
+      "principal": {
+        "baseline": null,
+        "team_levels": {}
+      },
+      "node": {
+        "name": "n",
+        "scope": "company",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": false,
+        "level": null,
+        "reason": "not_a_member"
+      }
+    },
+    {
+      "name": "non-member, team route somehow",
+      "principal": {
+        "baseline": null,
+        "team_levels": {
+          "n": [
+            "ZZ"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": false,
+        "level": null,
+        "reason": "not_a_member"
+      }
+    },
+    {
+      "name": "member, company node, at baseline",
+      "principal": {
+        "baseline": "B",
+        "team_levels": {}
+      },
+      "node": {
+        "name": "n",
+        "scope": "company",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": true,
+        "level": "B",
+        "reason": "allowed"
+      }
+    },
+    {
+      "name": "member, company node, baseline at floor",
+      "principal": {
+        "baseline": "M",
+        "team_levels": {}
+      },
+      "node": {
+        "name": "n",
+        "scope": "company",
+        "floor": "M"
+      },
+      "decision": {
+        "allow": true,
+        "level": "M",
+        "reason": "allowed"
+      }
+    },
+    {
+      "name": "member, company node, below floor",
+      "principal": {
+        "baseline": "B",
+        "team_levels": {}
+      },
+      "node": {
+        "name": "n",
+        "scope": "company",
+        "floor": "M"
+      },
+      "decision": {
+        "allow": false,
+        "level": "B",
+        "reason": "below_floor"
+      }
+    },
+    {
+      "name": "member, company node ignores team levels",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "n": [
+            "ZZ"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "company",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": true,
+        "level": "A",
+        "reason": "allowed"
+      }
+    },
+    {
+      "name": "member, team node, no route",
+      "principal": {
+        "baseline": "ZZ",
+        "team_levels": {}
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": false,
+        "level": null,
+        "reason": "not_visible"
+      }
+    },
+    {
+      "name": "member, team node, an empty list of routes",
+      "principal": {
+        "baseline": "ZZ",
+        "team_levels": {
+          "n": []
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": false,
+        "level": null,
+        "reason": "not_visible"
+      }
+    },
+    {
+      "name": "member, team node, one route",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "n": [
+            "C"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": true,
+        "level": "C",
+        "reason": "allowed"
+      }
+    },
+    {
+      "name": "member, team node, highest route wins",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "n": [
+            "C",
+            "AC",
+            "ZA"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": true,
+        "level": "ZA",
+        "reason": "allowed"
+      }
+    },
+    {
+      "name": "member, team node, ordering is by score not text",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "n": [
+            "Z",
+            "AZ"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": true,
+        "level": "Z",
+        "reason": "allowed"
+      }
+    },
+    {
+      "name": "member, team node, route below floor",
+      "principal": {
+        "baseline": "ZZ",
+        "team_levels": {
+          "n": [
+            "B"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "M"
+      },
+      "decision": {
+        "allow": false,
+        "level": "B",
+        "reason": "below_floor"
+      }
+    },
+    {
+      "name": "member, team node, high baseline does not help",
+      "principal": {
+        "baseline": "ZZ",
+        "team_levels": {
+          "n": [
+            "A"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "B"
+      },
+      "decision": {
+        "allow": false,
+        "level": "A",
+        "reason": "below_floor"
+      }
+    },
+    {
+      "name": "member, team node, route at floor",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "n": [
+            "M"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "M"
+      },
+      "decision": {
+        "allow": true,
+        "level": "M",
+        "reason": "allowed"
+      }
+    },
+    {
+      "name": "member, team route to another node name",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "other": [
+            "ZZ"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": false,
+        "level": null,
+        "reason": "not_visible"
+      }
+    },
+    {
+      "name": "member, team route to a node name differing only in case",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "N": [
+            "ZZ"
+          ]
+        }
+      },
+      "node": {
+        "name": "n",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": false,
+        "level": null,
+        "reason": "not_visible"
+      }
+    },
+    {
+      "name": "member, team node named constructor, no route",
+      "principal": {
+        "baseline": "ZZ",
+        "team_levels": {}
+      },
+      "node": {
+        "name": "constructor",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": false,
+        "level": null,
+        "reason": "not_visible"
+      }
+    },
+    {
+      "name": "member, team node named __proto__, one route",
+      "principal": {
+        "baseline": "A",
+        "team_levels": {
+          "__proto__": [
+            "C"
+          ]
+        }
+      },
+      "node": {
+        "name": "__proto__",
+        "scope": "team",
+        "floor": "A"
+      },
+      "decision": {
+        "allow": true,
+        "level": "C",
+        "reason": "allowed"
+      }
+    }
+  ]
+}

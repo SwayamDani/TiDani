@@ -1,0 +1,19 @@
+---
+/** Ask by voice: a waveform that listens, then turns into text in the question box. Plays once in
+ *  view; the mic button replays it ([data-demo] + [data-replay], home.js). Final frame by default. */
+const BARS = 28;
+---
+<div class="h-vc" data-demo>
+  <div class="h-vc-row">
+    <button class="h-vc-mic" type="button" data-replay aria-label="Play the voice example again">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
+    </button>
+    <div class="h-vc-wave" aria-hidden="true">{Array.from({ length: BARS }, () => <i></i>)}</div>
+    <span class="h-vc-time mono" aria-hidden="true">0:02</span>
+  </div>
+  <div class="h-vc-field">
+    <span class="h-vc-mask"><span class="h-vc-text">Which suppliers renew in June?</span><span class="h-vc-cover" aria-hidden="true"></span></span>
+    <span class="h-vc-send" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" /></svg></span>
+  </div>
+  <p class="h-vc-note mono">Check the text, then send</p>
+</div>

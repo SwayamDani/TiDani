@@ -1,0 +1,34 @@
+---
+/** Closing dark band: the TiDani mark draws itself and sends out a few pulses when revealed. */
+import Backdrop from "../Backdrop.astro";
+---
+<section class="h-cta theme-dark has-backdrop" aria-labelledby="cta-h" data-header-dark>
+  <Backdrop mesh grid grain />
+  <div class="wrap h-cta-in">
+    <div class="h-mark reveal reveal--scale" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle class="h-mark-orbit" cx="60" cy="60" r="56" />
+        <circle class="h-mark-orbit h-mark-orbit--2" cx="60" cy="60" r="44" />
+        <g transform="translate(24 24) scale(1.5)">
+          <path class="h-mark-bar h-mark-bar--h" pathLength="1" d="M10 12H38" />
+          <path class="h-mark-bar h-mark-bar--v" pathLength="1" d="M24 12V38" />
+          <circle class="h-mark-ping h-mark-ping--1" cx="10" cy="12" r="6" />
+          <circle class="h-mark-ping h-mark-ping--2" cx="38" cy="12" r="6" />
+          <circle class="h-mark-ping h-mark-ping--3" cx="24" cy="38" r="6" />
+          <circle class="h-mark-dot h-mark-dot--1" cx="10" cy="12" r="6" />
+          <circle class="h-mark-dot h-mark-dot--2" cx="38" cy="12" r="6" />
+          <circle class="h-mark-dot h-mark-dot--3" cx="24" cy="38" r="6" />
+        </g>
+      </svg>
+    </div>
+    <h2 id="cta-h" class="h1 reveal">Ask your team's files <span class="grad-text">anything.</span></h2>
+    <p class="lead muted reveal" data-reveal-delay="80">Files stay on your computers. Answers come back with their sources.</p>
+    <div class="actions reveal" data-reveal-delay="160">
+      <a class="btn pri lg shine" href="/download" data-magnetic>
+        Download TiDani
+        <svg class="arr arr-down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5v10M5.5 9.5 10 14l4.5-4.5M4 17h12"/></svg>
+      </a>
+      <a class="btn ghost lg" href="/pricing">See pricing</a>
+    </div>
+  </div>
+</section>

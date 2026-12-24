@@ -1,0 +1,2 @@
+# Hashed in manifest.json: never convert line endings.
+testdata/** -text

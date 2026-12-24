@@ -1,0 +1,191 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [],
+  "normalizer": {
+    "type": "BertNormalizer",
+    "clean_text": true,
+    "handle_chinese_chars": true,
+    "strip_accents": null,
+    "lowercase": true
+  },
+  "pre_tokenizer": {
+    "type": "BertPreTokenizer"
+  },
+  "post_processor": {
+    "type": "TemplateProcessing",
+    "single": [
+      {
+        "SpecialToken": {
+          "id": "[CLS]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 0
+        }
+      }
+    ],
+    "pair": [
+      {
+        "SpecialToken": {
+          "id": "[CLS]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "B",
+          "type_id": 1
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 1
+        }
+      }
+    ],
+    "special_tokens": {
+      "[CLS]": {
+        "id": "[CLS]",
+        "ids": [
+          2
+        ],
+        "tokens": [
+          "[CLS]"
+        ]
+      },
+      "[SEP]": {
+        "id": "[SEP]",
+        "ids": [
+          3
+        ],
+        "tokens": [
+          "[SEP]"
+        ]
+      }
+    }
+  },
+  "decoder": null,
+  "model": {
+    "type": "WordPiece",
+    "unk_token": "[UNK]",
+    "continuing_subword_prefix": "##",
+    "max_input_chars_per_word": 100,
+    "vocab": {
+      "[PAD]": 0,
+      "[UNK]": 1,
+      "[CLS]": 2,
+      "[SEP]": 3,
+      "[MASK]": 4,
+      "the": 5,
+      "a": 6,
+      "of": 7,
+      "and": 8,
+      "to": 9,
+      "in": 10,
+      "is": 11,
+      "budget": 12,
+      "review": 13,
+      "grew": 14,
+      "by": 15,
+      "four": 16,
+      "percent": 17,
+      "quarterly": 18,
+      "node": 19,
+      "index": 20,
+      "vector": 21,
+      "query": 22,
+      "rust": 23,
+      "python": 24,
+      "model": 25,
+      "token": 26,
+      "chunk": 27,
+      "embed": 28,
+      "search": 29,
+      "file": 30,
+      "text": 31,
+      "##s": 32,
+      "##ing": 33,
+      "##ed": 34,
+      "##er": 35,
+      "##ly": 36,
+      "b": 37,
+      "c": 38,
+      "d": 39,
+      "e": 40,
+      "f": 41,
+      "g": 42,
+      "h": 43,
+      "i": 44,
+      "j": 45,
+      "k": 46,
+      "l": 47,
+      "m": 48,
+      "n": 49,
+      "o": 50,
+      "p": 51,
+      "q": 52,
+      "r": 53,
+      "s": 54,
+      "t": 55,
+      "u": 56,
+      "v": 57,
+      "w": 58,
+      "x": 59,
+      "y": 60,
+      "z": 61,
+      "##a": 62,
+      "##b": 63,
+      "##c": 64,
+      "##d": 65,
+      "##e": 66,
+      "##f": 67,
+      "##g": 68,
+      "##h": 69,
+      "##i": 70,
+      "##j": 71,
+      "##k": 72,
+      "##l": 73,
+      "##m": 74,
+      "##n": 75,
+      "##o": 76,
+      "##p": 77,
+      "##q": 78,
+      "##r": 79,
+      "##t": 80,
+      "##u": 81,
+      "##v": 82,
+      "##w": 83,
+      "##x": 84,
+      "##y": 85,
+      "##z": 86,
+      ".": 87,
+      ",": 88,
+      "!": 89,
+      "?": 90
+    }
+  }
+}

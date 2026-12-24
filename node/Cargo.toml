@@ -1,0 +1,36 @@
+# Cargo workspace for the Rust aligner (RFC 0002 section 14). Every directory
+# under crates/ is a member; adding a crate needs no edit here.
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+opt-level = 3
+
+# Debug builds keep line numbers for backtraces but not full debug info, and none for
+# dependencies: the full form made a 1.4 GB node binary and 30 GB target directories, and its
+# link step is what runs a 14 GB machine out of memory.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

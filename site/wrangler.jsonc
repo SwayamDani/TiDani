@@ -1,0 +1,27 @@
+// The public site (example.com): the built Astro output (dist/) as static assets on a Worker of
+// its own, no code. build.format is 'file', so /pricing is served from pricing.html;
+// html_handling "auto-trailing-slash" does that and also serves dist/404.html with status 404.
+// The apex example.com (and www, which redirects to it: worker/index.js) is attached as a Workers custom domain (Cloudflare adds its DNS record
+// and certificate). The workers.dev preview URL stays on for checking a build before it ships.
+//
+//   corepack pnpm build && npx wrangler deploy     deploys tidani-site to example.com and workers.dev
+//   (headers come from dist/_headers, copied from public/_headers)
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tidani-site",
+  "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "example.com", "custom_domain": true },
+    { "pattern": "www.example.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true
+}

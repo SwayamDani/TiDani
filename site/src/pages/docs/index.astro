@@ -1,0 +1,69 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import GlowCard from "../../components/GlowCard.astro";
+import Reveal from "../../components/Reveal.astro";
+import Icon from "../../components/pages/Icon.astro";
+import { docIcon } from "../../components/pages/docIcons";
+import { SECTIONS, docPath, orderedDocs } from "../../data/docs";
+import { SITE_NAME } from "../../data/site";
+import { getEntry } from "astro:content";
+
+const start = ["install-and-sign-in", "share-a-folder", "ask-your-first-question", "invite-your-team"];
+const cards = (await Promise.all(start.map((id) => getEntry("docs", id)))).filter((e) => e !== undefined);
+const questions = [
+  ["computer-is-off", "Why can't I find a file in answers?", "A computer that is off can't be searched. Here is what to check."],
+  ["access-levels", "What do access levels mean?", "Levels from A upwards decide who may read which files."],
+  ["stop-sharing-a-folder", "How do I stop sharing a folder?", "One click in the app. Your files are untouched."],
+  ["how-we-handle-data", "What does TiDani store about me?", "What stays on your computers, what travels, and what we keep."],
+] as const;
+const all = await orderedDocs();
+---
+<Docs
+  title={`Docs | ${SITE_NAME}`}
+  description="Short guides for people, not engineers. Install TiDani, share a folder, ask your first question and invite your team."
+  path="/docs"
+  hero={{
+    kicker: "Docs",
+    title: "Learn",
+    accent: "TiDani.",
+    strap: "Short guides, written for people rather than engineers. Start with the four steps below and you will be asking questions in about ten minutes.",
+    crumbs: [{ label: "Home", href: "/" }, { label: "Docs" }],
+  }}
+>
+  <h2 class="dh2 first">Start here</h2>
+  <Reveal class="dgrid dgrid--steps" stagger={90}>
+    {cards.map((c, i) => (
+      <GlowCard as="a" href={docPath(c.id)} class="dcard reveal">
+        <span class="dcard-top"><span class="dcard-ico"><Icon name={docIcon(c.id)} /></span><span class="dcard-n mono">0{i + 1}</span></span>
+        <h3>{c.data.title}</h3>
+        <span class="muted">{c.data.description}</span>
+        <span class="dcard-go" aria-hidden="true"><Icon name="arrow" class="arr" /></span>
+      </GlowCard>
+    ))}
+  </Reveal>
+
+  <h2 class="dh2">Common questions</h2>
+  <Reveal class="dgrid" stagger={90}>
+    {questions.map(([id, q, a]) => (
+      <GlowCard as="a" href={docPath(id)} class="dcard reveal">
+        <span class="dcard-top"><span class="dcard-ico"><Icon name={docIcon(id)} /></span></span>
+        <h3>{q}</h3><span class="muted">{a}</span>
+        <span class="dcard-go" aria-hidden="true"><Icon name="arrow" class="arr" /></span>
+      </GlowCard>
+    ))}
+  </Reveal>
+
+  <h2 class="dh2">All guides</h2>
+  <Reveal class="dall" stagger={90}>
+    {SECTIONS.map((s) => (
+      <section class="dall-sec reveal" aria-label={s}>
+        <h3 class="dall-h">{s}</h3>
+        <ul>
+          {all.filter((d) => d.data.section === s).map((d) => (
+            <li><a href={docPath(d.id)}><Icon name={docIcon(d.id)} /><span>{d.data.title}</span></a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </Reveal>
+</Docs>

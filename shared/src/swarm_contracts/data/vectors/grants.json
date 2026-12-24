@@ -1,0 +1,613 @@
+{
+  "_comment": "Grants (shared/src/swarm_contracts/grants.py): compact EdDSA JWS. `keys`: Ed25519 private keys as hex seeds, and their published JWKs. `sign`: signing claims with kid gives token exactly (header {alg,kid,typ} with sorted keys, claims in the order given, JSON without spaces, base64url without padding). `verify`: each token checked against `jwks` and `context`, with `floor` overriding the context's when present; outcome is ok (with the parsed claims), unknown_key (refresh the key set) or refused. Valid tokens expire in 2100. `jwks_parse`: the kids a JWKS document yields.",
+  "keys": {
+    "gk-a": {
+      "seed": "15321f49b147b3a5a710b879c877ffef01c5916d78a523cc5f60a215e30fa3d3",
+      "jwk": {
+        "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "gk-a",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    },
+    "gk-b": {
+      "seed": "a6ace247452aa92d2e11dee2c2f4ef0481ace1ee0d5050746072001852d5f253",
+      "jwk": {
+        "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "gk-b",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    }
+  },
+  "jwks": {
+    "keys": [
+      {
+        "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "gk-a",
+        "alg": "EdDSA",
+        "use": "sig"
+      },
+      {
+        "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "gk-b",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    ]
+  },
+  "sign": [
+    {
+      "name": "level C",
+      "kid": "gk-a",
+      "claims": {
+        "iss": "swarm-server",
+        "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+        "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "lvl": "C",
+        "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+        "jti": "0123456789abcdef0123456789abcdef",
+        "iat": 1767225600,
+        "nbf": 1767225600,
+        "exp": 4102444800
+      },
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA"
+    },
+    {
+      "name": "level ZZ, the other key",
+      "kid": "gk-b",
+      "claims": {
+        "iss": "swarm-server",
+        "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+        "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "lvl": "ZZ",
+        "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+        "jti": "fedcba9876543210fedcba9876543210",
+        "iat": 1767225600,
+        "nbf": 1767225600,
+        "exp": 4102444800
+      },
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJaWiIsInNpZCI6IjdlOGY5YTBiLTFjMmQtNGUzZi04YTRiLTVjNmQ3ZThmOWEwYiIsImp0aSI6ImZlZGNiYTk4NzY1NDMyMTBmZWRjYmE5ODc2NTQzMjEwIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.9LCb_UMoaSsFYc_7Aow5R0yWENcDqQae41jNQnB8RCfxVdpI7nFJxf-uqi8ZJx3aEFZJMPVPOTzdgr01sx8PAA"
+    },
+    {
+      "name": "short lifetime",
+      "kid": "gk-a",
+      "claims": {
+        "iss": "swarm-server",
+        "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+        "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+        "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+        "lvl": "C",
+        "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+        "jti": "0123456789abcdef0123456789abcdef",
+        "iat": 1767225600,
+        "nbf": 1767225600,
+        "exp": 1767225910
+      },
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI1OTEwfQ.veXeGFkeVARbp9M0wM0qmhAda5SpcttFhNHW2dcBndodrXcadZit8ZV1N3JdzqAKVh2Artw38nku3EGmIuStAg"
+    }
+  ],
+  "verify": {
+    "context": {
+      "issuer": "swarm-server",
+      "node_id": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+      "org_id": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "floor": "C",
+      "leeway_seconds": 10
+    },
+    "cases": [
+      {
+        "name": "valid",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "lvl": "C",
+          "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+          "jti": "0123456789abcdef0123456789abcdef",
+          "iat": 1767225600,
+          "nbf": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "valid, signed by the other published key",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJaWiIsInNpZCI6IjdlOGY5YTBiLTFjMmQtNGUzZi04YTRiLTVjNmQ3ZThmOWEwYiIsImp0aSI6ImZlZGNiYTk4NzY1NDMyMTBmZWRjYmE5ODc2NTQzMjEwIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.9LCb_UMoaSsFYc_7Aow5R0yWENcDqQae41jNQnB8RCfxVdpI7nFJxf-uqi8ZJx3aEFZJMPVPOTzdgr01sx8PAA",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "lvl": "ZZ",
+          "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+          "jti": "fedcba9876543210fedcba9876543210",
+          "iat": 1767225600,
+          "nbf": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "level exactly at the floor",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA",
+        "outcome": "ok",
+        "floor": "C",
+        "claims": {
+          "iss": "swarm-server",
+          "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "lvl": "C",
+          "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+          "jti": "0123456789abcdef0123456789abcdef",
+          "iat": 1767225600,
+          "nbf": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "level below the floor",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA",
+        "outcome": "refused",
+        "floor": "D"
+      },
+      {
+        "name": "level normalised from lower case with spaces",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiIgYyAiLCJzaWQiOiI3ZThmOWEwYi0xYzJkLTRlM2YtOGE0Yi01YzZkN2U4ZjlhMGIiLCJqdGkiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2NzIyNTYwMCwibmJmIjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.tae6HT9e1wHQ9fWO-9RUYy_vUIGRJ98z1Ay6hDa1KixrdCf98YnXM2qOIw1CKQ3R5VTxnzxGm3Sm62I5OEZsBQ",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "lvl": "C",
+          "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+          "jti": "0123456789abcdef0123456789abcdef",
+          "iat": 1767225600,
+          "nbf": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "level malformed",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJcdTAwZGYiLCJzaWQiOiI3ZThmOWEwYi0xYzJkLTRlM2YtOGE0Yi01YzZkN2U4ZjlhMGIiLCJqdGkiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2NzIyNTYwMCwibmJmIjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.zQBvL1HHmOECpbxNZVSLdm0rZMRp7vrXEXDxKdSnw92pwINFdxzmzeMK_uYaOSNKiALBVaDutkXuZPlKXEf2Bg",
+        "outcome": "refused"
+      },
+      {
+        "name": "level of three letters",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJBQUEiLCJzaWQiOiI3ZThmOWEwYi0xYzJkLTRlM2YtOGE0Yi01YzZkN2U4ZjlhMGIiLCJqdGkiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2NzIyNTYwMCwibmJmIjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.5JoSw1jUgGDLn9zrFD6btQrCS0kypT6WB4XHJuCaLKaWZyjYom8mQAvhhffPuv1JcEjFh2QrLouG4gipI8u9Cw",
+        "outcome": "refused"
+      },
+      {
+        "name": "alg none, no signature",
+        "token": "eyJhbGciOiJub25lIiwia2lkIjoiZ2stYSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.",
+        "outcome": "refused"
+      },
+      {
+        "name": "alg none, with a signature",
+        "token": "eyJhbGciOiJub25lIiwia2lkIjoiZ2stYSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.t0slXhpbZnuqCfb9K4ETNDZvo4tjMiCEs27nhOaANqhd-mA2hZLwZZVP1UdvJJjIu5v51b4dUDgCEi8POmchBw",
+        "outcome": "refused"
+      },
+      {
+        "name": "alg Ed25519 (RFC 9864's name) is not the accepted name",
+        "token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiZ2stYSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.fKdTyfLnfUjHJP3YCrI0CDHxb9Cci7UObGMCgH65G6SDPop4SvxZ5KeYtLrUb-HRMGZYjiwkGy1CruxHFb19BA",
+        "outcome": "refused"
+      },
+      {
+        "name": "HS256 keyed with the public key",
+        "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJaWiIsInNpZCI6IjdlOGY5YTBiLTFjMmQtNGUzZi04YTRiLTVjNmQ3ZThmOWEwYiIsImp0aSI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.xVxmcO5F9kreRw3HnoTZKGqa2qUjrsnc8qMX50StxWs",
+        "outcome": "refused"
+      },
+      {
+        "name": "no kid",
+        "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.MZ3p_z6sHVRmMC2s8T4txy4iofTiKVUwxfzn2Sn1rIQnzT7-uTLuGCEhDF_P6a5QbrKjDIxVlpfqIEM4rpOeBw",
+        "outcome": "refused"
+      },
+      {
+        "name": "empty kid",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.MGBdft1MPtx0Yh6m-bmqakVi3voE8hhBacUVJXCfDsG14ieeRviqaHZnOJ9TA0cZ6Zx9m1Puy3DgJ_U_WNJfCg",
+        "outcome": "refused"
+      },
+      {
+        "name": "kid not a string",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6NywidHlwIjoiSldUIn0.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.yhgHQ24rh8VJh7VFD5KDqRnUoeFNuTPsp79JsGVgQV2ypNVJiqyCcfLK_RphwYadK44FXZx_dvb_RQUiEJDfAQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "unknown kid",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLXVucHVibGlzaGVkIiwidHlwIjoiSldUIn0.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.t3AbxcQVq5VPUe7H1-FEjz3ivtf-RRcwkorDZiKhZBs-Xwgh4vLAn8upSgimWYFf60M53871t6WM0sYWzp13CQ",
+        "outcome": "unknown_key"
+      },
+      {
+        "name": "kid of one key, signature of the other",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.fKANj9TAoHzk4hNKnZLfJrDkTUAnJc-QQ5R_08ZgKedJqqXXEe9ddCEX6H2jWDja_NCr8M7gwko9Q92Tys5BAQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "payload changed after signing",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJaWiIsInNpZCI6IjdlOGY5YTBiLTFjMmQtNGUzZi04YTRiLTVjNmQ3ZThmOWEwYiIsImp0aSI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA",
+        "outcome": "refused"
+      },
+      {
+        "name": "signature truncated",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JX",
+        "outcome": "refused"
+      },
+      {
+        "name": "signature empty",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.",
+        "outcome": "refused"
+      },
+      {
+        "name": "two segments",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "four segments",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA",
+        "outcome": "refused"
+      },
+      {
+        "name": "not a JWT",
+        "token": "hello",
+        "outcome": "refused"
+      },
+      {
+        "name": "header not JSON",
+        "token": "bm90IGpzb24.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.n-4NPOXn2iRxQMPxSsu1MGY3JOOlm6aSMCm6tVqQJzfFCu-TDyqTYsxlfs2YeLQWvuY6E4hvb8wgcKSvi3JXCA",
+        "outcome": "refused"
+      },
+      {
+        "name": "another node",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGYiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.gzjvWHkUADJleMkqMmigA2V_brZlp4CdJVZF8q3zYf8Jya3nuSI_KfC9TVpgYVBL6ngScgYZSJRDoBuslgzzAw",
+        "outcome": "refused"
+      },
+      {
+        "name": "the node id in upper case",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1QjZDN0Q4RS05RjBBLTRCMUMtOEQyRS0zRjRBNUI2QzdEOEUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.e6yaW6swIFeq_7F42GJXWH3tksqPGqJS0VP1Ivi_-qefFwCmj_K7A2e8XxP1qwf4bwZV3Zkm4jOktO4Kx-oEDw",
+        "outcome": "refused"
+      },
+      {
+        "name": "aud as a list holding this node",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOlsiNWI2YzdkOGUtOWYwYS00YjFjLThkMmUtM2Y0YTViNmM3ZDhlIl0sIm9yZyI6IjZmMWMyYTRlLThiM2QtNGM1ZS05ZjcwLTFhMmIzYzRkNWU2ZiIsInN1YiI6IjNlMmQxYzBiLWE5ODctNDY1NC1iMzIxLTBmZWRjYmE5ODc2NSIsImx2bCI6IkMiLCJzaWQiOiI3ZThmOWEwYi0xYzJkLTRlM2YtOGE0Yi01YzZkN2U4ZjlhMGIiLCJqdGkiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2NzIyNTYwMCwibmJmIjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.7Sqe05PaI3PT5yHIizthGgDNg-yL2Y0WTSRHJCRqTcPDd6X123QTCxsoG9g5r5ywzUyFD4k7qDQsSMEwsVxnBQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "no aud",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.HKcinvR_din9fYWCGD4mATbZ0MVV9MM6Hx7uATtk7StSfS0mmhfJ8T3OillN1ocDxB5K9GMY0ViqEYeon4glAQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "another issuer",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzb21lb25lLWVsc2UiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.i0eXCUNFEG1PelH9jbTdhEbujdata8TDmN9SeYAGzhHNG0Fi9xBRwUdFDJ-6mLSMI11hvOnbQi6GUsxusG35Dg",
+        "outcome": "refused"
+      },
+      {
+        "name": "no iss",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.G1UDkPO8z8zgPf0E4DyU1dFvnRHj2xME0E8oZeo6fZv812G_jhm5t-wOmSgs5dRIe3Xu4_whfyFX88vd5j7tDg",
+        "outcome": "refused"
+      },
+      {
+        "name": "another org",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiIwZDllOGY3YS02YjVjLTRkM2UtOGYyMS0wYTliOGM3ZDZlNWYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.M1HFJWSDxtEOZAqwtfXNkPuhwq4tDc9akdIAC8u0zBjeXf7LvWFMrhBeMdP5nJwdo8EA_BZKLQZ6eU0h3B2GCw",
+        "outcome": "refused"
+      },
+      {
+        "name": "org in upper case is the same org",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2RjFDMkE0RS04QjNELTRDNUUtOUY3MC0xQTJCM0M0RDVFNkYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.Fdt36O6V3KL1f1PCw6ENTprDluz9HOI2vrXR3iA69PrQhMbfX2U0vvmnRHF9u-jTN4L-Cp6TvZlSWgGj27qmBw",
+        "outcome": "ok",
+        "claims": {
+          "iss": "swarm-server",
+          "aud": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+          "org": "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+          "sub": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+          "lvl": "C",
+          "sid": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+          "jti": "0123456789abcdef0123456789abcdef",
+          "iat": 1767225600,
+          "nbf": 1767225600,
+          "exp": 4102444800
+        }
+      },
+      {
+        "name": "expired",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjk3ODMwNzIwMCwibmJmIjo5NzgzMDcyMDAsImV4cCI6OTc4MzA3NTEwfQ.wnrRQQKja2MZwnKaNworGQTuV9SzkhzaEPFOCVq_rk00cF3hnNcJ4hcByrtzc_VRKpmHvl2DQ7UImwNrHDWDBw",
+        "outcome": "refused"
+      },
+      {
+        "name": "not yet valid",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6NDEwMjQ0NDcwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.ik2LD12DeJaEi5tvk3ORRq89Gkh3TxqHRSRwTYrjafvQZ2klcljA6PlfQ601AJcfGehJxCrj9am9REG0bfxuDQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "no exp",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMH0.JFFO_PdLNLrmLmZ9J_JawWZ4jWTqJYBIoxaPPDzTtsu7T0Qdprbja5_eU74Eo7Q5FbAQ4Vqx2wpow1wbJLyoBA",
+        "outcome": "refused"
+      },
+      {
+        "name": "no nbf",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.i1TDlqLboZZ1djaSOYgo5w9355rgw7IzrAnsItpTsM6aEHVsPXl6cC0dHFkP6VmLJEdjs70N9n57tzlxqtADBw",
+        "outcome": "refused"
+      },
+      {
+        "name": "no iat",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.xdi1qyLFmcwHBGwRMC0XUxVsCi5K3UCGTYcpohi2nOKM9z_pT2lRrjOjQG7FUdBZ3bgA0ph1hJNQCycwyA5zBA",
+        "outcome": "refused"
+      },
+      {
+        "name": "no sub",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.XvqV4-V6Fr_ulbdcgnBvyUxsrnWS1scFojEBkAsB4erbyWSbWuMEQ0BIF_ViqIrS8UFgANvkFXkRLZV-skkGAg",
+        "outcome": "refused"
+      },
+      {
+        "name": "sub not a uuid",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiJ1QGV4YW1wbGUuY29tIiwibHZsIjoiQyIsInNpZCI6IjdlOGY5YTBiLTFjMmQtNGUzZi04YTRiLTVjNmQ3ZThmOWEwYiIsImp0aSI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.Ey3FAQZsEJwfN-dxg3pm0-NatSKAcUZtye09PgYqGAIy6eTlFmyHmwJuiEaOZx42nGXoRuj0H7NWiIkFdRjxCQ",
+        "outcome": "refused"
+      },
+      {
+        "name": "no sid",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.flwwQA8tKwTfGzLJtZJRZxMx4dDvMPeLqZBxeu-nY_-SRqagLJoijFed2IUNxmxmjT917aqE7TPuAqtsnG9sDg",
+        "outcome": "refused"
+      },
+      {
+        "name": "no jti",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.42_jw9ZbAlR4gjTgTKyjCu6Cjdmzjb5hh0pPW_vvj__aorWLeXWN4dBsnIFUM2AhVsurMeH6FuEykKKOORBODw",
+        "outcome": "refused"
+      },
+      {
+        "name": "an extra claim",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJhZG0iOnRydWV9.BQywhR5G9D7UpUZyTviSCFM7huNCNTqAkJbBBvzEz4a_3huTI-1McInGNRWAUNMESrY1TkY2YZQAXin0VT78Bg",
+        "outcome": "refused"
+      },
+      {
+        "name": "exp fractional",
+        "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImdrLWEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJzd2FybS1zZXJ2ZXIiLCJhdWQiOiI1YjZjN2Q4ZS05ZjBhLTRiMWMtOGQyZS0zZjRhNWI2YzdkOGUiLCJvcmciOiI2ZjFjMmE0ZS04YjNkLTRjNWUtOWY3MC0xYTJiM2M0ZDVlNmYiLCJzdWIiOiIzZTJkMWMwYi1hOTg3LTQ2NTQtYjMyMS0wZmVkY2JhOTg3NjUiLCJsdmwiOiJDIiwic2lkIjoiN2U4ZjlhMGItMWMyZC00ZTNmLThhNGItNWM2ZDdlOGY5YTBiIiwianRpIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLjV9.m3BOrDtfkEHlUXArexrvF5iAV-BTayTNBEZnIGow13lFn0xZ9QyTwNhyCEwa-rv2YwrezPNUBNdMMu6TA5NACA",
+        "outcome": "refused"
+      }
+    ]
+  },
+  "jwks_parse": [
+    {
+      "name": "two Ed25519 keys",
+      "jwks": {
+        "keys": [
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-a",
+            "alg": "EdDSA",
+            "use": "sig"
+          },
+          {
+            "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-b",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-a",
+        "gk-b"
+      ]
+    },
+    {
+      "name": "no keys member",
+      "jwks": {},
+      "kids": []
+    },
+    {
+      "name": "an RSA key is skipped",
+      "jwks": {
+        "keys": [
+          {
+            "kty": "RSA",
+            "kid": "r",
+            "n": "AQAB",
+            "e": "AQAB"
+          },
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-a",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-a"
+      ]
+    },
+    {
+      "name": "an X25519 key is skipped",
+      "jwks": {
+        "keys": [
+          {
+            "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+            "kty": "OKP",
+            "crv": "X25519",
+            "kid": "gk-b",
+            "alg": "EdDSA",
+            "use": "sig"
+          },
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-a",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-a"
+      ]
+    },
+    {
+      "name": "another alg is skipped",
+      "jwks": {
+        "keys": [
+          {
+            "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-b",
+            "alg": "ES256",
+            "use": "sig"
+          },
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-a",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-a"
+      ]
+    },
+    {
+      "name": "no alg is accepted",
+      "jwks": {
+        "keys": [
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-a",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-a"
+      ]
+    },
+    {
+      "name": "no kid is skipped",
+      "jwks": {
+        "keys": [
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": []
+    },
+    {
+      "name": "an empty kid is skipped",
+      "jwks": {
+        "keys": [
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": []
+    },
+    {
+      "name": "a private JWK is skipped",
+      "jwks": {
+        "keys": [
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-a",
+            "alg": "EdDSA",
+            "use": "sig",
+            "d": "FTIfSbFHs6WnELh5yHf_7wHFkW14pSPMX2CiFeMPo9M"
+          },
+          {
+            "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-b",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-b"
+      ]
+    },
+    {
+      "name": "alg null is skipped",
+      "jwks": {
+        "keys": [
+          {
+            "x": "xiR1MUiNE4YsjTucKtppS9vvR4yM8XWhQaE47LUUbpQ",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-a",
+            "alg": null,
+            "use": "sig"
+          },
+          {
+            "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-b",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-b"
+      ]
+    },
+    {
+      "name": "an entry that is not an object is skipped",
+      "jwks": {
+        "keys": [
+          "gk-a",
+          {
+            "x": "ARhkBU_h5H_5IAzaSySoGLOe4j1xqagxg9VkQiFAWpY",
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "gk-b",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ]
+      },
+      "kids": [
+        "gk-b"
+      ]
+    }
+  ]
+}

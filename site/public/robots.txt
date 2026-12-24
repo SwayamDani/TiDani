@@ -1,0 +1,5 @@
+# Everything is public, crawlers and AI agents included. Staging and production share this file.
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml

@@ -1,0 +1,10 @@
+---
+import type { HTMLTag } from "astro/types";
+/**
+ * Card with a soft glow that follows the pointer (fine pointers only), lifts on hover.
+ *   <GlowCard>...</GlowCard>   <GlowCard as="a" href="/docs" reveal>...</GlowCard>
+ */
+interface Props { as?: HTMLTag; href?: string; class?: string; reveal?: boolean }
+const { as: Tag = "div", href, class: cls, reveal } = Astro.props;
+---
+<Tag class:list={["glow-card", { reveal }, cls]} href={href}><slot /></Tag>

@@ -1,0 +1,18 @@
+---
+/** Admin insight: a mini bar chart that grows in when revealed, topic counts, and the line that
+ *  matters: questions are never shown. Made-up example numbers. */
+const DAYS = [["Mon", 9], ["Tue", 14], ["Wed", 11], ["Thu", 17], ["Fri", 12], ["Sat", 3], ["Sun", 2]] as const;
+const TOPICS = [["renewals", 14], ["hiring", 9], ["travel", 6]] as const;
+---
+<div class="h-in">
+  <figure class="h-in-chart" aria-label="Example chart, made-up numbers: questions per day this week, highest on Thursday.">
+    <figcaption class="h-in-cap"><span>Questions per day</span><span class="mono">example</span></figcaption>
+    <div class="h-in-bars" aria-hidden="true">
+      {DAYS.map(([d, v]) => <span class="h-bar"><i class={`v${v}`}></i><b class="mono">{d.slice(0, 1)}</b></span>)}
+    </div>
+  </figure>
+  <ul class="h-in-topics" aria-label="Topics people asked about (example)">
+    {TOPICS.map(([t, n]) => <li><span>{t}</span><b class="mono">{n}</b></li>)}
+  </ul>
+  <p class="h-in-never mono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3 4.1M6.6 6.6A13.4 13.4 0 0 0 2 12c1 2.5 5 7 10 7a9.8 9.8 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>Questions and answers: never shown</p>
+</div>

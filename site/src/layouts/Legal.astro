@@ -1,0 +1,69 @@
+---
+// Layout for the Markdown legal pages (src/pages/privacy-policy.md, terms.md).
+// Frontmatter: layout, title (the h1), metaTitle?, description, path.
+import Base from "./Base.astro";
+import PageHero from "../components/pages/PageHero.astro";
+import Icon from "../components/pages/Icon.astro";
+import { organizationLd } from "../data/jsonld";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { DRAFT_DATE, DRAFT_NOTICE, LAST_UPDATED, LEGAL_TOKENS } from "../data/legal";
+
+interface Heading { depth: number; slug: string; text: string }
+interface Props {
+  frontmatter: { title: string; metaTitle?: string; description: string; path: string };
+  headings?: Heading[];
+}
+const { frontmatter, headings = [] } = Astro.props;
+const { title, description, path } = frontmatter;
+const toc = headings.filter((h) => h.depth === 2);
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let body = await Astro.slots.render("default");
+for (const [k, v] of Object.entries(LEGAL_TOKENS)) {
+  body = body.replaceAll(`{{${k}}}`, esc(v)).replaceAll(`%7B%7B${k}%7D%7D`, esc(v));
+}
+
+// Highlight [BRACKETED PLACEHOLDERS] in text nodes only (never inside tags or attributes).
+body = body.replace(/>([^<>]+)</g, (_m: string, t: string) => ">" + t.replace(/\[[^\]\[]+\]/g, (b: string) => `<mark class="ph">${b}</mark>`) + "<");
+
+const url = new URL(path, SITE_URL).href;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    url,
+    inLanguage: "en",
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  },
+  organizationLd,
+];
+---
+<Base title={frontmatter.metaTitle ?? `${title} | ${SITE_NAME}`} description={description} path={path} jsonLd={jsonLd} headerTone="dark">
+  <PageHero
+    kicker="Legal"
+    title={title}
+    crumbs={[{ label: "Home", href: "/" }, { label: title }]}
+  >
+    <p class="legal-meta">
+      Last updated: {LAST_UPDATED} (draft of {DRAFT_DATE}) · {path === "/privacy-policy" ? "Plain-language summary" : "About your data"}: <a href="/privacy">How TiDani handles your data</a>
+    </p>
+  </PageHero>
+  <div class="wrap legal">
+    <aside class="callout callout--warn legal-draft" role="note">
+      <Icon name="alert" class="callout-ico" />
+      <p><strong>Draft for legal review.</strong> {DRAFT_NOTICE.replace(/^Draft for legal review\.\s*/, "")}</p>
+    </aside>
+    <div class="legal-grid">
+      {toc.length > 0 && (
+        <nav class="legal-toc" aria-labelledby="toc-title" data-spy>
+          <h2 id="toc-title" class="legal-toc-title">On this page</h2>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      <article class="legal-body" data-anchors data-progress set:html={body} />
+    </div>
+  </div>
+</Base>

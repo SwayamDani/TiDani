@@ -1,0 +1,24 @@
+# Cloudflare static-assets headers. Cache-Control is set only on the paths below; HTML and
+# everything else keeps Cloudflare's default (max-age=0, must-revalidate), so deploys show at once.
+#
+# CSP notes: scripts are 'self' (public/scripts/flag.js, the bundled src/scripts/*); no inline
+# scripts. scripts/check-site.mjs fails the build if a page gains an inline script whose hash is
+# not listed here. connect-src 'self' lets the docs search fetch /docs-search.json.
+# Styles come from 'self' stylesheets only: pages use classes, not style attributes.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=604800
+
+/scripts/*
+  Cache-Control: public, max-age=3600

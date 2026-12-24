@@ -1,0 +1,23 @@
+---
+import type { HTMLTag } from "astro/types";
+/**
+ * Small rounded label.
+ *   <Pill>Plain</Pill>   <Pill tone="accent" mono>v1.0</Pill>   <Pill dot live>Private AI for teams</Pill>
+ *   <Pill check>Files stay on your computers</Pill>
+ */
+interface Props {
+  tone?: "plain" | "accent" | "ok";
+  mono?: boolean;
+  dot?: boolean;   // coloured dot before the text
+  live?: boolean;  // the dot pings (animated; off with reduced motion)
+  check?: boolean; // tick icon before the text
+  as?: HTMLTag;
+  class?: string;
+}
+const { tone = "plain", mono, dot, live, check, as: Tag = "span", class: cls } = Astro.props;
+---
+<Tag class:list={["pill", tone !== "plain" && `pill--${tone}`, { mono }, cls]}>
+  {dot && <span class:list={["pill-dot", { "is-live": live }]} aria-hidden="true"></span>}
+  {check && <svg class="pill-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>}
+  <slot />
+</Tag>

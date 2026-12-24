@@ -1,0 +1,194 @@
+name: Heavy checks
+
+# The checks that compile: the Rust workspace and the client's builds run on every pull request
+# and every push to main. The node agent on macOS and Windows runs when asked for:
+#
+#   - on a pull request, add the label ci:other-os;
+#   - by hand: gh workflow run heavy.yml --ref <branch> -f other_os=true
+#   - a release tag (v*) runs everything.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      rust:
+        description: Rust workspace (fmt, clippy, tests, wasm) and the node agent on Linux
+        type: boolean
+        default: true
+      client:
+        description: Client builds (Storybook, web app, screen sizes)
+        type: boolean
+        default: false
+      other_os:
+        description: Node agent on macOS and Windows (GitHub-hosted)
+        type: boolean
+        default: false
+
+concurrency:
+  group: heavy-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name || github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  # The whole node/ workspace (tokenizer, index, embed, agent). The embed crate's
+  # build downloads a prebuilt ONNX Runtime (ort-sys, download-binaries), so this job
+  # needs network access while it builds.
+  node-workspace-checks:
+    name: Node workspace (Rust crates)
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.rust) ||
+      (github.event_name == 'pull_request' && github.event.action != 'labeled')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+
+      - name: Format
+        working-directory: node
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: node
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Tests
+        working-directory: node
+        timeout-minutes: 45
+        # This runner has no keychain to unlock.
+        env:
+          TIDANI_TEST_NO_KEYCHAIN: "1"
+        run: cargo test --workspace
+
+      # WebAssembly conformance for the tokenizer (node/crates/tokenizer/scripts/wasm-test.sh):
+      # builds the crate for wasm32, runs the wasm-bindgen CLI pinned to the crate's
+      # wasm-bindgen version, then runs the vectors under Node.
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install wasm-bindgen CLI (0.2.100, matches the crate)
+        run: cargo install wasm-bindgen-cli --version 0.2.100 --locked
+
+      - name: WebAssembly conformance (tokenizer)
+        working-directory: node
+        run: bash crates/tokenizer/scripts/wasm-test.sh
+
+  # The agent alone with its own keychain tests (the workspace job skips them).
+  node-agent-linux:
+    name: Node agent (Linux)
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.rust) ||
+      (github.event_name == 'pull_request' && github.event.action != 'labeled')
+    needs: node-workspace-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Clippy
+        working-directory: node
+        run: cargo clippy -p tidani-node-agent --all-targets -- -D warnings
+
+      # No desktop keychain in the container: the keychain tests skip, the headless ones run.
+      - name: Tests
+        working-directory: node
+        timeout-minutes: 10
+        env:
+          TIDANI_TEST_NO_KEYCHAIN: "1"
+        run: cargo test -p tidani-node-agent
+
+  node-agent-other-os:
+    name: Node agent (${{ matrix.os }})
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.other_os) ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'ci:other-os')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache cargo registry
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            node/target
+          key: ${{ runner.os }}-agent-${{ hashFiles('node/Cargo.lock') }}
+
+      - name: Clippy
+        working-directory: node
+        run: cargo clippy -p tidani-node-agent --all-targets -- -D warnings
+
+      - name: Tests
+        working-directory: node
+        timeout-minutes: 10
+        # A macOS runner's keychain waits for someone to unlock it, so those tests skip there.
+        env:
+          TIDANI_TEST_NO_KEYCHAIN: ${{ matrix.os == 'macos-latest' && '1' || '' }}
+        run: cargo test -p tidani-node-agent
+
+  client-builds:
+    name: Client builds (Storybook, web build, screen sizes)
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.client) ||
+      (github.event_name == 'pull_request' && github.event.action != 'labeled')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The version comes from "packageManager" in client/package.json.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          package_json_file: client/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        working-directory: client
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Storybook
+        working-directory: client/packages/ui
+        run: pnpm build-storybook
+
+      - name: Build the web app
+        working-directory: client/apps/web
+        run: pnpm build
+
+      # The Chromium build matching @playwright/test's pinned version.
+      - name: Install Chromium for the screen-size checks
+        working-directory: client/apps/web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Every screen at every size (360 to 1920px, and 200% zoom)
+        working-directory: client/apps/web
+        run: pnpm test:sizes

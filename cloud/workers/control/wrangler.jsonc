@@ -1,0 +1,289 @@
+// The control plane (RFC 0001): every Durable Object but QueryDO, behind the gateway's service
+// binding (and the admin Worker's, to AdminApi). NodeDO, where an aligner's socket ends; OrgDO,
+// each workspace's single writer; UserDO, a person's sockets and history; AccountDO, their
+// account; PlatformDO, the access tokens' keys; HandoffDO, a sign-in's handoff. Per
+// environment, `wrangler deploy --env <dev|staging|prod>` overrides the vars below; the ones
+// marked secret are set with `wrangler secret put`.
+{
+  "name": "swarm-control",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  // node:crypto's synchronous SHA-256 for OrgDO's audit chain, inside transactionSync.
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "vars": {
+    // Sentry (@swarm/telemetry): a secret in deployed environments; empty, nothing is sent.
+    "SENTRY_DSN": "",
+    // OrgDO's key root (src/keys.ts): KMS when KMS_KEY_ARNS is set (terraform output
+    // kms_key_arns), with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY as secrets. MASTER_KEY
+    // is for development and the e2e stack only, and only when KMS_KEY_ARNS is empty.
+    "KMS_KEY_ARNS": "",
+    // terraform output control_user_arn: the only principal the check allows to decrypt.
+    "KMS_PRINCIPAL_ARN": "",
+    "AWS_ACCESS_KEY_ID": "",
+    "AWS_SECRET_ACCESS_KEY": "",
+    "MASTER_KEY": "",
+    // The iss of every grant (the name aligners learn at registration), and of every access
+    // token control signs. "swarm-server" for continuity with the clients that pinned it.
+    "GRANT_ISSUER": "swarm-server",
+    "AUTH_ISSUER": "swarm-server",
+    // Where a question's QueryDO is created (RFC 0001 §6: near the GPU pool), a Durable
+    // Object location hint such as "enam"; empty for none.
+    "QUERY_LOCATION_HINT": "",
+    // Beta: Stripe payments, TEST MODE only (src/stripe.ts, cloud/infra/README.md "Stripe").
+    // Optional: workspaces are made without paying. STRIPE_SECRET_KEY (sk_test_… only; a live
+    // key is refused) and STRIPE_WEBHOOK_SECRET (whsec_…) are secrets in deployed environments;
+    // empty here, so the payment routes answer 503. The price ids are per environment below.
+    "STRIPE_SECRET_KEY": "",
+    "STRIPE_WEBHOOK_SECRET": "",
+    "STRIPE_PRICE_STARTER": "",
+    "STRIPE_PRICE_GROWTH": "",
+    // Billing is shut in the beta: "true" would open the payment routes (src/stripe.ts).
+    "BILLING_OPEN": "false",
+    // P7.1: the key of the directory's email blind index, 32 bytes in hex. A secret in deployed
+    // environments (`wrangler secret put EMAIL_INDEX_KEY`); changing it orphans every account.
+    "EMAIL_INDEX_KEY": "",
+    // P7.4: days a deleted account or workspace is kept before the purge, and how many days
+    // before it the warning goes out (0: none). The server's variables of the same names.
+    "ACCOUNT_DELETION_GRACE_DAYS": "30",
+    "DELETION_WARNING_DAYS": "7",
+    // P7.3: the public origin providers send a sign-in back to (the gateway's), and the OAuth
+    // clients. A provider without both its id and secret is not offered (404). The secrets
+    // are secrets in deployed environments.
+    "PUBLIC_BASE_URL": "http://127.0.0.1:8787",
+    // Where invite links point: the web UI's /join/{org}?token=… page (the server's WEB_BASE_URL).
+    "WEB_BASE_URL": "http://127.0.0.1:3000",
+    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_SECRET": "",
+    // The closed beta: who may have an account (exact addresses, or @domain.tld), separated by
+    // commas or whitespace. A secret in deployed environments (`wrangler secret put
+    // ALLOWED_EMAILS`); empty here, so the gate is off. Personal data: never in the repo.
+    "ALLOWED_EMAILS": ""
+  },
+  // The directory (RFC 0001 §5.2): accounts and orgs by id, emails by blind index only.
+  "d1_databases": [
+    {
+      "binding": "DIRECTORY",
+      "database_name": "swarm-directory",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../migrations/directory"
+    }
+  ],
+  "workflows": [
+    // P7.4: a workspace born on its objects, and accounts and workspaces deleted, then purged.
+    { "name": "swarm-provision", "binding": "PROVISION", "class_name": "Provision" },
+    { "name": "swarm-delete-account", "binding": "DELETE_ACCOUNT", "class_name": "DeleteAccount" },
+    { "name": "swarm-delete-workspace", "binding": "DELETE_WORKSPACE", "class_name": "DeleteWorkspace" },
+    { "name": "swarm-reconcile", "binding": "RECONCILE", "class_name": "Reconcile" }
+  ],
+  // P7.4: the nightly reconciler (D1's org_id against each OrgDO's members), at 03:17 UTC.
+  // And every 10 minutes the KMS root's CloudTrail check (src/kms-audit.ts).
+  "triggers": { "crons": ["17 3 * * *", "*/10 * * * *"] },
+  // OrgDO's audit archive (src/audit.ts): the audit bucket, write-once under its bucket lock
+  // (cloud/infra, audit_lock_days). The default jurisdiction's; an org's own jurisdiction
+  // comes with the directory's jurisdiction column (P7).
+  "r2_buckets": [
+    { "binding": "AUDIT", "bucket_name": "swarm-audit" },
+    // P7.4: a workspace's purge deletes its query events (the consumers Worker writes them).
+    { "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-query-events" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NODE", "class_name": "NodeDO" },
+      { "name": "ORG", "class_name": "OrgDO" },
+      // P5: a person's sockets, history and questions in flight; and each question's QueryDO,
+      // in the query Worker's script (Q4).
+      { "name": "USER", "class_name": "UserDO" },
+      { "name": "QUERY", "class_name": "QueryDO", "script_name": "swarm-query" },
+      // P7: the access tokens' signing keys (one object), and each person's account.
+      { "name": "PLATFORM", "class_name": "PlatformDO" },
+      { "name": "ACCOUNT", "class_name": "AccountDO" },
+      // P7.3: one object per desktop sign-in and per redirect to a provider, five minutes each.
+      { "name": "HANDOFF", "class_name": "HandoffDO" },
+          { "name": "ROUTER", "class_name": "RouterDO" }
+    ]
+  },
+  // P5.5: UserDO sends each finished question's event (no prompt, no answer) here; the
+  // consumers Worker takes it to R2 and to the org's rollups.
+  // P7.5: email to the consumers Worker, which sends it through Resend.
+  "queues": { "producers": [{ "binding": "QUERY_EVENTS", "queue": "swarm-query-events" }, { "binding": "EMAIL", "queue": "swarm-email" }] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["NodeDO", "BridgeDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["OrgDO"] },
+    { "tag": "v3", "new_sqlite_classes": ["UserDO"] },
+    { "tag": "v4", "new_sqlite_classes": ["PlatformDO", "AccountDO", "HandoffDO"] },
+    // P7: the bridge to the Python server goes with the server.
+    { "tag": "v5", "deleted_classes": ["BridgeDO"] },
+    // P8: routing metadata, one object per org.
+    { "tag": "v6", "new_sqlite_classes": ["RouterDO"] }
+  ],
+  // Deployed environments (cloud/infra/README.md, "Deploying the Workers"): deployed before
+  // the gateway and the admin Worker, which bind to it by name.
+  "env": {
+    "dev": {
+      "name": "swarm-dev-control",
+      "vars": { "SENTRY_ENVIRONMENT": "dev",
+        "PUBLIC_BASE_URL": "https://api.dev.invalid",
+        "WEB_BASE_URL": "https://app.dev.invalid",
+        "KMS_KEY_ARNS": "",
+        "KMS_PRINCIPAL_ARN": "",
+        "GRANT_ISSUER": "swarm-server",
+        "AUTH_ISSUER": "swarm-server",
+        "QUERY_LOCATION_HINT": "",
+        // Stripe test-mode price ids (scripts/stripe-test-setup.mjs prints them); empty: no checkout.
+        "STRIPE_PRICE_STARTER": "",
+        "STRIPE_PRICE_GROWTH": "",
+        // Billing is shut in the beta: "true" would open the payment routes (src/stripe.ts).
+        "BILLING_OPEN": "false"
+      },
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "swarm-dev-directory",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "../../migrations/directory"
+        }
+      ],
+      "workflows": [
+        { "name": "swarm-dev-provision", "binding": "PROVISION", "class_name": "Provision" },
+        { "name": "swarm-dev-delete-account", "binding": "DELETE_ACCOUNT", "class_name": "DeleteAccount" },
+        { "name": "swarm-dev-delete-workspace", "binding": "DELETE_WORKSPACE", "class_name": "DeleteWorkspace" },
+        { "name": "swarm-dev-reconcile", "binding": "RECONCILE", "class_name": "Reconcile" }
+      ],
+      "r2_buckets": [
+        { "binding": "AUDIT", "bucket_name": "swarm-dev-audit-default" },
+        { "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-dev-query-events-default" }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "NODE",
+            "class_name": "NodeDO"
+          },
+          {
+            "name": "ORG",
+            "class_name": "OrgDO"
+          },
+          { "name": "USER", "class_name": "UserDO" },
+          { "name": "QUERY", "class_name": "QueryDO", "script_name": "swarm-dev-query" },
+          { "name": "PLATFORM", "class_name": "PlatformDO" },
+          { "name": "ACCOUNT", "class_name": "AccountDO" },
+          { "name": "HANDOFF", "class_name": "HandoffDO" },
+          { "name": "ROUTER", "class_name": "RouterDO" }
+        ]
+      },
+      "queues": { "producers": [{ "binding": "QUERY_EVENTS", "queue": "swarm-dev-query-events" }, { "binding": "EMAIL", "queue": "swarm-dev-email" }] }
+    },
+    "staging": {
+      "name": "swarm-staging-control",
+      "vars": { "SENTRY_ENVIRONMENT": "staging",
+        "PUBLIC_BASE_URL": "https://api-staging.example.com",
+        // The new website. Invite links, Google sign-in's return and the refresh cookie's origin check use it.
+        "WEB_BASE_URL": "https://app.example.com",
+        "KMS_KEY_ARNS": "arn:aws:kms:us-east-1:000000000000:key/mrk-00000000000000000000000000000000,arn:aws:kms:eu-west-1:000000000000:key/mrk-00000000000000000000000000000000",
+        "KMS_PRINCIPAL_ARN": "arn:aws:iam::000000000000:user/swarm-control-staging",
+        "GRANT_ISSUER": "swarm-server",
+        "AUTH_ISSUER": "swarm-server",
+        "QUERY_LOCATION_HINT": "",
+        // Stripe test-mode price ids (scripts/stripe-test-setup.mjs prints them); empty: no checkout.
+        // Test-mode price ids for $20 / $50 a month (scripts/stripe-test-setup.mjs prints them).
+        "STRIPE_PRICE_STARTER": "",
+        "STRIPE_PRICE_GROWTH": "",
+        // Billing is OPEN on staging: Stripe is in TEST MODE here, so no real money moves (src/stripe.ts).
+        "BILLING_OPEN": "true"
+      },
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "swarm-staging-directory",
+          "database_id": "64125e5b-384d-4c65-ad7a-716cc77442ea",
+          "migrations_dir": "../../migrations/directory"
+        }
+      ],
+      "workflows": [
+        { "name": "swarm-staging-provision", "binding": "PROVISION", "class_name": "Provision" },
+        { "name": "swarm-staging-delete-account", "binding": "DELETE_ACCOUNT", "class_name": "DeleteAccount" },
+        { "name": "swarm-staging-delete-workspace", "binding": "DELETE_WORKSPACE", "class_name": "DeleteWorkspace" },
+        { "name": "swarm-staging-reconcile", "binding": "RECONCILE", "class_name": "Reconcile" }
+      ],
+      "r2_buckets": [
+        { "binding": "AUDIT", "bucket_name": "swarm-staging-audit-default" },
+        { "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-staging-query-events-default" }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "NODE",
+            "class_name": "NodeDO"
+          },
+          {
+            "name": "ORG",
+            "class_name": "OrgDO"
+          },
+          { "name": "USER", "class_name": "UserDO" },
+          { "name": "QUERY", "class_name": "QueryDO", "script_name": "swarm-staging-query" },
+          { "name": "PLATFORM", "class_name": "PlatformDO" },
+          { "name": "ACCOUNT", "class_name": "AccountDO" },
+          { "name": "HANDOFF", "class_name": "HandoffDO" },
+          { "name": "ROUTER", "class_name": "RouterDO" }
+        ]
+      },
+      "queues": { "producers": [{ "binding": "QUERY_EVENTS", "queue": "swarm-staging-query-events" }, { "binding": "EMAIL", "queue": "swarm-staging-email" }] }
+    },
+    "prod": {
+      "name": "swarm-prod-control",
+      "vars": { "SENTRY_ENVIRONMENT": "prod",
+        "PUBLIC_BASE_URL": "https://api.prod.invalid",
+        "WEB_BASE_URL": "https://app.prod.invalid",
+        "KMS_KEY_ARNS": "",
+        "KMS_PRINCIPAL_ARN": "",
+        "GRANT_ISSUER": "swarm-server",
+        "AUTH_ISSUER": "swarm-server",
+        "QUERY_LOCATION_HINT": "",
+        // Stripe test-mode price ids (scripts/stripe-test-setup.mjs prints them); empty: no checkout.
+        "STRIPE_PRICE_STARTER": "",
+        "STRIPE_PRICE_GROWTH": "",
+        // Billing is shut in the beta: "true" would open the payment routes (src/stripe.ts).
+        "BILLING_OPEN": "false"
+      },
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "swarm-prod-directory",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "../../migrations/directory"
+        }
+      ],
+      "workflows": [
+        { "name": "swarm-prod-provision", "binding": "PROVISION", "class_name": "Provision" },
+        { "name": "swarm-prod-delete-account", "binding": "DELETE_ACCOUNT", "class_name": "DeleteAccount" },
+        { "name": "swarm-prod-delete-workspace", "binding": "DELETE_WORKSPACE", "class_name": "DeleteWorkspace" },
+        { "name": "swarm-prod-reconcile", "binding": "RECONCILE", "class_name": "Reconcile" }
+      ],
+      "r2_buckets": [
+        { "binding": "AUDIT", "bucket_name": "swarm-prod-audit-default" },
+        { "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-prod-query-events-default" }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "NODE",
+            "class_name": "NodeDO"
+          },
+          {
+            "name": "ORG",
+            "class_name": "OrgDO"
+          },
+          { "name": "USER", "class_name": "UserDO" },
+          { "name": "QUERY", "class_name": "QueryDO", "script_name": "swarm-prod-query" },
+          { "name": "PLATFORM", "class_name": "PlatformDO" },
+          { "name": "ACCOUNT", "class_name": "AccountDO" },
+          { "name": "HANDOFF", "class_name": "HandoffDO" },
+          { "name": "ROUTER", "class_name": "RouterDO" }
+        ]
+      },
+      "queues": { "producers": [{ "binding": "QUERY_EVENTS", "queue": "swarm-prod-query-events" }, { "binding": "EMAIL", "queue": "swarm-prod-email" }] }
+    }
+  }
+}

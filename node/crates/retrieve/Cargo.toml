@@ -1,0 +1,36 @@
+[package]
+name = "retrieve"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Retrieval contract (RFC 0002 §7): lanes, fusion, read-time verification, passages, relevance floor and probe mode"
+
+[features]
+# `QueryEmbedder` for `embed::Embedder`. Off by default so the crate and its
+# tests never need a model.
+embed = ["dep:embed"]
+# The measurement binary (`retrieve-bench`): builds a BEIR index through the
+# real pipeline and scores fusion, the bits-vs-float gate and the floor.
+bench = ["embed", "ingest/embed", "dep:serde_json"]
+
+[dependencies]
+index = { path = "../index" }
+ingest = { path = "../ingest" }
+swarm-tokenizer = { path = "../tokenizer" }
+embed = { path = "../embed", optional = true }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+serde_json = { version = "1", optional = true }
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3"
+
+[[bin]]
+name = "retrieve-bench"
+path = "src/bin/retrieve-bench.rs"
+required-features = ["bench"]
+
+[lints]
+workspace = true

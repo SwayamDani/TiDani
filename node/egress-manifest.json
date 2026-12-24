@@ -1,0 +1,1132 @@
+{
+  "manifest_version": 1,
+  "rfc": "RFC 0002 section 10: one contract lists every unasked frame, its contents and its owner control",
+  "scope": "What the node (the aligner binary, its relay crate and the agent) sends off the device, as the code is TRUE NOW. Everything is addressed to the cloud server named by SWARM_SERVER_URL (the agent: AppConfig.server_url, default https://api-staging.example.com). The aligner's own local HTTP API (127.0.0.1 only, refuses other hosts) is not off-device and not listed.",
+  "path_notation": "a.b = object key; a[] = array (its element keys are a[].b); a{} = a map with free (data-dependent) keys, values are not recursed into. A container key is listed on its own path (a[] / a{}); a plain nested object is not used by any frame. Entries with \"refines\" describe keys INSIDE results[].metadata{} of the named frame (paths relative to results[].metadata) and are not frame-level key sets.",
+  "unasked": [
+    {
+      "id": "relay_connect",
+      "channel": "websocket-handshake",
+      "name": "GET {SWARM_SERVER_URL as ws(s)}/relay/aligner (WebSocket upgrade)",
+      "when": "Every connect and reconnect (full-jitter backoff 0..min(60, 2*2^n) seconds after a failure or a closed connection). Also the TLS handshake (server name) and the TCP source address, which the cloud sees as the node's public IP.",
+      "fields": [
+        {
+          "path": "Sec-WebSocket-Protocol",
+          "content_derived": false,
+          "note": "The connect token, a compact EdDSA JWT (header alg=EdDSA, typ=swarm-node-connect+jwt) signed with the device key. Never in the URL; the URL has no query."
+        },
+        {
+          "path": "aud",
+          "content_derived": false,
+          "note": "token claim: constant swarm-relay-aligner"
+        },
+        {
+          "path": "sub",
+          "content_derived": false,
+          "note": "token claim: this node's id"
+        },
+        {
+          "path": "org",
+          "content_derived": false,
+          "note": "token claim: this node's workspace id"
+        },
+        {
+          "path": "jti",
+          "content_derived": false,
+          "note": "token claim: random 128-bit hex id, never reused"
+        },
+        {
+          "path": "iat",
+          "content_derived": false,
+          "note": "token claim: Unix seconds from the node's clock"
+        },
+        {
+          "path": "exp",
+          "content_derived": false,
+          "note": "token claim: iat + 60"
+        }
+      ],
+      "claims": [
+        "aud",
+        "sub",
+        "org",
+        "jti",
+        "iat",
+        "exp"
+      ],
+      "content_derived": false,
+      "size_bound": "One token: 3 base64url parts, about 400 bytes; claims fixed. Path fixed (/relay/aligner).",
+      "owner_control": "none for the connection itself, except not running the agent (sharing off in the agent config stops the aligner process) or removing the device key (the node then stops as revoked, exit 77).",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (claim names equal this list; URL path, no query)",
+        "relay/src/client.rs::tests::the_url_never_carries_the_token",
+        "relay/src/connect.rs::tests::a_connect_token_is_byte_for_byte_the_shared_one"
+      ]
+    },
+    {
+      "id": "presence_ping",
+      "channel": "websocket",
+      "name": "ping",
+      "when": "Every 30 seconds while connected.",
+      "fields": [
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant ping"
+        }
+      ],
+      "content_derived": false,
+      "size_bound": "The constant text {\"type\": \"ping\"}, 16 bytes.",
+      "owner_control": "none (liveness; stops with the connection).",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists",
+        "relay/src/frames.rs::tests::control_frames_are_spelled_as_the_python_client_spells_them"
+      ]
+    },
+    {
+      "id": "presence_pong",
+      "channel": "websocket",
+      "name": "pong",
+      "when": "In answer to each {\"type\":\"ping\"} text frame from the server.",
+      "fields": [
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant pong"
+        }
+      ],
+      "content_derived": false,
+      "size_bound": "The constant text {\"type\": \"pong\"}, 16 bytes.",
+      "owner_control": "none.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists",
+        "relay/tests/relay_client.rs::connect_config_retrieve_results"
+      ]
+    },
+    {
+      "id": "websocket_ping",
+      "channel": "websocket",
+      "name": "WebSocket protocol Ping control frame",
+      "when": "Every 20 seconds while connected; no Pong within 15 seconds ends the connection. (The library also answers the server's own Pings with Pongs carrying the server's payload back.)",
+      "fields": [
+        {
+          "path": "payload",
+          "content_derived": false,
+          "note": "8 bytes: a big-endian counter that starts at 1 on each connection"
+        }
+      ],
+      "content_derived": false,
+      "size_bound": "8 bytes of payload.",
+      "owner_control": "none.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (payload is 8 bytes)"
+      ]
+    },
+    {
+      "id": "websocket_close",
+      "channel": "websocket",
+      "name": "WebSocket Close control frame",
+      "when": "On an orderly stop, restart, deregister or full restart.",
+      "fields": [
+        {
+          "path": "code",
+          "content_derived": false,
+          "note": "1000 (normal)"
+        },
+        {
+          "path": "reason",
+          "content_derived": false,
+          "note": "always empty"
+        }
+      ],
+      "content_derived": false,
+      "size_bound": "2 bytes.",
+      "owner_control": "none needed.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (close code 1000, empty reason)"
+      ]
+    },
+    {
+      "id": "node_stats",
+      "channel": "websocket",
+      "name": "node_stats",
+      "when": "On every connect, then whenever the frame changed, checked once a minute. While the owner has stats off: the empty form (bands = []) once per connection, then nothing.",
+      "exhaustive_for_frame": true,
+      "fields": [
+        {
+          "path": "v",
+          "content_derived": false,
+          "note": "constant 2"
+        },
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant node_stats"
+        },
+        {
+          "path": "bands[]",
+          "content_derived": true,
+          "note": "at most 8 bands, cut at quantiles of the node's own distinct clearance levels (derived from the classification rules applied to the indexed files)"
+        },
+        {
+          "path": "bands[].lo",
+          "content_derived": true,
+          "note": "the band's lowest clearance level, a letter code"
+        },
+        {
+          "path": "bands[].hi",
+          "content_derived": true,
+          "note": "the band's highest clearance level"
+        },
+        {
+          "path": "bands[].files{}",
+          "content_derived": true,
+          "note": "file-extension -> count of indexed files in the band. Keys are lower-case extensions (.pdf, .docx) of file NAMES, or 'other'; values are counts. No names or paths."
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "relay::frames::MAX_STATS_BANDS = 8 bands; MAX_STATS_FILE_TYPES = 64 types per band (the rest folds into 'other'); extension 1..10 chars [a-z0-9]; counts are u64. A frame the contract would refuse is not sent (frames.rs NodeStats::check).",
+      "owner_control": "relay::egress::EgressControls::set_stats(false) (Egress.stats), live on the open connection. Off sends the empty frame once per connection so the cloud's earlier copy is replaced. Default ON. Persisted in ~/.swarm/aligner/egress.json (keys `stats`, `profile`, `bloom`, `log_watch`; defaults on, on, on, off; a missing key takes its default, a file that exists but cannot be read or parsed turns all four off), loaded into the EgressControls the aligner passes to the relay (serve.rs), and read and changed with GET/PUT /egress on the local API (admin token; the agent forwards both), live on the open connection even if saving fails.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::node_stats_fields_are_the_manifests",
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists",
+        "relay/tests/relay_client.rs::stats_and_profile_are_sent_on_connect_and_the_owner_can_turn_them_off",
+        "aligner/tests/local_api.rs::egress_settings_are_read_changed_saved_and_live_and_search_paths_are_off_device (GET/PUT /egress, persistence, live effect)",
+        "aligner/tests/routing_export.rs::the_egress_route_reads_and_changes_the_owner_switches_and_persists_them (GET/PUT /egress with stats, profile, bloom, log_watch; file saved; unknown key refused)",
+        "aligner/src/egress.rs::defaults_round_trip_and_a_damaged_file_turns_everything_off (defaults on, on, on, off; damaged file turns all four off)",
+        "aligner/src/egress.rs::a_change_holds_live_even_if_it_cannot_be_saved"
+      ]
+    },
+    {
+      "id": "node_profile",
+      "channel": "websocket",
+      "name": "node_profile",
+      "when": "On every connect, then whenever the frame changed, checked once a minute; only a band with at least 20 chunks (aligner profile.rs; relay MIN_CLUSTER_CHUNKS = 20 for a v3 centroid). VERSION: v3 only on a connection where the cloud has sent a valid routing_key (profile_version >= 3, see inbound_secrets `routing_key`); every other connection, and every reconnect until a new routing_key arrives, gets v2 (the key is per connection). While the owner has profiles off: the empty form (bands = [], model and dimension kept; v3 if a routing_key was received, else v2) once per connection, then nothing. While only `bloom` is off: v3 with the centroids and no `terms`/`names`, and no filter is built.",
+      "exhaustive_for_frame": true,
+      "fields": [
+        {
+          "path": "v",
+          "content_derived": false,
+          "note": "constant 2 (centroid strings, no counts, no filters) or 3 (centroid objects and Bloom filters)"
+        },
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant node_profile"
+        },
+        {
+          "path": "model",
+          "content_derived": false,
+          "note": "the embedding model's identity string"
+        },
+        {
+          "path": "dimension",
+          "content_derived": false,
+          "note": "embedding dimension"
+        },
+        {
+          "path": "bands[]",
+          "content_derived": true,
+          "note": "one entry per routing band with enough chunks"
+        },
+        {
+          "path": "bands[].lo",
+          "content_derived": true,
+          "note": "band's lowest clearance level"
+        },
+        {
+          "path": "bands[].hi",
+          "content_derived": true,
+          "note": "band's highest clearance level"
+        },
+        {
+          "path": "bands[].centroids[]",
+          "content_derived": true,
+          "note": "v2: one string per band, the average embedding of the band's chunks, unit-normalised, int8, base64url (no padding). v3: up to 16 objects per band (below). A summary vector of what the text is about, not text."
+        },
+        {
+          "path": "bands[].centroids[].c",
+          "content_derived": true,
+          "note": "v3 only: one codebook-cluster centroid, int8, base64url without padding, exactly ceil(4*dimension/3) chars"
+        },
+        {
+          "path": "bands[].centroids[].n",
+          "content_derived": true,
+          "note": "v3 only: how many chunks the centroid averages (at least 20)"
+        },
+        {
+          "path": "bands[].terms",
+          "content_derived": true,
+          "note": "v3 only, absent while the owner's `bloom` switch is off: a Bloom filter of the identifier-like terms of the band's chunks (aligner routing.rs; not a term list: only bits). Each term is hashed with a key derived from the workspace routing key, the filter kind and the band's levels (swarm_tokenizer::filter_key, keyed_hash)."
+        },
+        {
+          "path": "bands[].terms.key_id",
+          "content_derived": false,
+          "note": "the routing key's id (a name, not the key; 1..64 of A-Za-z0-9_-)"
+        },
+        {
+          "path": "bands[].terms.tokenizer_version",
+          "content_derived": false,
+          "note": "the tokenizer's version, at least 1"
+        },
+        {
+          "path": "bands[].terms.m",
+          "content_derived": true,
+          "note": "filter size in bits, 64..262144 (32 KiB); sized for the band's term count, so it reveals roughly how many terms the band holds"
+        },
+        {
+          "path": "bands[].terms.k",
+          "content_derived": false,
+          "note": "number of hashes, 1..32"
+        },
+        {
+          "path": "bands[].terms.bits",
+          "content_derived": true,
+          "note": "the filter's bytes (6-byte header and m/8 bytes), base64url without padding"
+        },
+        {
+          "path": "bands[].names",
+          "content_derived": true,
+          "note": "v3 only, absent while `bloom` is off: a Bloom filter of the names of the files whose lowest chunk is in the band, keyed as `terms` with its own kind"
+        },
+        {
+          "path": "bands[].names.key_id",
+          "content_derived": false,
+          "note": "as bands[].terms.key_id"
+        },
+        {
+          "path": "bands[].names.tokenizer_version",
+          "content_derived": false,
+          "note": "as bands[].terms.tokenizer_version"
+        },
+        {
+          "path": "bands[].names.m",
+          "content_derived": true,
+          "note": "filter size in bits, 64..65536 (8 KiB); reveals roughly how many file names the band holds"
+        },
+        {
+          "path": "bands[].names.k",
+          "content_derived": false,
+          "note": "number of hashes, 1..32"
+        },
+        {
+          "path": "bands[].names.bits",
+          "content_derived": true,
+          "note": "the filter's bytes, base64url without padding"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "Bands: at most 8 (relay::routing::MAX_PROFILE_BANDS = 8). v2: MAX_PROFILE_CENTROIDS = 4 per band (1 sent), dimension <= MAX_PROFILE_DIMENSION = 1024, each centroid exactly ceil(4*dimension/3) chars (at most 1366). v3: at most MAX_PROFILE_V3_CENTROIDS = 16 centroids per band, each with n >= MIN_CLUSTER_CHUNKS = 20; terms filter at most MAX_TERM_FILTER_BITS = 262144 bits (32 KiB, about 43.7 KB as base64url), names filter at most MAX_NAME_FILTER_BITS = 65536 bits (8 KiB, about 11 KB base64url), at least MIN_FILTER_BITS = 64 bits and 1..MAX_FILTER_HASHES = 32 hashes. The whole v3 frame is therefore at most about 620 KB (8 bands x (16 centroids x about 1.4 KB + 43.7 KB + 11 KB)), under the 1 MiB WebSocket message limit (relay client MAX_MESSAGE_BYTES). A band with no centroid, terms or names is refused. A frame the contract would refuse is not sent (NodeProfileV3::check).",
+      "owner_control": "`profile` for the frame and `bloom` for the two filters (relay::egress::EgressControls::set_profile / set_bloom; Egress { stats, profile, bloom, log_watch }), live on the open connection. profile off: the empty form once per connection, then nothing. bloom off: the v3 frame with centroids and counts but no `terms`/`names` (rebuilt and sent at once; no filter is built). Defaults: profile ON, bloom ON (the owner's decision, RFC 0002 section 12.1). Persisted in ~/.swarm/aligner/egress.json (keys `stats`, `profile`, `bloom`, `log_watch`; defaults on, on, on, off; a missing key takes its default, a file that exists but cannot be read or parsed turns all four off), loaded into the EgressControls the aligner passes to the relay (serve.rs), and read and changed with GET/PUT /egress on the local API (admin token; the agent forwards both), live on the open connection even if saving fails.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::node_profile_fields_are_the_manifests (v2 and v3 built fully populated; the union equals this entry, and each version is within it)",
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (a routing_key makes a v3 profile with filters; the empty forms after the owner turns profile off)",
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (routing_key in no sent frame or log_line)",
+        "relay/tests/relay_client.rs::a_routing_key_makes_the_profile_v3_and_a_connection_without_one_stays_v2 (v3 only with a routing_key; per connection; an invalid key is ignored)",
+        "relay/tests/relay_client.rs::the_bloom_switch_rebuilds_the_profile_at_once_and_profile_off_sends_the_empty_v3",
+        "relay/tests/relay_client.rs::profile_off_without_a_routing_key_sends_the_empty_v2",
+        "relay/tests/relay_client.rs::stats_and_profile_are_sent_on_connect_and_the_owner_can_turn_them_off",
+        "relay/src/routing/tests.rs (limits of the v3 frame and its filters, the contract vectors)",
+        "aligner/tests/routing_export.rs::level_isolation_bounds_and_keying (bands, bounds and keying of the filters)",
+        "aligner/tests/routing_export.rs::opt_outs (no filter built while bloom is off)",
+        "aligner/tests/routing_export.rs::a_band_over_capacity_drops_terms_and_the_frame_still_checks",
+        "aligner/tests/local_api.rs::egress_settings_are_read_changed_saved_and_live_and_search_paths_are_off_device (GET/PUT /egress, persistence, live effect)",
+        "aligner/tests/routing_export.rs::the_egress_route_reads_and_changes_the_owner_switches_and_persists_them (GET/PUT /egress with stats, profile, bloom, log_watch; file saved; unknown key refused)",
+        "aligner/src/egress.rs::defaults_round_trip_and_a_damaged_file_turns_everything_off (defaults on, on, on, off; damaged file turns all four off)",
+        "aligner/src/egress.rs::a_change_holds_live_even_if_it_cannot_be_saved"
+      ],
+      "privacy_claims": [
+        "A v3 filter's membership can be tested only by a holder of the workspace routing key (the cloud, which issued it): each filter is keyed by a key derived from it. Without the key a filter reveals only its size (m, k) and how full it is (from the bits); it is not reversible to terms or file names, but a Bloom filter has false positives (target about 9.6 bits per term, aligner routing.rs TARGET_FPR).",
+        "The routing key never appears in a frame the node sends (only key_id does) and is never logged or written to disk: see inbound_secrets `routing_key`."
+      ]
+    },
+    {
+      "id": "log_line",
+      "channel": "websocket",
+      "name": "log_line",
+      "when": "Only between a server-sent watch_start and watch_stop (the flag outlives a connection). On watch_start the buffered backlog (up to 200 lines) is sent first, then new lines as recorded (polled every 0.3 s).",
+      "exhaustive_for_frame": true,
+      "fields": [
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant log_line"
+        },
+        {
+          "path": "line",
+          "content_derived": true,
+          "note": "only the fixed message of a log event and its fields marked Stream (counts, durations, enum states, model identity, version numbers), formatted `[level] message key=value ...` by aligner nodelog::Logger. Fields marked Local (paths, file names, SQL, question text, error strings) are never put in the buffer, not even their names; a tracing event of a crate other than relay becomes the fixed line 'event from a dependency'. The relay itself does not filter: what it sends is what the buffer holds. Proved by aligner/src/nodelog.rs::local_fields_never_reach_the_buffer_or_the_frames, ::tracing_events_are_local_except_a_few_numbers, ::a_dependencys_message_never_reaches_the_buffer and aligner/tests/private_logs.rs::the_streamed_buffer_holds_no_marker_after_real_retrievals."
+        },
+        {
+          "path": "ts",
+          "content_derived": false,
+          "note": "Unix seconds, float"
+        },
+        {
+          "path": "phase",
+          "content_derived": false,
+          "note": "optional; only 'ready' (LogBuffer::record_ready), omitted otherwise"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "Buffer holds the last 200 lines (relay::logs::LOG_BUFFER_LINES). No cap on one line's length in the relay.",
+      "owner_control": "relay::egress::EgressControls::set_log_watch (Egress.log_watch), DEFAULT OFF: without it a watch_start from the cloud is ignored (logged locally) and no log_line is sent; turning it off ends a watch in progress. Persisted in ~/.swarm/aligner/egress.json (keys `stats`, `profile`, `bloom`, `log_watch`; defaults on, on, on, off; a missing key takes its default, a file that exists but cannot be read or parsed turns all four off), loaded into the EgressControls the aligner passes to the relay (serve.rs), and read and changed with GET/PUT /egress on the local API (admin token; the agent forwards both), live on the open connection even if saving fails. The aligner records into the one LogBuffer it hands the relay (serve.rs) through nodelog, and marks readiness with LogBuffer::record_ready.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::log_line_fields_are_the_manifests",
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (with log_watch turned on)",
+        "relay/tests/relay_client.rs::log_lines_flow_only_while_watched (with log_watch turned on)",
+        "relay/src/client.rs::watch_start_without_the_owners_setting_sends_no_log_line",
+        "relay/src/client.rs::with_the_setting_lines_flow_and_turning_it_off_stops_them",
+        "aligner/tests/local_api.rs::egress_settings_are_read_changed_saved_and_live_and_search_paths_are_off_device (GET/PUT /egress, persistence, live effect)",
+        "aligner/tests/routing_export.rs::the_egress_route_reads_and_changes_the_owner_switches_and_persists_them (GET/PUT /egress with stats, profile, bloom, log_watch; file saved; unknown key refused)",
+        "aligner/src/egress.rs::defaults_round_trip_and_a_damaged_file_turns_everything_off (defaults on, on, on, off; damaged file turns all four off)",
+        "aligner/src/egress.rs::a_change_holds_live_even_if_it_cannot_be_saved"
+      ]
+    },
+    {
+      "id": "retrieve_response_refusal",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "Sent for a retrieve frame the node refuses. The server asked, but the refusal is decided before any retrieval, so it is listed here as well as under asked. Reasons: grant_rejected, not_configured, bad_request, busy, node_error (a failure or a timeout; never exception text).",
+      "fields": [
+        {
+          "path": "v",
+          "content_derived": false,
+          "note": "constant 2"
+        },
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant retrieve_response"
+        },
+        {
+          "path": "request_id",
+          "content_derived": false,
+          "note": "the request's id, or the nil UUID when the request's id was unreadable"
+        },
+        {
+          "path": "ok",
+          "content_derived": false,
+          "note": "false"
+        },
+        {
+          "path": "results[]",
+          "content_derived": false,
+          "note": "always empty in a refusal"
+        },
+        {
+          "path": "source_names[]",
+          "content_derived": false,
+          "note": "always empty in a refusal"
+        },
+        {
+          "path": "error",
+          "content_derived": false,
+          "note": "one of grant_rejected, not_configured, bad_request, busy, node_error"
+        },
+        {
+          "path": "match_state",
+          "content_derived": false,
+          "note": "always null in a refusal"
+        }
+      ],
+      "content_derived": false,
+      "size_bound": "About 150 bytes.",
+      "owner_control": "n/a: it carries nothing of the owner's. Not asking is not possible.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (a grant below the floor yields grant_rejected)",
+        "relay/tests/egress_manifest.rs::a_refusal_has_exactly_the_refusal_fields"
+      ]
+    },
+    {
+      "id": "classifications_version",
+      "channel": "http",
+      "name": "GET /aligner/classifications/version",
+      "when": "Every 6 hours (POLL_INTERVAL) as a safety poll, whether or not the socket announced a version.",
+      "fields": [
+        {
+          "path": "header:Authorization",
+          "content_derived": false,
+          "note": "Bearer node API token: EdDSA JWT, typ swarm-node-connect+jwt, claims aud (swarm-node-api), sub, org, jti, iat, exp; fresh per call"
+        }
+      ],
+      "claims": [
+        "aud",
+        "sub",
+        "org",
+        "jti",
+        "iat",
+        "exp"
+      ],
+      "content_derived": false,
+      "size_bound": "No body. 10 s timeout.",
+      "owner_control": "none. Only runs when SWARM_SERVER_URL and the device key exist.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::the_http_calls_are_the_manifests"
+      ]
+    },
+    {
+      "id": "classifications_get",
+      "channel": "http",
+      "name": "GET /aligner/classifications",
+      "when": "At boot (boot pull, at most 20 s), when the socket announces a newer manifest_version, and when the poll finds a newer one.",
+      "fields": [
+        {
+          "path": "header:Authorization",
+          "content_derived": false,
+          "note": "same node API token as above"
+        }
+      ],
+      "claims": [
+        "aud",
+        "sub",
+        "org",
+        "jti",
+        "iat",
+        "exp"
+      ],
+      "content_derived": false,
+      "size_bound": "No body. 20 s timeout.",
+      "owner_control": "none.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::the_http_calls_are_the_manifests"
+      ]
+    },
+    {
+      "id": "classifications_status",
+      "channel": "http",
+      "name": "POST /aligner/classifications/status",
+      "when": "When the report changed since the last one that got through: checked every 60 s (skipped while the node is busy), and prompt on retag start and end, at most every 2 s while a retag runs. A failed post is retried.",
+      "fields": [
+        {
+          "path": "header:Authorization",
+          "content_derived": false,
+          "note": "same node API token"
+        },
+        {
+          "path": "version",
+          "content_derived": false,
+          "note": "the classification version fully applied (settled)"
+        },
+        {
+          "path": "unmatched[]",
+          "content_derived": true,
+          "note": "the rule keys (file paths or folder prefixes as the cloud supplied them) that match no file in this node's index. The strings are the cloud's own rules; the fact that each matched nothing is derived from this node's file names."
+        },
+        {
+          "path": "retag",
+          "content_derived": false,
+          "note": "only present once a retag has started"
+        },
+        {
+          "path": "retag.in_progress",
+          "content_derived": false,
+          "note": "bool"
+        },
+        {
+          "path": "retag.done",
+          "content_derived": true,
+          "note": "chunks retagged so far (a count of this node's chunks)"
+        },
+        {
+          "path": "retag.total",
+          "content_derived": true,
+          "note": "chunks to retag (a count of this node's chunks)"
+        },
+        {
+          "path": "retag.target_version",
+          "content_derived": false,
+          "note": "version being applied"
+        },
+        {
+          "path": "retag.last_error",
+          "content_derived": false,
+          "note": "null, or the constant 'retag failed'; no other error text leaves"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "unmatched[] has one entry per unmatched rule: bounded by the number of rules in the cloud's manifest, no cap in the node's code. Everything else is fixed-size. 10 s timeout.",
+      "owner_control": "none.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::the_http_calls_are_the_manifests (body key paths driven through ClassificationSync::report_unmatched)",
+        "relay/src/classifications/tests.rs::no_retag_key_before_any_retag_and_its_shape_after"
+      ],
+      "claims": [
+        "aud",
+        "sub",
+        "org",
+        "jti",
+        "iat",
+        "exp"
+      ]
+    },
+    {
+      "id": "grant_keys_platform",
+      "channel": "http",
+      "name": "GET /.well-known/swarm-grant-keys",
+      "when": "When the grant verifier needs the platform's public keys: on the first retrieve and after a key refresh (backs off after failures). Unauthenticated.",
+      "fields": [],
+      "content_derived": false,
+      "size_bound": "No body, no custom headers. 10 s timeout.",
+      "owner_control": "none.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::the_http_calls_are_the_manifests"
+      ]
+    },
+    {
+      "id": "grant_keys_workspace",
+      "channel": "http",
+      "name": "GET /.well-known/swarm-grant-keys/{org_id}",
+      "when": "Alongside the platform key fetch. A 404 is read as 'no workspace keys'.",
+      "fields": [
+        {
+          "path": "path:org_id",
+          "content_derived": false,
+          "note": "the workspace id, in the URL path"
+        }
+      ],
+      "content_derived": false,
+      "size_bound": "No body, no custom headers. 10 s timeout.",
+      "owner_control": "none.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::the_http_calls_are_the_manifests"
+      ]
+    },
+    {
+      "id": "agent_verify",
+      "channel": "http",
+      "name": "POST /aligner/verify",
+      "when": "The agent asks whether the server still holds this node: before starting the aligner and on its supervision checks (agent supervisor.rs). Only if a node id, org id and a device key exist.",
+      "fields": [
+        {
+          "path": "header:Authorization",
+          "content_derived": false,
+          "note": "Bearer node API token signed with the device key (agent device.rs api_token): claims aud swarm-node-api, sub, org, jti, iat, exp"
+        },
+        {
+          "path": "orchestrator_id",
+          "content_derived": false,
+          "note": "the workspace id"
+        }
+      ],
+      "claims": [
+        "aud",
+        "sub",
+        "org",
+        "jti",
+        "iat",
+        "exp"
+      ],
+      "content_derived": false,
+      "size_bound": "One id in the body. 15 s timeout.",
+      "owner_control": "none. Stops when the agent is stopped or sharing is off.",
+      "proved_by": [
+        "agent/src/device.rs::tests::an_api_token_verifies_with_the_device_public_key (token claims only)",
+        "request body and path: none yet (the agent crate has no HTTP-level test)"
+      ]
+    },
+    {
+      "id": "agent_enroll",
+      "channel": "http",
+      "name": "POST /aligner/enroll",
+      "when": "Once, when the owner runs `tidani-node-agent enroll` with an enrollment key.",
+      "fields": [
+        {
+          "path": "key",
+          "content_derived": false,
+          "note": "the enrollment key the owner typed (a secret, sent once over https)"
+        },
+        {
+          "path": "node_name",
+          "content_derived": false,
+          "note": "the --name flag, else this computer's hostname (names the machine, not its files)"
+        },
+        {
+          "path": "device_public_key",
+          "content_derived": false,
+          "note": "the PUBLIC half of the device key; the private seed never leaves the keychain"
+        }
+      ],
+      "content_derived": false,
+      "size_bound": "Three short strings. 30 s timeout.",
+      "owner_control": "the owner runs the command; it never runs on its own.",
+      "proved_by": [
+        "none yet (the agent crate has no HTTP-level test)"
+      ]
+    },
+    {
+      "id": "gdrive_synced",
+      "channel": "http",
+      "name": "GET {SWARM_SERVER_URL}/connectors/gdrive/oauth/synced",
+      "when": "At start, every 10 minutes (Config::poll), and when the desktop app calls POST /gdrive/sync or POST /reindex?full=true on the local API. Delayed (full-jitter back-off, at least Retry-After) after 429/503/504 or a network error. Only when SWARM_SERVER_URL and the device key exist.",
+      "fields": [
+        {
+          "path": "header:Authorization",
+          "content_derived": false,
+          "note": "Bearer node API token: EdDSA JWT signed by the device key, claims aud (swarm-node-api), sub, org, jti, iat, exp; fresh per call, never reused"
+        }
+      ],
+      "claims": [
+        "aud",
+        "sub",
+        "org",
+        "jti",
+        "iat",
+        "exp"
+      ],
+      "content_derived": false,
+      "size_bound": "No body, no query. Path fixed. 15 s timeout.",
+      "owner_control": "Registering no Drive files (or unlinking Drive in the app) makes the answer empty; the call itself runs while the node is configured for the cloud.",
+      "proved_by": [
+        "gdrive/tests/egress_manifest.rs::the_drive_calls_are_the_manifests",
+        "gdrive/tests (fake cloud records every request: path, no query, a distinct fresh token each)"
+      ]
+    },
+    {
+      "id": "gdrive_export",
+      "channel": "http",
+      "name": "GET {SWARM_SERVER_URL}/connectors/gdrive/oauth/files/{file_id}/export",
+      "when": "For each registered Drive file that is new, due for re-verification (Config::recheck_after, default 6 h; every file on POST /gdrive/sync), renamed, or whose level changed (retag). At most Config::max_in_flight at once, as governor background jobs (paused/slowed with the rest of indexing).",
+      "fields": [
+        {
+          "path": "header:Authorization",
+          "content_derived": false,
+          "note": "Bearer node API token, as gdrive_synced; fresh per call"
+        },
+        {
+          "path": "path:file_id",
+          "content_derived": false,
+          "note": "A Google Drive file id the cloud itself listed in gdrive_synced (validated [A-Za-z0-9_-]{1,200}, percent-encoded). No file name, no content."
+        }
+      ],
+      "claims": [
+        "aud",
+        "sub",
+        "org",
+        "jti",
+        "iat",
+        "exp"
+      ],
+      "content_derived": false,
+      "size_bound": "No body, no query. Response (inbound) capped at the ingest admission cap of the file's class; redirects not followed.",
+      "owner_control": "Which files: the owner's registration in the app. When: the governor (owner pause/resume, battery and idle throttling).",
+      "proved_by": [
+        "gdrive/tests/egress_manifest.rs::the_drive_calls_are_the_manifests",
+        "gdrive/tests (fake cloud: request paths, tokens; no log line carries a token or file content)"
+      ]
+    }
+  ],
+  "asked": [
+    {
+      "id": "retrieve_response",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "One per retrieve frame the cloud sends (a question from the person's agent, authorised by a signed grant at or above the node's floor). Only chunks at or below the grant's level are returned (relay shape() drops the rest and logs an error).",
+      "exhaustive_for_frame": true,
+      "fields": [
+        {
+          "path": "v",
+          "content_derived": false,
+          "note": "constant 2"
+        },
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant retrieve_response"
+        },
+        {
+          "path": "request_id",
+          "content_derived": false,
+          "note": "the request's id"
+        },
+        {
+          "path": "ok",
+          "content_derived": false,
+          "note": "true when served"
+        },
+        {
+          "path": "results[]",
+          "content_derived": true,
+          "note": "the chunks, best first"
+        },
+        {
+          "path": "results[].text",
+          "content_derived": true,
+          "note": "chunk text: the passages of the matching chunk (search), schema-card text (column names, types and, if the request asks, sample values), rows rendered as text (sql), or the error text (sql_error)"
+        },
+        {
+          "path": "results[].score",
+          "content_derived": true,
+          "note": "relevance"
+        },
+        {
+          "path": "results[].source",
+          "content_derived": true,
+          "note": "the document as `<root label>/<path under the root>`, '/'-separated, NEVER absolute (aligner paths::wire_source, applied by Handler::with_relative_sources, which the relay's handler uses): the root label is the source root's last folder name, or `~` when the root is the user's home directory or contains it. It still carries the names of the folders under the root and of the file. 'sql' / 'schema' for statements and the schema chunk; for sql_result the first table's relative path"
+        },
+        {
+          "path": "results[].chunk_id",
+          "content_derived": true,
+          "note": "an index id (numeric string), or table:<name>, schema, sql:result, sql:error"
+        },
+        {
+          "path": "results[].level",
+          "content_derived": true,
+          "note": "the clearance level of the content"
+        },
+        {
+          "path": "results[].vertical",
+          "content_derived": false,
+          "note": "text, code or tabular"
+        },
+        {
+          "path": "results[].metadata{}",
+          "content_derived": true,
+          "note": "free keys; the keys the aligner writes are listed per mode in the entries that refine this one (text/code results and schema cards carry `match`, the relevance floor's per-result verdict)"
+        },
+        {
+          "path": "source_names[]",
+          "content_derived": true,
+          "note": "sources mode only: document names, same `<root label>/<path under root>` form as results[].source, never absolute"
+        },
+        {
+          "path": "match_state",
+          "content_derived": true,
+          "note": "the node's verdict on a whole `search` (relay::frames::MatchState: 'match', 'weak' or 'no_match'), computed on the node by the relevance floor from the question and the node's content; null for other modes and for a refusal; only on a served answer; 'no_match' carries no results and no source_names. A closed set of three words."
+        },
+        {
+          "path": "error",
+          "content_derived": false,
+          "note": "null when served"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "relay::limits: MAX_RESULTS_PER_NODE = 50 results; MAX_CHUNK_CHARS = 20000 per text; MAX_SOURCE_NAME_CHARS = 512 per source; MAX_SOURCES_PER_NODE = 2000 names; chunk_id 1..200 chars. Request top_k <= MAX_TOP_K = 50; the response is refused (node_error) if it fails the contract check. metadata is NOT size-capped by the relay; the aligner caps what it writes (see the refining entries). The node sets no cap on the whole frame's bytes (the 1 MiB limit is on inbound frames).",
+      "owner_control": "Grants and the owner's classification rules: only content at or below the grant's level leaves (relay shape()), and a grant must verify (signature, audience = this node, org, expiry, floor from node_config). Stop sharing (agent config sharing = false) to stop answering. No per-question prompt exists.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::retrieve_response_fields_are_the_manifests",
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists",
+        "relay/src/retrieval.rs shape tests (limits and level filter), see relay/src/retrieval.rs",
+        "owner control by grant level: relay/tests/relay_client.rs::connect_config_retrieve_results (grant below floor is refused)",
+        "relay/src/frames.rs AlignerRetrieveResponse::check (match_state only on a served answer; no_match carries no results)",
+        "aligner/src/paths.rs::sources_leave_the_node_relative_and_never_name_the_home_directory (wire_source)"
+      ]
+    },
+    {
+      "id": "retrieve_response_search_text_code",
+      "refines": "retrieve_response",
+      "mode": "search (and the text and code verticals)",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "mode = search (the default) with the text or code vertical.",
+      "fields": [
+        {
+          "path": "metadata.path",
+          "content_derived": true,
+          "note": "the file's path under its source root, as the index holds it (the retrieve crate's hit.file = rel_path; relative, no root label): it names the owner's folders and files below the root"
+        },
+        {
+          "path": "metadata.unit_kind",
+          "content_derived": true,
+          "note": "page, slide, sheet, symbol, section or none"
+        },
+        {
+          "path": "metadata.unit",
+          "content_derived": true,
+          "note": "optional: page number, slide, sheet name, symbol or heading path, from the document's own structure"
+        },
+        {
+          "path": "metadata.provenance",
+          "content_derived": false,
+          "note": "lexical, dense or both (which retrieval lanes found it)"
+        },
+        {
+          "path": "metadata.match",
+          "content_derived": false,
+          "note": "the relevance floor's verdict on this result, 'match' or 'weak' (aligner handler match_flag)"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "As the envelope; metadata.path and metadata.unit are not cut by the aligner (path <= the filesystem's limit; unit is a heading or sheet name).",
+      "owner_control": "As the envelope (grant level and the classification rules).",
+      "proved_by": [
+        "metadata keys for text/code: none yet (built inline in aligner handler.rs chunks(), not a pub fn; no test enumerates them)"
+      ]
+    },
+    {
+      "id": "retrieve_response_search_schema_card",
+      "refines": "retrieve_response",
+      "mode": "search with the tabular vertical (a schema card per table of the files hit)",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "mode = search with the tabular vertical: one card per table of the spreadsheet files the best text hits touched, at most top_k.",
+      "fields": [
+        {
+          "path": "metadata.kind",
+          "content_derived": false,
+          "note": "constant schema_card"
+        },
+        {
+          "path": "metadata.path",
+          "content_derived": true,
+          "note": "the file's source-root-relative path, cut to 512 chars"
+        },
+        {
+          "path": "metadata.table",
+          "content_derived": true,
+          "note": "the SQL table name derived from the file/sheet name"
+        },
+        {
+          "path": "metadata.sheet",
+          "content_derived": true,
+          "note": "the sheet name, cut to 512 chars"
+        },
+        {
+          "path": "metadata.warnings[]",
+          "content_derived": true,
+          "note": "normalisation warnings about the table"
+        },
+        {
+          "path": "metadata.match",
+          "content_derived": false,
+          "note": "the relevance floor's verdict, 'match' or 'weak', of the text/code hit that named the card's file (card_metadata's third argument)"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "warnings: at most 8, each non-empty and at most 240 chars; path and sheet at most 512 chars. The card text itself (results[].text) is the envelope's 20000-char cap. match is one of two words.",
+      "owner_control": "As the envelope; additionally the file's own level must be <= the grant's level.",
+      "proved_by": [
+        "aligner/tests/egress_manifest.rs::schema_card_metadata_keys_are_the_manifests"
+      ]
+    },
+    {
+      "id": "retrieve_response_sql_result",
+      "refines": "retrieve_response",
+      "mode": "sql",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "mode = sql with a statement that ran: one chunk (chunk_id sql:result) with the rows.",
+      "fields": [
+        {
+          "path": "metadata.kind",
+          "content_derived": false,
+          "note": "constant sql_result"
+        },
+        {
+          "path": "metadata.columns[]",
+          "content_derived": true,
+          "note": "result column names, each cut to 512 chars"
+        },
+        {
+          "path": "metadata.rows[]",
+          "content_derived": true,
+          "note": "the result ROWS: each row an array of cell values (bool, int, float, text or null) read from the owner's spreadsheets"
+        },
+        {
+          "path": "metadata.total_rows",
+          "content_derived": true,
+          "note": "how many rows the statement produced before truncation"
+        },
+        {
+          "path": "metadata.truncated",
+          "content_derived": false,
+          "note": "null, 'rows' or 'bytes'"
+        },
+        {
+          "path": "metadata.sql_executed",
+          "content_derived": true,
+          "note": "the statement as run (the cloud's own SQL, possibly rewritten)"
+        },
+        {
+          "path": "metadata.tables[]",
+          "content_derived": true,
+          "note": "the tables the statement read"
+        },
+        {
+          "path": "metadata.tables[].table",
+          "content_derived": true,
+          "note": "table name"
+        },
+        {
+          "path": "metadata.tables[].rel_path",
+          "content_derived": true,
+          "note": "source-root-relative file path, cut to 512"
+        },
+        {
+          "path": "metadata.tables[].sheet",
+          "content_derived": true,
+          "note": "sheet name, cut to 512"
+        },
+        {
+          "path": "metadata.tables[].warnings[]",
+          "content_derived": true,
+          "note": "as for schema cards"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "Rows: at most MAX_RESULT_ROWS = 200 (aligner handler sql_max_rows: top_k clamped to 1..=200); further limited by the tabular engine's byte cap (truncated = 'bytes'; the engine's own default, not restated here). Column and path/sheet names cut to 512; warnings at most 8 of 240 chars; SQL text at most 8000 chars in the request. Cell values are not cut individually.",
+      "owner_control": "As the envelope: the tables the statement may read are those at or below the grant's level (QueryOptions.max_level); the engine rejects others.",
+      "proved_by": [
+        "aligner/tests/egress_manifest.rs::sql_result_metadata_keys_are_the_manifests"
+      ]
+    },
+    {
+      "id": "retrieve_response_sql_error",
+      "refines": "retrieve_response",
+      "mode": "sql (refused or failed statement)",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "mode = sql and the statement was rejected, timed out or failed: one chunk (chunk_id sql:error, source 'sql', level lowest) whose text is 'SQL not run: <error>'.",
+      "fields": [
+        {
+          "path": "metadata.kind",
+          "content_derived": false,
+          "note": "constant sql_error"
+        },
+        {
+          "path": "metadata.error",
+          "content_derived": true,
+          "note": "the engine's error message; it can quote table, column or file names, cut to 2000 chars"
+        },
+        {
+          "path": "metadata.error_kind",
+          "content_derived": false,
+          "note": "rejected, timeout or failed"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "error at most 2000 chars (MAX_ERROR_CHARS); results[].text carries the same message uncut apart from the envelope's 20000.",
+      "owner_control": "As the envelope.",
+      "proved_by": [
+        "aligner/tests/egress_manifest.rs::sql_error_metadata_keys_are_the_manifests"
+      ]
+    },
+    {
+      "id": "retrieve_response_schema",
+      "refines": "retrieve_response",
+      "mode": "schema",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "mode = schema: one chunk (chunk_id schema, source 'schema') with all tables' cards joined (all tables when full or the query is empty, else those the query's best hits touch).",
+      "fields": [
+        {
+          "path": "metadata.kind",
+          "content_derived": false,
+          "note": "constant schema"
+        },
+        {
+          "path": "metadata.tables[]",
+          "content_derived": true,
+          "note": "table names"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "results[].text capped at 20000 chars by the envelope; table names not cut. With schema_opts.sample_values the text can carry cell values.",
+      "owner_control": "As the envelope.",
+      "proved_by": [
+        "metadata keys for schema mode: none yet (built inline in handler.rs schema())"
+      ]
+    },
+    {
+      "id": "retrieve_response_sources",
+      "refines": "retrieve_response",
+      "mode": "sources",
+      "channel": "websocket",
+      "name": "retrieve_response",
+      "when": "mode = sources: results is empty and source_names holds the names of the documents the best search hits come from.",
+      "fields": [
+        {
+          "path": "source_names[]",
+          "content_derived": true,
+          "note": "document names in the same `<root label>/<path under root>` form as results[].source, never absolute"
+        }
+      ],
+      "content_derived": true,
+      "size_bound": "MAX_SOURCES_PER_NODE = 2000 names (and top_k hits, at most 50 sources in practice), each cut to MAX_SOURCE_NAME_CHARS = 512.",
+      "owner_control": "As the envelope.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::retrieve_response_fields_are_the_manifests (source_names[] is an envelope field)",
+        "mode behaviour: none yet"
+      ]
+    },
+    {
+      "id": "retrieve_probe",
+      "on_wire": false,
+      "channel": "websocket",
+      "name": "probe (retrieve::Retriever::probe)",
+      "when": "Exists in node/crates/retrieve but nothing in the aligner or relay sends it: there is no frame for it. Listed so it is on the record if one is added.",
+      "fields": [],
+      "content_derived": false,
+      "size_bound": "n/a, not sent.",
+      "owner_control": "n/a, not sent.",
+      "proved_by": [
+        "none yet (relay/tests/egress_manifest.rs::relay_source_has_no_unlisted_frame_or_http_caller would fail if the relay gained a new frame type)"
+      ]
+    }
+  ],
+  "not_on_device_by_design": [
+    "The node sends no crash reports, panic reports, error telemetry, analytics or usage metrics. Verified by reading: no Sentry/OpenTelemetry/analytics crate in any node crate's Cargo.toml; the only HTTP client crate is reqwest, used only in node/crates/relay (classifications.rs, grants.rs), node/crates/gdrive (api.rs HttpCloud) and node/crates/agent (device.rs, cli.rs, aligner.rs). The aligner crate has no reqwest, no outbound socket (its only TcpStream::connect calls are to 127.0.0.1, its own local API), and does not open a connection other than through the relay crate. The embed crate has no http/hf-hub (models load from disk).",
+    "Google Drive (Path A): the node never contacts Google. It has no Google OAuth client, refresh token or access token, and makes no call to Google's OAuth token endpoint (oauth2.googleapis.com) or the Drive API (www.googleapis.com); the cloud holds the tokens and calls Google, and the node fetches registered files from the cloud only (gdrive_synced, gdrive_export). Proved by gdrive/tests/egress_manifest.rs::the_drive_crate_calls_no_google_host (source scan) and the_drive_calls_are_the_manifests. On disk the sync state (gdrive.state: Drive file ids, names, content hashes) is sealed with AES-256-GCM under the storage key's gdrive/state/aead derivation; there is no plaintext form.",
+    "tracing output (relay: connecting, disconnected, a retrieve's error) goes to the local process's stderr/log only. Nothing sends local logs, status reports or the access log to the cloud; the access log (aligner access.rs FileAccessLog) is a local file. The only path from local log text to the cloud is LogBuffer -> log_line, which carries only the fixed message and Stream-marked fields of aligner nodelog events (never a Local field) and is sent only while the owner's log_watch setting is on. The access log is encrypted at rest (aligner access.rs, ChaCha20-Poly1305) and still local only.",
+    "The agent's calls to 127.0.0.1 (agent aligner.rs, cli.rs Running) talk to the local aligner and the local agent; they never leave the device.",
+    "The desktop app's POST /aligner/register is not made by the agent: the app calls it with the person's sign-in and hands the answer to the agent through the agent's local API (agent server.rs). The register body (the device public key, a name) is therefore not in this manifest; it belongs to the app's own manifest.",
+    "Raw files, their full text, the index, the embeddings of single chunks and the device's private key seed never leave: only the chunk passages returned to a question, the aggregates above, and the public key.",
+    "The cloud's own frames to the node (node_config, manifest_version, manifest_update, retrieve, ping, restart, full_restart, watch_start, watch_stop, deregister) are inbound and not egress. restart/full_restart/deregister/watch_start are commands the cloud can give the node today with no owner prompt (see log_line).",
+    "Paths: results[].source and source_names[] leave as `<root label>/<path under root>` (aligner paths::wire_source), never as an absolute path of the owner's computer, so they do not carry the user name or the folders above the source root. metadata.path (text/code results, the index's own path; the schema card's, the path under the source root) is likewise not absolute. All of them still name the folders and files below the root.",
+    "The owner's switches `stats`, `profile`, `bloom` (defaults on) and `log_watch` (default off) are exposed through GET/PUT /egress on the aligner's local API and persisted in egress.json; a damaged file turns all four off. See each entry's owner_control.",
+    "Network metadata the cloud inevitably sees on every call: the node's public IP address and TLS client behaviour. Not listed per entry.",
+    "No secret is sent anywhere: the device key's private seed and the at-rest storage key are handed from the agent to the aligner over the aligner's stdin (--secrets-stdin, node/crates/secrets/src/handoff.rs), a local pipe, not egress. Only signed short-lived tokens (claims aud, sub, org, jti, iat, exp) and the PUBLIC key (enroll) leave. The agent no longer passes SWARM_DEVICE_KEY in the environment."
+  ],
+  "inbound_secrets": [
+    {
+      "id": "routing_key",
+      "channel": "websocket",
+      "direction": "server_to_node",
+      "name": "routing_key",
+      "when": "Sent by the cloud on a connection, any time after connect (typically after node_config). Not an egress: nothing is sent back. Per connection: a new connection starts without a key (v2 profile) until the cloud sends one again.",
+      "fields": [
+        {
+          "path": "v",
+          "content_derived": false,
+          "note": "constant 2"
+        },
+        {
+          "path": "type",
+          "content_derived": false,
+          "note": "constant routing_key"
+        },
+        {
+          "path": "key_id",
+          "content_derived": false,
+          "note": "names the key; 1..64 of A-Za-z0-9_-. This id (not the key) goes into every filter the node sends"
+        },
+        {
+          "path": "key",
+          "content_derived": false,
+          "note": "SECRET: 32 bytes, base64url without padding (43 chars). The workspace routing key the node's Bloom filters are keyed with"
+        },
+        {
+          "path": "profile_version",
+          "content_derived": false,
+          "note": "the newest node_profile version the cloud reads; below 3 the frame is ignored"
+        }
+      ],
+      "content_derived": false,
+      "handling": [
+        "In memory only: held in a per-connection watch channel (relay client, RoutingConfig) and aligner RoutingState (KeyInUse, for rebuilds); no code path writes it to disk (egress.json holds only the four switches). It is NOT zeroed on drop (no zeroize in the node): it can sit in process memory, swap or a core dump until the process exits.",
+        "Never logged: RoutingKey, RoutingConfig and KeyInUse implement Debug with the key redacted, and the relay logs only a fixed warning for an unreadable routing_key; log_line holds only the fixed messages and Stream fields of nodelog events.",
+        "Never in a frame the node sends: only key_id leaves; the filters are keyed with keys derived from it (one-way), and RoutingConfig is not Serialize.",
+        "An invalid frame (bad key_id, key not 32 bytes, profile_version < 3) is ignored and the previous key stays."
+      ],
+      "owner_control": "The routing key only matters to what v3 sends: `profile` off sends the empty form, `bloom` off sends no filter. A key received while those are off is still kept in memory (not used). Persisted in ~/.swarm/aligner/egress.json (keys `stats`, `profile`, `bloom`, `log_watch`; defaults on, on, on, off; a missing key takes its default, a file that exists but cannot be read or parsed turns all four off), loaded into the EgressControls the aligner passes to the relay (serve.rs), and read and changed with GET/PUT /egress on the local API (admin token; the agent forwards both), live on the open connection even if saving fails.",
+      "proved_by": [
+        "relay/tests/egress_manifest.rs::a_real_session_sends_only_what_the_manifest_lists (with a routing_key: its text, hex, base64 and bytes appear in no received frame and no log_line)",
+        "relay/tests/egress_manifest.rs::relay_source_has_no_unlisted_frame_or_http_caller (every frame type of routing.rs is listed here or as an outbound frame)",
+        "relay/tests/egress_manifest.rs::a_routing_key_never_shows_in_debug_output_and_is_not_a_frame_the_node_sends",
+        "relay/tests/relay_client.rs::a_routing_key_makes_the_profile_v3_and_a_connection_without_one_stays_v2 (invalid keys ignored, key per connection)",
+        "relay/src/routing/tests.rs::a_routing_key_is_checked_and_decoded",
+        "relay/src/routing.rs Debug impls of RoutingKey and RoutingConfig, aligner/src/routing_state.rs Debug of KeyInUse (redacted)"
+      ]
+    }
+  ]
+}

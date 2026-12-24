@@ -1,0 +1,2020 @@
+{
+  "_comment": "The admin API P4.8 moves to OrgDO, as a conversation with the server (RFC 0001 plan). A world: its owner (who has no user_roles row here), members (user_roles), teams with their level and parent, team_members, nodes (owner, scope, floor, teams). Each scenario starts from the world afresh; each step is a request by a person (`mallory` is in no workspace) and the answer the server gave: `status` and `response`. In paths and bodies, {{label}} is the id of a team, node or person in the world, or a value an earlier step captured (`capture`: name → a dotted path into its response). In responses, \"<uuid>\" stands for an id made during the step. `response` and `status` were recorded from the server (server/tests/test_admin_api_vectors.py, SWARM_RECORD=1) and are what OrgDO must answer too, except that 422 bodies are compared by status only.",
+  "worlds": {
+    "acme": {
+      "owner": "owner",
+      "members": {
+        "alice": {
+          "role": "admin",
+          "clearance": "N"
+        },
+        "bob": {
+          "role": "user",
+          "clearance": "F"
+        },
+        "carol": {
+          "role": "user",
+          "clearance": "C"
+        },
+        "dan": {
+          "role": "admin",
+          "clearance": "C"
+        }
+      },
+      "teams": [
+        {
+          "id": "eng",
+          "name": "Eng",
+          "parent": null,
+          "level": "M"
+        },
+        {
+          "id": "platform",
+          "name": "Platform",
+          "parent": "eng",
+          "level": "L"
+        },
+        {
+          "id": "sales",
+          "name": "Sales",
+          "parent": null,
+          "level": "K"
+        }
+      ],
+      "team_members": [
+        {
+          "team": "eng",
+          "user": "bob",
+          "role": "admin",
+          "clearance": "F"
+        },
+        {
+          "team": "sales",
+          "user": "carol",
+          "role": "member",
+          "clearance": "C"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "laptop",
+          "name": "laptop",
+          "owner": "carol",
+          "scope": "company",
+          "floor": "A",
+          "teams": [
+            "eng"
+          ]
+        },
+        {
+          "id": "vault",
+          "name": "vault",
+          "owner": "bob",
+          "scope": "team",
+          "floor": "B",
+          "teams": [
+            "eng",
+            "sales"
+          ]
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "positions: the ladder, seeded, as each member sees it",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "carol",
+          "method": "GET",
+          "path": "/relay/positions",
+          "status": 200,
+          "response": {
+            "positions": [
+              {
+                "id": "<uuid>",
+                "name": "Employee",
+                "level": "A",
+                "description": "Standard access to company-wide material",
+                "is_default": true,
+                "rank": 0,
+                "score": 0,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Senior",
+                "level": "C",
+                "description": "Experienced individual contributor",
+                "is_default": true,
+                "rank": 1,
+                "score": 54,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Lead",
+                "level": "F",
+                "description": "Leads a team or project",
+                "is_default": true,
+                "rank": 2,
+                "score": 135,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Manager",
+                "level": "J",
+                "description": "Manages people or a function",
+                "is_default": true,
+                "rank": 3,
+                "score": 243,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Director",
+                "level": "N",
+                "description": "Owns a department",
+                "is_default": true,
+                "rank": 4,
+                "score": 351,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Executive",
+                "level": "S",
+                "description": "Company officer",
+                "is_default": true,
+                "rank": 5,
+                "score": 486,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Owner",
+                "level": "ZZ",
+                "description": "Workspace owner — full access",
+                "is_default": true,
+                "rank": 6,
+                "score": 701,
+                "grantable": false
+              }
+            ],
+            "max_grantable_level": "C",
+            "max_grantable_score": 54
+          }
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/positions",
+          "status": 200,
+          "response": {
+            "positions": [
+              {
+                "id": "<uuid>",
+                "name": "Employee",
+                "level": "A",
+                "description": "Standard access to company-wide material",
+                "is_default": true,
+                "rank": 0,
+                "score": 0,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Senior",
+                "level": "C",
+                "description": "Experienced individual contributor",
+                "is_default": true,
+                "rank": 1,
+                "score": 54,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Lead",
+                "level": "F",
+                "description": "Leads a team or project",
+                "is_default": true,
+                "rank": 2,
+                "score": 135,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Manager",
+                "level": "J",
+                "description": "Manages people or a function",
+                "is_default": true,
+                "rank": 3,
+                "score": 243,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Director",
+                "level": "N",
+                "description": "Owns a department",
+                "is_default": true,
+                "rank": 4,
+                "score": 351,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Executive",
+                "level": "S",
+                "description": "Company officer",
+                "is_default": true,
+                "rank": 5,
+                "score": 486,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Owner",
+                "level": "ZZ",
+                "description": "Workspace owner — full access",
+                "is_default": true,
+                "rank": 6,
+                "score": 701,
+                "grantable": false
+              }
+            ],
+            "max_grantable_level": "N",
+            "max_grantable_score": 351
+          }
+        },
+        {
+          "as": "owner",
+          "method": "GET",
+          "path": "/relay/positions",
+          "status": 403,
+          "response": {
+            "detail": "Not a member of any workspace"
+          }
+        },
+        {
+          "as": "mallory",
+          "method": "GET",
+          "path": "/relay/positions",
+          "status": 403,
+          "response": {
+            "detail": "Not a member of any workspace"
+          }
+        }
+      ]
+    },
+    {
+      "name": "positions: create, rename, delete",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/positions",
+          "status": 200,
+          "response": {
+            "positions": [
+              {
+                "id": "<uuid>",
+                "name": "Employee",
+                "level": "A",
+                "description": "Standard access to company-wide material",
+                "is_default": true,
+                "rank": 0,
+                "score": 0,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Senior",
+                "level": "C",
+                "description": "Experienced individual contributor",
+                "is_default": true,
+                "rank": 1,
+                "score": 54,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Lead",
+                "level": "F",
+                "description": "Leads a team or project",
+                "is_default": true,
+                "rank": 2,
+                "score": 135,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Manager",
+                "level": "J",
+                "description": "Manages people or a function",
+                "is_default": true,
+                "rank": 3,
+                "score": 243,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Director",
+                "level": "N",
+                "description": "Owns a department",
+                "is_default": true,
+                "rank": 4,
+                "score": 351,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Executive",
+                "level": "S",
+                "description": "Company officer",
+                "is_default": true,
+                "rank": 5,
+                "score": 486,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Owner",
+                "level": "ZZ",
+                "description": "Workspace owner — full access",
+                "is_default": true,
+                "rank": 6,
+                "score": 701,
+                "grantable": false
+              }
+            ],
+            "max_grantable_level": "N",
+            "max_grantable_score": 351
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "Staff",
+            "description": " Senior IC ",
+            "above": "Senior",
+            "below": "Lead"
+          },
+          "capture": {
+            "staff": "id"
+          },
+          "status": 200,
+          "response": {
+            "id": "{{staff}}",
+            "name": "Staff",
+            "level": "DM",
+            "description": "Senior IC",
+            "is_default": false,
+            "score": 94
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/positions/{{staff}}",
+          "body": {
+            "name": "Staff Engineer"
+          },
+          "status": 200,
+          "response": {
+            "ok": true
+          }
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/positions",
+          "status": 200,
+          "response": {
+            "positions": [
+              {
+                "id": "<uuid>",
+                "name": "Employee",
+                "level": "A",
+                "description": "Standard access to company-wide material",
+                "is_default": true,
+                "rank": 0,
+                "score": 0,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Senior",
+                "level": "C",
+                "description": "Experienced individual contributor",
+                "is_default": true,
+                "rank": 1,
+                "score": 54,
+                "grantable": true
+              },
+              {
+                "id": "{{staff}}",
+                "name": "Staff Engineer",
+                "level": "DM",
+                "description": "Senior IC",
+                "is_default": false,
+                "rank": 2,
+                "score": 94,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Lead",
+                "level": "F",
+                "description": "Leads a team or project",
+                "is_default": true,
+                "rank": 3,
+                "score": 135,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Manager",
+                "level": "J",
+                "description": "Manages people or a function",
+                "is_default": true,
+                "rank": 4,
+                "score": 243,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Director",
+                "level": "N",
+                "description": "Owns a department",
+                "is_default": true,
+                "rank": 5,
+                "score": 351,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Executive",
+                "level": "S",
+                "description": "Company officer",
+                "is_default": true,
+                "rank": 6,
+                "score": 486,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Owner",
+                "level": "ZZ",
+                "description": "Workspace owner — full access",
+                "is_default": true,
+                "rank": 7,
+                "score": 701,
+                "grantable": false
+              }
+            ],
+            "max_grantable_level": "N",
+            "max_grantable_score": 351
+          }
+        },
+        {
+          "as": "alice",
+          "method": "DELETE",
+          "path": "/relay/positions/{{staff}}",
+          "status": 200,
+          "response": {
+            "ok": true
+          }
+        },
+        {
+          "as": "alice",
+          "method": "DELETE",
+          "path": "/relay/positions/{{staff}}",
+          "status": 400,
+          "response": {
+            "detail": "Position not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "positions: what may not be created",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "Boss",
+            "level": "B"
+          },
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "Board",
+            "level": "T"
+          },
+          "status": 403,
+          "response": {
+            "detail": "You cannot create a position ranked above your own"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "Second Senior",
+            "level": "c"
+          },
+          "status": 400,
+          "response": {
+            "detail": "A position named 'Senior' already occupies that name or level"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "   "
+          },
+          "status": 400,
+          "response": {
+            "detail": "Position name is required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "Mid",
+            "above": "Nobody"
+          },
+          "status": 400,
+          "response": {
+            "detail": "No position named 'Nobody'"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "Bad",
+            "level": "A1"
+          },
+          "status": 400,
+          "response": {
+            "detail": "Invalid clearance level: 'A1'"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "description": "no name"
+          },
+          "status": 422,
+          "response": {
+            "detail": [
+              {
+                "loc": [
+                  "body",
+                  "name"
+                ],
+                "msg": "Field required",
+                "type": "missing"
+              }
+            ]
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/positions",
+          "body": {
+            "name": "Tight",
+            "above": "Employee",
+            "level": null,
+            "below": "Senior"
+          },
+          "capture": {
+            "tight": "id"
+          },
+          "status": 200,
+          "response": {
+            "id": "{{tight}}",
+            "name": "Tight",
+            "level": "B",
+            "description": "",
+            "is_default": false,
+            "score": 27
+          }
+        }
+      ]
+    },
+    {
+      "name": "positions: one still held is not deleted",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/positions",
+          "capture": {
+            "lead": "positions.2.id"
+          },
+          "status": 200,
+          "response": {
+            "positions": [
+              {
+                "id": "<uuid>",
+                "name": "Employee",
+                "level": "A",
+                "description": "Standard access to company-wide material",
+                "is_default": true,
+                "rank": 0,
+                "score": 0,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Senior",
+                "level": "C",
+                "description": "Experienced individual contributor",
+                "is_default": true,
+                "rank": 1,
+                "score": 54,
+                "grantable": true
+              },
+              {
+                "id": "{{lead}}",
+                "name": "Lead",
+                "level": "F",
+                "description": "Leads a team or project",
+                "is_default": true,
+                "rank": 2,
+                "score": 135,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Manager",
+                "level": "J",
+                "description": "Manages people or a function",
+                "is_default": true,
+                "rank": 3,
+                "score": 243,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Director",
+                "level": "N",
+                "description": "Owns a department",
+                "is_default": true,
+                "rank": 4,
+                "score": 351,
+                "grantable": true
+              },
+              {
+                "id": "<uuid>",
+                "name": "Executive",
+                "level": "S",
+                "description": "Company officer",
+                "is_default": true,
+                "rank": 5,
+                "score": 486,
+                "grantable": false
+              },
+              {
+                "id": "<uuid>",
+                "name": "Owner",
+                "level": "ZZ",
+                "description": "Workspace owner — full access",
+                "is_default": true,
+                "rank": 6,
+                "score": 701,
+                "grantable": false
+              }
+            ],
+            "max_grantable_level": "N",
+            "max_grantable_score": 351
+          }
+        },
+        {
+          "as": "alice",
+          "method": "DELETE",
+          "path": "/relay/positions/{{lead}}",
+          "status": 400,
+          "response": {
+            "detail": "'Lead' is still assigned to 2 user(s), team member(s), or classified file(s). Reassign them first."
+          }
+        },
+        {
+          "as": "bob",
+          "method": "DELETE",
+          "path": "/relay/positions/{{lead}}",
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "DELETE",
+          "path": "/relay/positions/not-a-position",
+          "status": 404,
+          "response": {
+            "detail": "Not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "teams: create, and who may",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "Legal",
+            "description": " Counsel "
+          },
+          "capture": {
+            "legal": "id"
+          },
+          "status": 200,
+          "response": {
+            "id": "{{legal}}",
+            "name": "Legal",
+            "description": "Counsel",
+            "parent_team_id": null,
+            "level": "EZ",
+            "members": [],
+            "nodes": []
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "Infra",
+            "parent_team_id": "{{eng}}"
+          },
+          "capture": {
+            "infra": "id"
+          },
+          "status": 200,
+          "response": {
+            "id": "{{infra}}",
+            "name": "Infra",
+            "description": "",
+            "parent_team_id": "{{eng}}",
+            "level": "FM",
+            "members": [],
+            "nodes": []
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "Infra Two",
+            "parent_team_id": "{{eng}}"
+          },
+          "status": 200,
+          "response": {
+            "id": "<uuid>",
+            "name": "Infra Two",
+            "description": "",
+            "parent_team_id": "{{eng}}",
+            "level": "CS",
+            "members": [],
+            "nodes": []
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "Top"
+          },
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "carol",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "Sub",
+            "parent_team_id": "{{sales}}"
+          },
+          "status": 403,
+          "response": {
+            "detail": "Admin or team-admin role required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "  "
+          },
+          "status": 422,
+          "response": {
+            "detail": "Team name is required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "Orphan",
+            "parent_team_id": "{{missing}}"
+          },
+          "status": 422,
+          "response": {
+            "detail": "Parent team not found"
+          }
+        },
+        {
+          "as": "mallory",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": {
+            "name": "Intruder"
+          },
+          "status": 404,
+          "response": {
+            "detail": "No workspace for this account"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/teams",
+          "body": [
+            "not",
+            "a",
+            "dict"
+          ],
+          "status": 422,
+          "response": {
+            "detail": [
+              {
+                "loc": [
+                  "body"
+                ],
+                "msg": "Input should be a valid dictionary",
+                "type": "dict_type"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "teams: delete, and who may",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "bob",
+          "method": "DELETE",
+          "path": "/relay/teams/{{platform}}",
+          "status": 200,
+          "response": {
+            "deleted": "{{platform}}"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "DELETE",
+          "path": "/relay/teams/{{sales}}",
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "carol",
+          "method": "DELETE",
+          "path": "/relay/teams/{{eng}}",
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "DELETE",
+          "path": "/relay/teams/{{eng}}",
+          "status": 200,
+          "response": {
+            "deleted": "{{eng}}"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "DELETE",
+          "path": "/relay/teams/not-a-uuid",
+          "status": 404,
+          "response": {
+            "detail": "Not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "collaborations",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams/{{eng}}/collaborations",
+          "body": {
+            "shared_with_team_id": "{{sales}}",
+            "max_clearance": " C "
+          },
+          "status": 200,
+          "response": {
+            "team_id": "{{eng}}",
+            "shared_with_team_id": "{{sales}}",
+            "max_clearance": "C"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams/{{eng}}/collaborations",
+          "body": {
+            "shared_with_team_id": "{{sales}}"
+          },
+          "status": 200,
+          "response": {
+            "team_id": "{{eng}}",
+            "shared_with_team_id": "{{sales}}",
+            "max_clearance": "A"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams/{{eng}}/collaborations",
+          "body": {
+            "shared_with_team_id": "{{eng}}"
+          },
+          "status": 422,
+          "response": {
+            "detail": "A team cannot collaborate with itself"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams/{{eng}}/collaborations",
+          "body": {},
+          "status": 422,
+          "response": {
+            "detail": "shared_with_team_id is required"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/teams/{{eng}}/collaborations",
+          "body": {
+            "shared_with_team_id": "{{missing}}"
+          },
+          "status": 404,
+          "response": {
+            "detail": "Team not found"
+          }
+        },
+        {
+          "as": "carol",
+          "method": "POST",
+          "path": "/relay/teams/{{eng}}/collaborations",
+          "body": {
+            "shared_with_team_id": "{{sales}}"
+          },
+          "status": 403,
+          "response": {
+            "detail": "Admin or team-admin role required"
+          }
+        },
+        {
+          "as": "carol",
+          "method": "DELETE",
+          "path": "/relay/teams/{{eng}}/collaborations/{{sales}}",
+          "status": 403,
+          "response": {
+            "detail": "Admin or team-admin role required"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "DELETE",
+          "path": "/relay/teams/{{eng}}/collaborations/{{sales}}",
+          "status": 200,
+          "response": {
+            "deleted": true
+          }
+        },
+        {
+          "as": "mallory",
+          "method": "DELETE",
+          "path": "/relay/teams/{{eng}}/collaborations/{{sales}}",
+          "status": 404,
+          "response": {
+            "detail": "No workspace for this account"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nodes: access",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {
+            "scope": "team",
+            "min_clearance": " c "
+          },
+          "status": 200,
+          "response": {
+            "node_name": "laptop",
+            "scope": "team",
+            "min_clearance": "C"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {
+            "min_clearance": "Z"
+          },
+          "status": 403,
+          "response": {
+            "detail": "You cannot set a node's floor to Z — it is above your own position"
+          }
+        },
+        {
+          "as": "dan",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {
+            "min_clearance": "F"
+          },
+          "status": 403,
+          "response": {
+            "detail": "You cannot set a node's floor to F — it is above your own position"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {
+            "scope": "everyone"
+          },
+          "status": 400,
+          "response": {
+            "detail": "scope must be 'company' or 'team'"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {
+            "min_clearance": "A1"
+          },
+          "status": 400,
+          "response": {
+            "detail": "invalid clearance: 'A1'"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {},
+          "status": 200,
+          "response": {
+            "node_name": "laptop",
+            "scope": "team",
+            "min_clearance": "C"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {
+            "scope": "company"
+          },
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "owner",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/access",
+          "body": {
+            "scope": "company"
+          },
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/nowhere/access",
+          "body": {
+            "scope": "company"
+          },
+          "status": 404,
+          "response": {
+            "detail": "Node not found in this workspace"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nodes: remove and restart, with nothing connected",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "carol",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/restart",
+          "status": 503,
+          "response": {
+            "detail": "Node 'laptop' is not currently connected"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/restart",
+          "status": 503,
+          "response": {
+            "detail": "Node 'laptop' is not currently connected"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/restart",
+          "status": 503,
+          "response": {
+            "detail": "Node 'laptop' is not currently connected"
+          }
+        },
+        {
+          "as": "mallory",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/restart",
+          "status": 403,
+          "response": {
+            "detail": "Not a member of any workspace"
+          }
+        },
+        {
+          "as": "carol",
+          "method": "POST",
+          "path": "/relay/nodes/vault/restart",
+          "status": 403,
+          "response": {
+            "detail": "Not authorized to restart this node"
+          }
+        },
+        {
+          "as": "carol",
+          "method": "POST",
+          "path": "/relay/nodes/vault/remove",
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/nodes/vault/remove",
+          "status": 200,
+          "response": {
+            "success": true,
+            "notified": false
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/nodes/nowhere/remove",
+          "status": 404,
+          "response": {
+            "detail": "Node not found in this workspace"
+          }
+        }
+      ]
+    },
+    {
+      "name": "classifications: author, change, read back, and the node's pulls",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications",
+          "status": 200,
+          "response": {
+            "version": 0,
+            "entries": [],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "finance/budget.xlsx",
+                "level": "M"
+              },
+              {
+                "path": "\\home\\c\\notes.txt",
+                "level": " c ",
+                "line_start": 3,
+                "line_end": 9
+              },
+              {
+                "path": "src/",
+                "path_kind": "Prefix",
+                "level": "B"
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 200,
+          "response": {
+            "version": 1,
+            "entries": [
+              {
+                "path": "/home/c/notes.txt",
+                "path_kind": "file",
+                "line_start": 3,
+                "line_end": 9,
+                "level": "C",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "finance/budget.xlsx",
+                "path_kind": "file",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "M",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "src/",
+                "path_kind": "prefix",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "B",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              }
+            ],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "path": "finance/budget.xlsx",
+            "level": "N",
+            "expected_version": 1
+          },
+          "status": 200,
+          "response": {
+            "version": 2,
+            "entries": [
+              {
+                "path": "/home/c/notes.txt",
+                "path_kind": "file",
+                "line_start": 3,
+                "line_end": 9,
+                "level": "C",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "finance/budget.xlsx",
+                "path_kind": "file",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "N",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "src/",
+                "path_kind": "prefix",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "B",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              }
+            ],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "path": "finance/budget.xlsx",
+            "level": "N",
+            "expected_version": 2
+          },
+          "status": 200,
+          "response": {
+            "version": 2,
+            "entries": [
+              {
+                "path": "/home/c/notes.txt",
+                "path_kind": "file",
+                "line_start": 3,
+                "line_end": 9,
+                "level": "C",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "finance/budget.xlsx",
+                "path_kind": "file",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "N",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "src/",
+                "path_kind": "prefix",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "B",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              }
+            ],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "path": "src/",
+            "path_kind": "prefix",
+            "level": null,
+            "expected_version": 2
+          },
+          "status": 200,
+          "response": {
+            "version": 3,
+            "entries": [
+              {
+                "path": "/home/c/notes.txt",
+                "path_kind": "file",
+                "line_start": 3,
+                "line_end": 9,
+                "level": "C",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "finance/budget.xlsx",
+                "path_kind": "file",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "N",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              }
+            ],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        },
+        {
+          "as": "alice",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "path": "nothing/here",
+            "level": null,
+            "expected_version": 3
+          },
+          "status": 200,
+          "response": {
+            "version": 3,
+            "entries": [
+              {
+                "path": "/home/c/notes.txt",
+                "path_kind": "file",
+                "line_start": 3,
+                "line_end": 9,
+                "level": "C",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "finance/budget.xlsx",
+                "path_kind": "file",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "N",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              }
+            ],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications/history",
+          "status": 200,
+          "response": {
+            "history": [
+              {
+                "id": "<id>",
+                "orchestrator_id": "{{org}}",
+                "node_id": "{{laptop}}",
+                "line_start": 0,
+                "line_end": 0,
+                "action": "delete",
+                "old_level": "B",
+                "new_level": null,
+                "version": 3,
+                "actor": "{{alice_email}}",
+                "created_at": "<time>",
+                "path": "src/"
+              },
+              {
+                "id": "<id>",
+                "orchestrator_id": "{{org}}",
+                "node_id": "{{laptop}}",
+                "line_start": 0,
+                "line_end": 0,
+                "action": "update",
+                "old_level": "M",
+                "new_level": "N",
+                "version": 2,
+                "actor": "{{alice_email}}",
+                "created_at": "<time>",
+                "path": "finance/budget.xlsx"
+              },
+              {
+                "id": "<id>",
+                "orchestrator_id": "{{org}}",
+                "node_id": "{{laptop}}",
+                "line_start": 0,
+                "line_end": 0,
+                "action": "create",
+                "old_level": null,
+                "new_level": "B",
+                "version": 1,
+                "actor": "{{alice_email}}",
+                "created_at": "<time>",
+                "path": "src/"
+              },
+              {
+                "id": "<id>",
+                "orchestrator_id": "{{org}}",
+                "node_id": "{{laptop}}",
+                "line_start": 3,
+                "line_end": 9,
+                "action": "create",
+                "old_level": null,
+                "new_level": "C",
+                "version": 1,
+                "actor": "{{alice_email}}",
+                "created_at": "<time>",
+                "path": "/home/c/notes.txt"
+              },
+              {
+                "id": "<id>",
+                "orchestrator_id": "{{org}}",
+                "node_id": "{{laptop}}",
+                "line_start": 0,
+                "line_end": 0,
+                "action": "create",
+                "old_level": null,
+                "new_level": "M",
+                "version": 1,
+                "actor": "{{alice_email}}",
+                "created_at": "<time>",
+                "path": "finance/budget.xlsx"
+              }
+            ]
+          }
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications/history?path=finance/budget.xlsx&limit=1",
+          "status": 200,
+          "response": {
+            "history": [
+              {
+                "id": "<id>",
+                "orchestrator_id": "{{org}}",
+                "node_id": "{{laptop}}",
+                "line_start": 0,
+                "line_end": 0,
+                "action": "update",
+                "old_level": "M",
+                "new_level": "N",
+                "version": 2,
+                "actor": "{{alice_email}}",
+                "created_at": "<time>",
+                "path": "finance/budget.xlsx"
+              }
+            ]
+          }
+        },
+        {
+          "as": "node:laptop",
+          "method": "GET",
+          "path": "/aligner/classifications",
+          "status": 200,
+          "response": {
+            "version": 3,
+            "entries": [
+              {
+                "path": "/home/c/notes.txt",
+                "path_kind": "file",
+                "line_start": 3,
+                "line_end": 9,
+                "level": "C",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "finance/budget.xlsx",
+                "path_kind": "file",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "N",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              }
+            ],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        },
+        {
+          "as": "node:laptop",
+          "method": "GET",
+          "path": "/aligner/classifications/version",
+          "status": 200,
+          "response": {
+            "version": 3
+          }
+        },
+        {
+          "as": "node:laptop",
+          "method": "POST",
+          "path": "/aligner/classifications/status",
+          "body": {
+            "version": 3,
+            "unmatched": [
+              "finance/budget.xlsx",
+              "finance/budget.xlsx"
+            ]
+          },
+          "status": 204,
+          "response": null
+        },
+        {
+          "as": "node:laptop",
+          "method": "POST",
+          "path": "/aligner/classifications/status",
+          "body": {
+            "version": 1,
+            "unmatched": [
+              "old"
+            ]
+          },
+          "status": 204,
+          "response": null
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications",
+          "status": 200,
+          "response": {
+            "version": 3,
+            "entries": [
+              {
+                "path": "/home/c/notes.txt",
+                "path_kind": "file",
+                "line_start": 3,
+                "line_end": 9,
+                "level": "C",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              },
+              {
+                "path": "finance/budget.xlsx",
+                "path_kind": "file",
+                "line_start": 0,
+                "line_end": 0,
+                "level": "N",
+                "updated_by": "{{alice_email}}",
+                "updated_at": "<time>"
+              }
+            ],
+            "unmatched": [
+              "finance/budget.xlsx"
+            ],
+            "applied": {
+              "version": 1,
+              "reported_at": "<time>",
+              "retag": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "classifications: what is refused",
+      "world": "acme",
+      "steps": [
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "data/sales.csv",
+                "level": "C",
+                "line_start": 5,
+                "line_end": 9
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": ".csv files are classified as a whole file. Data files are classified as a whole table."
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "a.txt",
+                "level": "C",
+                "line_start": 5
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": "line_start and line_end must both be set, or both be 0"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "a.txt",
+                "level": "C",
+                "line_start": 9,
+                "line_end": 5
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": "invalid line range: 9-5"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "src/",
+                "path_kind": "prefix",
+                "level": "C",
+                "line_start": 1,
+                "line_end": 2
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": "line ranges are not meaningful on a prefix rule"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "a.txt",
+                "level": "C"
+              },
+              {
+                "path": "a.txt",
+                "level": "D"
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": "duplicate rule for a.txt lines 0-0"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "  ",
+                "level": "C"
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": "path is required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "a.txt",
+                "level": "C1"
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": "invalid clearance level: 'C1'"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "a.txt",
+                "level": "C",
+                "path_kind": "folder"
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 400,
+          "response": {
+            "detail": "invalid path_kind: 'folder'"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "path": "a.txt",
+                "level": "Z"
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 403,
+          "response": {
+            "detail": "You cannot classify content at Z — it is above your own position"
+          }
+        },
+        {
+          "as": "dan",
+          "method": "POST",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "path": "a.txt",
+            "level": "F",
+            "expected_version": 0
+          },
+          "status": 403,
+          "response": {
+            "detail": "You cannot classify content at F — it is above your own position"
+          }
+        },
+        {
+          "as": "bob",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications",
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "owner",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications",
+          "status": 403,
+          "response": {
+            "detail": "Admin role required"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/nodes/nowhere/classifications",
+          "status": 404,
+          "response": {
+            "detail": "Node not found in this workspace"
+          }
+        },
+        {
+          "as": "alice",
+          "method": "PUT",
+          "path": "/relay/nodes/laptop/classifications",
+          "body": {
+            "entries": [
+              {
+                "level": "A"
+              }
+            ],
+            "expected_version": 0
+          },
+          "status": 422,
+          "response": {
+            "detail": [
+              {
+                "loc": [
+                  "body",
+                  "entries",
+                  0,
+                  "path"
+                ],
+                "msg": "Field required",
+                "type": "missing"
+              }
+            ]
+          }
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications/history?limit=0",
+          "status": 422,
+          "response": {
+            "detail": [
+              {
+                "loc": [
+                  "query",
+                  "limit"
+                ],
+                "msg": "Input should be greater than or equal to 1",
+                "type": "greater_than_equal"
+              }
+            ]
+          }
+        },
+        {
+          "as": "alice",
+          "method": "GET",
+          "path": "/relay/nodes/laptop/classifications",
+          "status": 200,
+          "response": {
+            "version": 0,
+            "entries": [],
+            "unmatched": [],
+            "applied": {
+              "version": null,
+              "reported_at": null,
+              "retag": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

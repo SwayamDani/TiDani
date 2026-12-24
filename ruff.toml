@@ -1,0 +1,27 @@
+# Shared lint configuration for the Python components: server, aligner
+# and shared/. Each component pins the ruff version in its dev group,
+# and CI runs `ruff check` from the component directory.
+target-version = "py311"
+line-length = 120
+extend-exclude = ["**/alembic/versions"]
+
+[lint.flake8-bugbear]
+# FastAPI and Typer declare parameters through default-value calls; they are
+# evaluated once by design, which is what B008 exists to flag.
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Header",
+    "fastapi.Path",
+    "fastapi.Query",
+    "fastapi.Security",
+    "typer.Argument",
+    "typer.Option",
+]
+
+[lint.per-file-ignores]
+# pytest fixtures are imported into a test module and then re-bound as test
+# parameters, which reads to F811 as a redefinition.
+"**/tests/**" = ["F811"]

@@ -1,0 +1,40 @@
+[package]
+name = "tidani-node-agent"
+version = "0.1.0"
+edition = "2021"
+description = "Runs this computer's aligner for TiDani, whether or not the app is open"
+publish = false
+
+[[bin]]
+name = "tidani-node-agent"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+base64 = "0.22"
+dirs = "5"
+# The same keychain crate and service as the Tauri app, so a computer registered there keeps its device key.
+keyring = "2"
+# The at-rest storage key: where it is kept, and the stdin handoff to the aligner.
+secrets = { path = "../secrets", features = ["os"] }
+zeroize = "1"
+reqwest ={ version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time", "io-util"] }
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"

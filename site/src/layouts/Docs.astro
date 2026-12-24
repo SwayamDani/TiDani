@@ -1,0 +1,26 @@
+---
+import "../styles/docs.css";
+import Base from "./Base.astro";
+import PageHero from "../components/pages/PageHero.astro";
+import DocsNav from "../components/DocsNav.astro";
+import { orderedDocs } from "../data/docs";
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  jsonLd?: Record<string, unknown> | undefined;
+  hero: { title: string; accent?: string; kicker?: string; strap?: string; crumbs?: { label: string; href?: string }[]; compact?: boolean };
+  toc?: { slug: string; text: string }[];
+}
+const { title, description, path, jsonLd, hero, toc } = Astro.props;
+const docs = await orderedDocs();
+---
+<Base title={title} description={description} path={path} headerTone="dark" {...(jsonLd ? { jsonLd } : {})}>
+  <slot name="head" slot="head" />
+  <PageHero {...hero}><slot name="hero" /></PageHero>
+  <div class="wrap docs-layout">
+    <DocsNav docs={docs} current={path} toc={toc ?? []} />
+    <div class="docs-main"><slot /></div>
+  </div>
+  <script>import "../scripts/docs-search.js";</script>
+</Base>

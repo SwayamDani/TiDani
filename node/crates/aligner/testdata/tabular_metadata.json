@@ -1,0 +1,111 @@
+{
+  "description": "RetrievedChunk.metadata of the tabular vertical (swarm_contracts.tabular). Every side reads these alike: pydantic (shared/tests/test_tabular_metadata.py), the cloud (cloud/packages/context/test/tabular.test.ts), and the node's aligner handler, which must emit the valid shapes.",
+  "cases": [
+    {
+      "name": "schema card with warnings",
+      "valid": true,
+      "metadata": {
+        "kind": "schema_card", "path": "messy/dates.csv", "table": "dates_csv_1a2b3c4d_s1t1", "sheet": "dates",
+        "warnings": ["dates ambiguous in column 'when' (no day above 12): assumed day-first"]
+      }
+    },
+    {
+      "name": "schema card from a node that predates warnings",
+      "valid": true,
+      "metadata": { "kind": "schema_card", "path": "seed/budget.xlsx", "table": "budget_xlsx_00aa11bb_s1t1", "sheet": "Budget" }
+    },
+    {
+      "name": "sql result with provenance and a warning",
+      "valid": true,
+      "metadata": {
+        "kind": "sql_result", "columns": ["department", "total"], "rows": [["Engineering", 255000], ["Sales", 12.5], ["Ops", null]],
+        "total_rows": 3, "truncated": null,
+        "sql_executed": "SELECT department, sum(cost) AS total FROM budget_xlsx_00aa11bb_s1t1 GROUP BY department LIMIT 51",
+        "tables": [{ "table": "budget_xlsx_00aa11bb_s1t1", "rel_path": "seed/budget.xlsx", "sheet": "Budget", "warnings": ["1 total/summary rows excluded (row 9)"] }]
+      }
+    },
+    {
+      "name": "sql result cut by the row cap, total unknown",
+      "valid": true,
+      "metadata": {
+        "kind": "sql_result", "columns": ["id"], "rows": [[1], [2]], "total_rows": null, "truncated": "rows",
+        "sql_executed": "SELECT id FROM t LIMIT 3", "tables": []
+      }
+    },
+    {
+      "name": "validator rejection",
+      "valid": true,
+      "metadata": { "kind": "sql_error", "error": "refused: unknown table 'payroll'", "error_kind": "rejected" }
+    },
+    {
+      "name": "execution error",
+      "valid": true,
+      "metadata": { "kind": "sql_error", "error": "query failed: Binder Error: column \"totl\" not found", "error_kind": "failed" }
+    },
+    {
+      "name": "timeout",
+      "valid": true,
+      "metadata": { "kind": "sql_error", "error": "the query ran past its 10s limit", "error_kind": "timeout" }
+    },
+    {
+      "name": "schema card, weak match",
+      "valid": true,
+      "metadata": { "kind": "schema_card", "path": "seed/budget.xlsx", "table": "budget_xlsx_00aa11bb_s1t1", "sheet": "Budget", "warnings": [], "match": "weak" }
+    },
+    {
+      "name": "schema card, match",
+      "valid": true,
+      "metadata": { "kind": "schema_card", "path": "seed/budget.xlsx", "table": "budget_xlsx_00aa11bb_s1t1", "sheet": "Budget", "warnings": [], "match": "match" }
+    },
+    {
+      "name": "stale file",
+      "valid": true,
+      "metadata": { "kind": "sql_error", "error": "the file changed since it was indexed; it is being re-indexed", "error_kind": "stale" }
+    },
+    {
+      "name": "unknown kind",
+      "valid": false,
+      "metadata": { "kind": "sql_rows", "rows": [] }
+    },
+    {
+      "name": "unknown field",
+      "valid": false,
+      "metadata": { "kind": "sql_error", "error": "x", "error_kind": "failed", "stack": "..." }
+    },
+    {
+      "name": "error kind outside the set",
+      "valid": false,
+      "metadata": { "kind": "sql_error", "error": "x", "error_kind": "crashed" }
+    },
+    {
+      "name": "schema card with match no_match",
+      "valid": false,
+      "metadata": { "kind": "schema_card", "path": "seed/budget.xlsx", "table": "budget_xlsx_00aa11bb_s1t1", "match": "no_match" }
+    },
+    {
+      "name": "error kind expired",
+      "valid": false,
+      "metadata": { "kind": "sql_error", "error": "x", "error_kind": "expired" }
+    },
+    {
+      "name": "table name that is not a plain identifier",
+      "valid": false,
+      "metadata": { "kind": "schema_card", "path": "a.csv", "table": "main.t" }
+    },
+    {
+      "name": "too many warnings",
+      "valid": false,
+      "metadata": { "kind": "schema_card", "path": "a.csv", "table": "t", "warnings": ["1", "2", "3", "4", "5", "6", "7", "8", "9"] }
+    },
+    {
+      "name": "truncation outside the set",
+      "valid": false,
+      "metadata": { "kind": "sql_result", "columns": [], "rows": [], "total_rows": 0, "truncated": "time", "sql_executed": "SELECT 1" }
+    },
+    {
+      "name": "a cell that is an object",
+      "valid": false,
+      "metadata": { "kind": "sql_result", "columns": ["a"], "rows": [[{ "x": 1 }]], "total_rows": 1, "sql_executed": "SELECT 1" }
+    }
+  ]
+}

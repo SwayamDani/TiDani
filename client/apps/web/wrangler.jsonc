@@ -1,0 +1,25 @@
+// The website: the built app (dist/) as static assets on a Worker of its own, with every path
+// that isn't a file answered by index.html, so each screen's address loads the app. Requests
+// that match no file and aren't a browser opening a page go to worker/index.ts, which gives
+// missing files a real 404. Its hostname's route is Terraform's (cloud/infra, web_hostname and
+// web_deployed), as the gateway's is. Security headers, robots.txt, security.txt and the web
+// manifest come with the build (vite.config.ts).
+//
+//   pnpm deploy:staging     build against api-staging.example.com, deploy swarm-staging-web
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "swarm-web",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": false,
+  "env": {
+    "dev": { "name": "swarm-dev-web" },
+    "staging": { "name": "swarm-staging-web" },
+    "prod": { "name": "swarm-prod-web" }
+  }
+}

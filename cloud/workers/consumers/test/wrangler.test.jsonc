@@ -1,0 +1,11 @@
+// The consumers Worker under test: its queue handler as it ships, with a stand-in for
+// control's OrgDO (test/entry.ts) where the real script binds it by script_name.
+{
+  "name": "swarm-consumers-test",
+  "main": "entry.ts",
+  "compatibility_date": "2026-10-01",
+  "vars": { "RESEND_API_URL": "https://resend.test", "EMAIL_FROM": "Swarm <noreply@swarm.test>", "RESEND_API_KEY": "re_test" },
+  "r2_buckets": [{ "binding": "QUERY_EVENTS_BUCKET", "bucket_name": "swarm-query-events" }],
+  "durable_objects": { "bindings": [{ "name": "ORG", "class_name": "FakeOrgDO" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FakeOrgDO"] }]
+}

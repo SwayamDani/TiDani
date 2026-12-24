@@ -1,0 +1,35 @@
+[project]
+name = "swarm-e2e"
+version = "0.1.0"
+description = "End-to-end tests: the Workers, aligners and a stub LLM in Docker"
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=43",
+    "httpx>=0.27",
+    "numpy>=2.4.6",
+    "pytest>=8.2",
+    "schemathesis>=4",
+    "swarm-contracts",
+    "websockets>=13",
+]
+
+[dependency-groups]
+dev = ["ruff==0.17.0"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# The load test signs its fake nodes' connect tokens (swarm_contracts.node_connect).
+swarm-contracts = { path = "../shared", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: needs Docker; brings the full stack up",
+    "stub_llm: relies on the deterministic stub LLM; skipped with E2E_LLM=real",
+    "real_llm: needs real models through testing-server/; runs only with E2E_LLM=real",
+]
+
+[tool.ruff]
+extend = "../ruff.toml"

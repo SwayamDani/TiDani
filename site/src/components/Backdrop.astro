@@ -1,0 +1,23 @@
+---
+/**
+ * Decorative background layers. Put it as the first child of an element with class
+ * "has-backdrop" (it is absolutely positioned and aria-hidden). The mesh pauses offscreen.
+ *   <section class="has-backdrop theme-dark"><Backdrop mesh dots grain fade /> ...</section>
+ */
+interface Props {
+  mesh?: boolean;   // drifting plum / marigold / rose blobs
+  soft?: boolean;   // quieter mesh, for light sections
+  dots?: boolean;   // dot grid, masked to the top centre
+  grid?: boolean;   // thin line grid, masked to the top
+  grain?: boolean;  // film grain
+  fade?: boolean;   // fades into the page background at the bottom
+}
+const { mesh, soft, dots, grid, grain, fade } = Astro.props;
+---
+<div class="backdrop" aria-hidden="true" data-play>
+  {mesh && <div class:list={["mesh", { "mesh--soft": soft }]}><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div><div class="blob blob-4"></div></div>}
+  {grid && <div class="gridlines"></div>}
+  {dots && <div class="dots"></div>}
+  {grain && <div class="grain"></div>}
+  {fade && <div class="fade-bottom"></div>}
+</div>

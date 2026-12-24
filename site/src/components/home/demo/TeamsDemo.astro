@@ -1,0 +1,28 @@
+---
+/**
+ * Teams that share: a tiny org chart. The switch (native checkbox, CSS :has()) draws a link that
+ * lets Operations ask the Finance computer, up to level C. home.js flips it on once when the tile
+ * is first seen, unless the visitor touched it or prefers reduced motion.
+ */
+---
+<div class="h-tm" data-teams>
+  <svg class="h-tm-svg" viewBox="0 0 340 196" role="img" aria-label="Org chart: Workspace with Finance, Operations and Sales teams. When sharing is on, Operations can ask the Finance PC, up to level C.">
+    <path class="h-tm-edge" d="M170 40V58H62V76M170 58V76M170 58H278V76" />
+    <path class="h-tm-edge" d="M62 106V124" />
+    <path class="h-tm-edge" d="M170 106V124" />
+    <path class="h-tm-share" pathLength="1" d="M90 164C90 192 146 192 146 168" />
+    <path class="h-tm-head" d="M141 173L146 166L151 173" />
+    <g class="h-tm-n h-tm-root"><rect x="122" y="10" width="96" height="30" rx="9" /><text x="170" y="30">Workspace</text></g>
+    <g class="h-tm-n h-tm-fin"><rect x="16" y="76" width="92" height="30" rx="9" /><text x="62" y="96">Finance</text></g>
+    <g class="h-tm-n h-tm-ops"><rect x="124" y="76" width="92" height="30" rx="9" /><text x="170" y="96">Operations</text></g>
+    <g class="h-tm-n h-tm-sal"><rect x="232" y="76" width="92" height="30" rx="9" /><text x="278" y="96">Sales</text></g>
+    <g class="h-tm-n h-tm-pc"><rect x="20" y="124" width="84" height="40" rx="9" /><text x="62" y="141">Finance PC</text><text class="h-tm-sub" x="62" y="155">levels A–M</text></g>
+    <g class="h-tm-n h-tm-ppl"><rect x="128" y="124" width="84" height="40" rx="9" /><text x="170" y="141">6 people</text><text class="h-tm-sub" x="170" y="155">level C</text></g>
+    <g class="h-tm-cap"><rect x="88" y="176" width="60" height="19" rx="9.5" /><text x="118" y="189.5">up to C</text></g>
+  </svg>
+  <label class="h-switch">
+    <input class="h-sw-in" type="checkbox" role="switch" data-teams-switch />
+    <span class="h-sw-track" aria-hidden="true"><span class="h-sw-knob"></span></span>
+    <span class="h-sw-l">Share Finance with Operations, up to level C</span>
+  </label>
+</div>

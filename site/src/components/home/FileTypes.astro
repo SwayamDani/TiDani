@@ -1,0 +1,51 @@
+---
+/**
+ * Endless strip of the file types TiDani reads, under the hero. Two rows (types, then example
+ * file names) drift in opposite directions; hover, focus, the pause button, offscreen and reduced
+ * motion all stop them (Marquee.astro + home.js).
+ */
+import Marquee from "../Marquee.astro";
+import FileIcon from "./FileIcon.astro";
+
+type Tone = "red" | "plum" | "green" | "teal" | "ink" | "grey" | "rose" | "gold";
+const TYPES: { t: string; ext: string; tone: Tone }[] = [
+  { t: "PDF", ext: "PDF", tone: "red" },
+  { t: "Word documents", ext: "DOC", tone: "plum" },
+  { t: "Excel sheets", ext: "XLS", tone: "green" },
+  { t: "CSV", ext: "CSV", tone: "teal" },
+  { t: "Markdown", ext: "MD", tone: "ink" },
+  { t: "Plain text", ext: "TXT", tone: "grey" },
+  { t: "Code files", ext: "</>", tone: "rose" },
+  { t: "Google Drive docs", ext: "GD", tone: "gold" },
+];
+const FILES: { f: string; tone: Tone }[] = [
+  { f: "q3-plan.pdf", tone: "red" },
+  { f: "supplier-terms.docx", tone: "plum" },
+  { f: "budget-2027.xlsx", tone: "green" },
+  { f: "stock-levels.csv", tone: "teal" },
+  { f: "onboarding.md", tone: "ink" },
+  { f: "meeting-notes.txt", tone: "grey" },
+  { f: "pricing.ts", tone: "rose" },
+  { f: "team-handbook (Drive)", tone: "gold" },
+];
+---
+<section class="h-files" aria-labelledby="files-h">
+  <div class="wrap h-files-head">
+    <h2 id="files-h" class="h-files-title">Works with the files you already have</h2>
+    <p class="muted h-files-sub">No exporting, no moving anything. Point TiDani at a folder and it reads what is there.</p>
+    <button class="h-pause" type="button" data-pause="files-rows" aria-pressed="false" hidden>
+      <svg class="h-pause-i" viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9" /><path class="i-play" d="M5 3.2v9.6L12.5 8z" /></svg>
+      <span data-pause-label>Pause</span><span class="sr-only"> the moving file list</span>
+    </button>
+  </div>
+  <div class="h-files-rows" id="files-rows">
+    <Marquee label="File types TiDani reads" speed="slow" class="h-mq">
+      {TYPES.map((x) => <span class="h-ft"><FileIcon tone={x.tone} label={x.ext} /><span>{x.t}</span></span>)}
+    </Marquee>
+    <div aria-hidden="true">
+      <Marquee speed="slow" reverse class="h-mq h-mq--files">
+        {FILES.map((x) => <span class="h-ft h-ft--file mono"><FileIcon tone={x.tone} />{x.f}</span>)}
+      </Marquee>
+    </div>
+  </div>
+</section>

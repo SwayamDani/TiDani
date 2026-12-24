@@ -1,0 +1,11 @@
+---
+/** Small document glyph with a coloured corner band. tone picks the band colour (home.css). */
+interface Props { tone?: "red" | "plum" | "green" | "teal" | "ink" | "grey" | "rose" | "gold"; label?: string; class?: string }
+const { tone = "plum", label, class: cls } = Astro.props;
+---
+<svg class:list={["h-fi", `h-fi--${tone}`, cls]} viewBox="0 0 24 28" aria-hidden="true">
+  <path class="h-fi-sheet" d="M3.5 1.5h11l6 6v17a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-21a2 2 0 0 1 2-2z" />
+  <path class="h-fi-fold" d="M14.5 1.5v4a2 2 0 0 0 2 2h4" />
+  <rect class="h-fi-band" x="-0.5" y="15" width="17" height="8" rx="2" />
+  {label && <text class="h-fi-t" x="8" y="21.2">{label}</text>}
+</svg>

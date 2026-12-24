@@ -1,0 +1,665 @@
+{
+  "grant_claims": {
+    "additionalProperties": false,
+    "description": "The claims inside a grant.",
+    "properties": {
+      "aud": {
+        "format": "uuid",
+        "title": "Aud",
+        "type": "string"
+      },
+      "exp": {
+        "title": "Exp",
+        "type": "integer"
+      },
+      "iat": {
+        "title": "Iat",
+        "type": "integer"
+      },
+      "iss": {
+        "title": "Iss",
+        "type": "string"
+      },
+      "jti": {
+        "title": "Jti",
+        "type": "string"
+      },
+      "lvl": {
+        "description": "Clearance level, A to ZZ",
+        "format": "swarm-clearance",
+        "pattern": "^[A-Za-z]{1,2}$",
+        "title": "Lvl",
+        "type": "string"
+      },
+      "nbf": {
+        "title": "Nbf",
+        "type": "integer"
+      },
+      "org": {
+        "format": "uuid",
+        "title": "Org",
+        "type": "string"
+      },
+      "sid": {
+        "format": "uuid",
+        "title": "Sid",
+        "type": "string"
+      },
+      "sub": {
+        "format": "uuid",
+        "title": "Sub",
+        "type": "string"
+      }
+    },
+    "required": [
+      "iss",
+      "aud",
+      "org",
+      "sub",
+      "lvl",
+      "sid",
+      "jti",
+      "iat",
+      "nbf",
+      "exp"
+    ],
+    "title": "GrantClaims",
+    "type": "object"
+  },
+  "node_profile": {
+    "$defs": {
+      "ProfileBand": {
+        "additionalProperties": false,
+        "description": "Averaged embeddings of the chunks whose level is between ``lo`` and ``hi``.",
+        "properties": {
+          "centroids": {
+            "items": {
+              "format": "swarm-centroid",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Centroids",
+            "type": "array"
+          },
+          "hi": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Hi",
+            "type": "string"
+          },
+          "lo": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Lo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lo",
+          "hi",
+          "centroids"
+        ],
+        "title": "ProfileBand",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Node \u2192 server: what a node's chunks are about, per band (RFC 0001 \u00a710.2, tier 0).\n\nAverages only: each centroid is the mean of at least 20 chunks' embeddings,\nint8 in base64url, and there is no text, chunk id or file name. The bands are\nof the levels chunks carry, so a band's ``hi`` is never below what it\nsummarises, and the router reads only bands at or below the asker's level.\n``model`` names the embedding model: a question must be embedded with the\nsame one. Each frame replaces the last; no bands means nothing to say.",
+    "properties": {
+      "bands": {
+        "items": {
+          "$ref": "#/$defs/ProfileBand"
+        },
+        "maxItems": 8,
+        "title": "Bands",
+        "type": "array"
+      },
+      "dimension": {
+        "maximum": 1024,
+        "minimum": 1,
+        "title": "Dimension",
+        "type": "integer"
+      },
+      "model": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Model",
+        "type": "string"
+      },
+      "type": {
+        "const": "node_profile",
+        "default": "node_profile",
+        "title": "Type",
+        "type": "string"
+      },
+      "v": {
+        "const": 2,
+        "default": 2,
+        "title": "V",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "model",
+      "dimension",
+      "bands"
+    ],
+    "title": "NodeProfile",
+    "type": "object",
+    "x-refine": "NodeProfile"
+  },
+  "node_stats": {
+    "$defs": {
+      "StatsBand": {
+        "additionalProperties": false,
+        "description": "The files a node holds whose lowest level is between ``lo`` and ``hi``, counted by type.",
+        "properties": {
+          "files": {
+            "maxProperties": 64,
+            "patternProperties": {
+              "^(\\.[a-z0-9]{1,10}|other)$": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "propertyNames": {
+              "format": "swarm-file-type"
+            },
+            "title": "Files",
+            "type": "object"
+          },
+          "hi": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Hi",
+            "type": "string"
+          },
+          "lo": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Lo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lo",
+          "hi",
+          "files"
+        ],
+        "title": "StatsBand",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Node \u2192 server: file-type counts per band of the node's own levels (RFC 0001 \u00a710.2, tier 0).\n\nCounts only: no file names, paths or content. The bands are quantiles of\nthe levels the node's files carry, so their edges say little more than a\nnode's floor already does. A file is counted at its lowest level, the one\nthat decides who can see any of it. Sent on connect and on change,\ndebounced; the owner can turn it off per node.",
+    "properties": {
+      "bands": {
+        "items": {
+          "$ref": "#/$defs/StatsBand"
+        },
+        "maxItems": 8,
+        "title": "Bands",
+        "type": "array"
+      },
+      "type": {
+        "const": "node_stats",
+        "default": "node_stats",
+        "title": "Type",
+        "type": "string"
+      },
+      "v": {
+        "const": 2,
+        "default": 2,
+        "title": "V",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "bands"
+    ],
+    "title": "NodeStats",
+    "type": "object",
+    "x-refine": "NodeStats"
+  },
+  "node_to_server": {
+    "$defs": {
+      "RetrievedChunk": {
+        "additionalProperties": false,
+        "description": "One result from a node.\n\nIt says nothing about which node produced it: the server stamps the node\nid on the enclosing ``retrieve.result`` from the channel the answer came\nin on, so a node cannot claim to be another node.\n\n``source`` names the document **relative to the folder the owner shared**, never\nabsolutely (RFC 0002 \u00a710): ``<folder label>/<path under it>``, ``/``-separated, where the\nlabel is the shared folder's own name, or ``~`` when the shared folder is the home\ndirectory or above it (an absolute path such as ``/home/<user>/...`` names the user).\nOlder nodes sent absolute paths: :func:`display_source` is what the cloud keeps of one.\n\n``metadata[\"match\"]``, when present, is the node's verdict on this one result\n(:data:`ResultMatch`, read with :func:`result_match`). It stays in the open metadata rather\nthan a typed field: schema cards carry it in their own closed metadata\n(``swarm_contracts.tabular``), and a node that predates it simply leaves it out.",
+        "properties": {
+          "chunk_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "level": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Level",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Metadata",
+            "type": "object"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "source": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 20000,
+            "title": "Text",
+            "type": "string"
+          },
+          "vertical": {
+            "enum": [
+              "text",
+              "code",
+              "tabular"
+            ],
+            "title": "Vertical",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "score",
+          "source",
+          "chunk_id",
+          "level",
+          "vertical"
+        ],
+        "title": "RetrievedChunk",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Node \u2192 server: the answer to one :class:`AlignerRetrieve`.\n\n``match_state`` is the node's verdict on a ``search`` (:data:`~swarm_contracts.retrieve.MatchState`,\nRFC 0002 \u00a77 and decision 11). Absent or null: unknown (a node that predates it, or a mode\nother than ``search``), and the cloud treats the answer as it always has. It is only on a\nserved answer, and ``no_match`` carries no results. An additive, optional field: the frame\nstays ``v: 2``, as the P3 additions did; the cloud, which refuses unknown fields, is deployed\nbefore any node sends it.",
+    "properties": {
+      "error": {
+        "anyOf": [
+          {
+            "enum": [
+              "grant_rejected",
+              "not_configured",
+              "bad_request",
+              "busy",
+              "node_error"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Error"
+      },
+      "match_state": {
+        "anyOf": [
+          {
+            "enum": [
+              "match",
+              "weak",
+              "no_match"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Match State"
+      },
+      "ok": {
+        "title": "Ok",
+        "type": "boolean"
+      },
+      "request_id": {
+        "format": "uuid",
+        "title": "Request Id",
+        "type": "string"
+      },
+      "results": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RetrievedChunk"
+        },
+        "maxItems": 50,
+        "title": "Results",
+        "type": "array"
+      },
+      "source_names": {
+        "default": [],
+        "items": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 2000,
+        "title": "Source Names",
+        "type": "array"
+      },
+      "type": {
+        "const": "retrieve_response",
+        "default": "retrieve_response",
+        "title": "Type",
+        "type": "string"
+      },
+      "v": {
+        "const": 2,
+        "default": 2,
+        "title": "V",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "request_id",
+      "ok"
+    ],
+    "title": "AlignerRetrieveResponse",
+    "type": "object",
+    "x-refine": "AlignerRetrieveResponse"
+  },
+  "server_to_node": {
+    "$defs": {
+      "AlignerRetrieve": {
+        "additionalProperties": false,
+        "description": "Server \u2192 node: one retrieval, authorised by ``grant``.",
+        "properties": {
+          "grant": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Grant",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/$defs/RetrieveRequest"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "retrieve",
+            "default": "retrieve",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "grant",
+          "payload"
+        ],
+        "title": "AlignerRetrieve",
+        "type": "object"
+      },
+      "ManifestVersion": {
+        "additionalProperties": false,
+        "description": "Server \u2192 node: the current version of this node's classifications.\n\nA version, not the rules: the rules for a large tree exceed what one\nWebSocket frame may carry, and a node already holding this version has\nnothing to fetch.",
+        "properties": {
+          "type": {
+            "const": "manifest_version",
+            "default": "manifest_version",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          },
+          "version": {
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "ManifestVersion",
+        "type": "object"
+      },
+      "NodeConfig": {
+        "additionalProperties": false,
+        "description": "Server \u2192 node: who the server says this node is, and its floor.",
+        "properties": {
+          "floor": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Floor",
+            "type": "string"
+          },
+          "issuer": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "node_config",
+            "default": "node_config",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 2,
+            "default": 2,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "org_id",
+          "node_id",
+          "floor",
+          "issuer"
+        ],
+        "title": "NodeConfig",
+        "type": "object"
+      },
+      "RetrieveRequest": {
+        "additionalProperties": false,
+        "description": "One retrieval against one node.\n\n``mode``:\n\n* ``search`` \u2014 chunks matching ``query``, narrowed to ``source_mentions``\n  when given.\n* ``schema`` \u2014 the node's tabular schema, as one chunk.\n* ``sql`` \u2014 run ``sql`` against the node's tables.\n* ``sources`` \u2014 the names of the ``top_k`` documents a search for ``query``\n  at the grant's level ranks highest (``RetrieveResult.source_names``), so\n  never one the caller cannot read. A query is required: there is no\n  listing of every name.\n\n``source_mentions`` are file names found in the prompt; the node resolves\nthem against its own documents (an exact name pins, a close one boosts).",
+        "properties": {
+          "entities": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "default": {},
+            "maxProperties": 10,
+            "propertyNames": {
+              "maxLength": 100
+            },
+            "title": "Entities",
+            "type": "object"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Intent"
+          },
+          "mode": {
+            "default": "search",
+            "enum": [
+              "search",
+              "schema",
+              "sql",
+              "sources"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 1000,
+            "title": "Query",
+            "type": "string"
+          },
+          "query_type": {
+            "default": "search",
+            "enum": [
+              "search",
+              "broad",
+              "keyword",
+              "aggregate"
+            ],
+            "title": "Query Type",
+            "type": "string"
+          },
+          "schema_opts": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SchemaOptions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "source_mentions": {
+            "default": [],
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Source Mentions",
+            "type": "array"
+          },
+          "sql": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sql"
+          },
+          "top_k": {
+            "default": 5,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Top K",
+            "type": "integer"
+          },
+          "verticals": {
+            "default": [
+              "text",
+              "code",
+              "tabular"
+            ],
+            "items": {
+              "enum": [
+                "text",
+                "code",
+                "tabular"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Verticals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "RetrieveRequest",
+        "type": "object",
+        "x-refine": "RetrieveRequest"
+      },
+      "SchemaOptions": {
+        "additionalProperties": false,
+        "description": "How much of a node's tabular schema to return.",
+        "properties": {
+          "full": {
+            "default": false,
+            "title": "Full",
+            "type": "boolean"
+          },
+          "sample_values": {
+            "default": false,
+            "title": "Sample Values",
+            "type": "boolean"
+          }
+        },
+        "title": "SchemaOptions",
+        "type": "object"
+      }
+    },
+    "discriminator": {
+      "mapping": {
+        "manifest_version": "#/$defs/ManifestVersion",
+        "node_config": "#/$defs/NodeConfig",
+        "retrieve": "#/$defs/AlignerRetrieve"
+      },
+      "propertyName": "type"
+    },
+    "oneOf": [
+      {
+        "$ref": "#/$defs/NodeConfig"
+      },
+      {
+        "$ref": "#/$defs/ManifestVersion"
+      },
+      {
+        "$ref": "#/$defs/AlignerRetrieve"
+      }
+    ]
+  }
+}

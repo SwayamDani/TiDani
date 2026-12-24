@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "model": {
+    "id": "swarm/tiny-test",
+    "revision": "1",
+    "dims": 16,
+    "max_tokens": 24,
+    "query_prefix": "",
+    "document_prefix": "",
+    "pooling": "cls",
+    "normalize": true
+  },
+  "tokenizer": {
+    "file": "tokenizer.json",
+    "sha256": "cfa7dcc33beec809b8069733f052dcfa3466a7e2b539309dd1837fd99d7b9305",
+    "bytes": 3207
+  },
+  "variants": {
+    "fp32": {
+      "file": "model.onnx",
+      "sha256": "bd2bddff73b97981511feae4e22780d585ac91325eccdb1b5034279f9e1684bc",
+      "bytes": 8686
+    },
+    "int8": {
+      "file": "model.int8.onnx",
+      "sha256": "b5c8579dabae8f8ebc8753eb8220207fc9a8f3b40d2d614ee413f6cc3fb30a09",
+      "bytes": 4333
+    }
+  },
+  "reducers": [
+    {
+      "dims": 8,
+      "file": "reduce-8.bin",
+      "sha256": "3624c972da108294c7c39274e8e711bb8bb81aa44fc1812d91078eaecd47816b",
+      "bytes": 536
+    }
+  ],
+  "provenance": {
+    "generator": "scripts/make_test_model.py"
+  }
+}

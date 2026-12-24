@@ -1,0 +1,20 @@
+# The tools export_model.py needs, at the versions that built the pinned model directory
+# (README.md, "Model directory built with"). The ONNX export is deterministic only for fixed
+# versions: other versions give another identity and make every node re-embed.
+# These were the legacy Python aligner's locked versions; its uv.lock was the source of truth until
+# the aligner was deleted.
+#
+#     uv venv --python 3.12 .export-venv
+#     uv pip install --python .export-venv/bin/python -r scripts/export-requirements.txt \
+#         --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
+sentence-transformers==5.7.0
+transformers==4.57.6
+optimum==2.1.0
+optimum-onnx==0.1.0
+onnx==1.22.0
+onnxruntime==1.26.0
+huggingface-hub==0.36.2
+tokenizers==0.22.2
+numpy==2.4.5
+torch==2.14.0

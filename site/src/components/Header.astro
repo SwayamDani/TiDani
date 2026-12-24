@@ -1,0 +1,28 @@
+---
+import { NAV, SIGN_IN_URL } from "../data/site";
+interface Props {
+  current: string;
+  /** "dark": the page starts with a dark band ([data-header-dark]); the header is dark while over it. */
+  tone?: "dark" | undefined;
+}
+const { current, tone } = Astro.props;
+const isCurrent = (href: string) => href === current || (href !== "/" && current?.startsWith(href + "/") === true);
+---
+<header class="site-header" data-tone={tone}>
+  <div class="wrap top">
+    <a class="logo" href="/" aria-label="TiDani home">
+      <img class="logo-l" src="/brand/logo-light.svg" alt="" width="169" height="40" />
+      <img class="logo-d" src="/brand/logo-dark.svg" alt="" width="169" height="40" />
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" id="menu-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="mb-1" d="M4 7h16"/><path class="mb-2" d="M4 12h16"/><path class="mb-3" d="M4 17h16"/></svg>
+      <span class="sr-only">Menu</span>
+    </button>
+    <nav id="site-nav" class="links" aria-label="Main">
+      {NAV.map((n) => <a class="l" href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}><span class="link-u">{n.label}</span></a>)}
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="btn ghost sm" href={SIGN_IN_URL}>Sign in</a>
+      <a class="btn pri sm shine" href="/download" aria-current={isCurrent("/download") ? "page" : undefined}>Download</a>
+    </nav>
+  </div>
+</header>

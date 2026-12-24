@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - workers/*
+onlyBuiltDependencies:
+  - esbuild
+  - workerd

@@ -1,0 +1,28 @@
+{
+  "name": "tidani-site",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "prebuild": "node scripts/tokens.mjs && node scripts/assets.mjs && node scripts/og.mjs",
+    "predev": "node scripts/tokens.mjs && node scripts/assets.mjs && node scripts/og.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview",
+    "check:site": "node scripts/check-site.mjs",
+    "verify": "pnpm build && pnpm check && pnpm check:site"
+  },
+  "dependencies": {
+    "astro": "7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.11",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3"
+  }
+}

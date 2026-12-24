@@ -1,0 +1,225 @@
+---
+/**
+ * "The journey of a question": the home hero scene. Markup is the final, static frame (what
+ * no-JS and reduced-motion visitors see); src/scripts/journey.js animates it in a ~13 s loop,
+ * alternating two variants: A (one computer has nothing relevant) and B (one computer is above
+ * the asker's level and stays dark). Styles: src/styles/journey.css.
+ *
+ * Privacy facts the scene must keep showing: files and the search index stay on each computer;
+ * only matching passages travel, encrypted; TiDani's own AI composes the answer.
+ */
+import "../styles/journey.css";
+
+const QUESTION = "What changed in the Q3 plan?";
+const ANSWER = "The plan raises the revenue target by 12% [1] and moves the Denver launch to October. [2]";
+const words = ANSWER.split(" ");
+const SOURCES = ["q3-plan.pdf", "denver-launch-notes.docx"];
+const PCS = [
+  { name: "Maya's laptop", file: "q3-plan.pdf" },
+  { name: "Leo's desktop", file: "denver-launch-notes.docx" },
+  { name: "Finance PC", file: "" },
+];
+
+type Pt = [number, number];
+interface Layout {
+  key: "wide" | "narrow";
+  vb: [number, number];
+  hub: Pt; hubR: number;
+  pcs: Pt[]; mon: [number, number];
+  links: string[];          // 0: you -> hub, 1..3: hub -> computer
+  chipsAt: Pt[];            // static passage chip positions on links 1 and 2
+  labelGap: number;
+  match: boolean;           // room for "match" chips above the monitors
+}
+const LAYOUTS: Layout[] = [
+  {
+    key: "wide", vb: [720, 540], hub: [440, 270], hubR: 36,
+    pcs: [[618, 96], [636, 270], [618, 444]], mon: [104, 68],
+    links: [
+      "M360 270 H404",
+      "M468 250 C516 214 520 88 566 88",
+      "M476 270 H584",
+      "M470 290 C556 306 520 436 566 436",
+    ],
+    chipsAt: [[520, 150], [532, 270]], labelGap: 50, match: true,
+  },
+  {
+    key: "narrow", vb: [360, 262], hub: [180, 66], hubR: 28,
+    pcs: [[62, 168], [180, 168], [298, 168]], mon: [88, 58],
+    links: [
+      "M180 0 V38",
+      "M158 84 C120 112 62 104 62 139",
+      "M180 94 V139",
+      "M202 84 C240 112 298 104 298 139",
+    ],
+    chipsAt: [[100, 112], [180, 117]], labelGap: 46, match: false,
+  },
+];
+---
+<figure class="journey v-b" data-journey aria-labelledby="journey-title" aria-describedby="journey-desc">
+  <figcaption class="sr-only">
+    <span id="journey-title">How TiDani answers a question</span>
+    <span id="journey-desc">An animation. Someone types "{QUESTION}". The question goes to TiDani and on to three
+      teammates' computers. Each computer searches its own files; the files and the search index stay on that computer.
+      Two computers find matching passages and send only those passages, encrypted. A third computer holds files above
+      the asker's level, so it is not used. TiDani's own AI composes the answer, which arrives with its sources,
+      {SOURCES.join(" and ")}. Nothing is used to train AI.</span>
+  </figcaption>
+
+  <div class="j-stage" aria-hidden="true">
+    <div class="j-win">
+      <div class="j-bar">
+        <span class="j-lights"><i></i><i></i><i></i></span>
+        <span class="j-title"><svg viewBox="0 0 48 48" class="j-mark"><path d="M10 12H38M24 12V38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="12" r="6"/><circle cx="38" cy="12" r="6"/><circle cx="24" cy="38" r="6"/></svg>Ask your team</span>
+        <span class="j-dots3"></span>
+      </div>
+      <div class="j-body">
+        <div class="j-q">{QUESTION}</div>
+        <div class="j-a">
+          <div class="j-status">
+            <span class="j-st j-st-ask"><span class="j-spin"></span><span class="j-ask-a">Asking 3 computers</span><span class="j-ask-b">Asking 2 computers · 1 above your level</span></span>
+            <span class="j-st j-st-compose"><span class="j-spin"></span>Composing on TiDani's own AI</span>
+            <span class="j-st j-st-done"><svg viewBox="0 0 16 16" class="j-ok"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Answered from 2 files on 2 computers</span>
+          </div>
+          <p class="j-text">{words.map((w) => /^\[\d\]$/.test(w)
+            ? <span class="w j-cite">{w.slice(1, 2)}</span>
+            : <span class="w">{w} </span>)}</p>
+          <div class="j-srcs">
+            {SOURCES.map((s, i) => (
+              <span class="j-chip"><span class="j-chip-n">{i + 1}</span><svg viewBox="0 0 16 16" class="j-file"><path d="M4 1.5h5l3.5 3.5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>{s}</span>
+            ))}
+          </div>
+          <div class="j-from">{PCS[0]!.name} · {PCS[1]!.name}</div>
+        </div>
+      </div>
+      <div class="j-compose">
+        <span class="j-input"><span class="j-ph">Ask a follow-up…</span><span class="j-typed"></span><span class="j-caret"></span></span>
+        <span class="j-send"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+    </div>
+
+    {LAYOUTS.map((L) => {
+      const id = (s: string) => `j${L.key[0]}-${s}`;
+      const [mw, mh] = L.mon;
+      return (
+        <svg class={`j-net j-net--${L.key}`} viewBox={`0 0 ${L.vb[0]} ${L.vb[1]}`} data-layout={L.key} focusable="false">
+          <defs>
+            <filter id={id("glow")} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+            <filter id={id("blur")} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+            <radialGradient id={id("hubg")}><stop offset="0" class="j-stop-a" /><stop offset="1" class="j-stop-b" /></radialGradient>
+            {L.pcs.map(([cx, cy], i) => <clipPath id={id(`scr${i}`)}><rect x={cx - mw / 2 + 6} y={cy - mh / 2 + 6} width={mw - 12} height={mh - 16} rx="4" /></clipPath>)}
+          </defs>
+
+          {/* links: base, glow, lit */}
+          {L.links.map((d, i) => (
+            <g class={`j-link j-link-${i}`}>
+              <path class="j-base" d={d} />
+              <g class="j-on"><path class="j-halo" d={d} filter={`url(#${id("blur")})`} /><path class="j-lit" d={d} data-path={i} /></g>
+            </g>
+          ))}
+
+          {/* hub: TiDani's own AI */}
+          <g class="j-hub">
+            <circle class="j-ring j-ring-1" cx={L.hub[0]} cy={L.hub[1]} r={L.hubR + 10} />
+            <circle class="j-ring j-ring-2" cx={L.hub[0]} cy={L.hub[1]} r={L.hubR + 10} />
+            <circle class="j-hub-halo" cx={L.hub[0]} cy={L.hub[1]} r={L.hubR * 1.9} fill={`url(#${id("hubg")})`} />
+            <circle class="j-hub-disc" cx={L.hub[0]} cy={L.hub[1]} r={L.hubR} />
+            <g class="j-hub-mark" transform={`translate(${L.hub[0] - L.hubR * 0.55} ${L.hub[1] - L.hubR * 0.6}) scale(${(L.hubR * 1.1) / 48})`}>
+              <path d="M10 12H38M24 12V38" fill="none" stroke-width="4.5" stroke-linecap="round" /><circle cx="10" cy="12" r="6" /><circle cx="38" cy="12" r="6" /><circle cx="24" cy="38" r="6" />
+            </g>
+            {L.key === "wide"
+              ? <><text class="j-label j-hub-name" x={L.hub[0] - 16} y={L.hub[1] + L.hubR + 30}>TiDani's own AI</text><text class="j-tag-t" x={L.hub[0] - 16} y={L.hub[1] + L.hubR + 47}>composes the answer</text></>
+              : <text class="j-label j-hub-name j-start" x={L.hub[0] + L.hubR + 12} y={L.hub[1] + 5}>TiDani's own AI</text>}
+          </g>
+
+          {/* computers */}
+          {L.pcs.map(([cx, cy], i) => {
+            const x = cx - mw / 2, y = cy - mh / 2;
+            const tagW = L.key === "wide" ? 118 : 114;
+            return (
+              <g class={`j-pc j-pc-${i + 1}`}>
+                <rect class="j-pc-glow" x={x - 6} y={y - 6} width={mw + 12} height={mh + 12} rx="14" filter={`url(#${id("blur")})`} />
+                <rect class="j-pc-body" x={x} y={y} width={mw} height={mh} rx="9" />
+                <rect class="j-pc-screen" x={x + 6} y={y + 6} width={mw - 12} height={mh - 16} rx="4" />
+                <rect class="j-pc-lit" x={x + 6} y={y + 6} width={mw - 12} height={mh - 16} rx="4" />
+                <g clip-path={`url(#${id(`scr${i}`)})`}><rect class="j-scan" x={x + 6} y={y - 4} width={mw - 12} height="10" /></g>
+                {/* folder + file lines: the files, staying put */}
+                <path class="j-folder" d={`M${x + 14} ${y + 16} h9 l3 3 h12 v15 h-24z`} />
+                <rect class="j-fl" x={x + 46} y={y + 17} width={mw - 62} height="3" rx="1.5" />
+                <rect class="j-fl j-fl-hit" x={x + 46} y={y + 25} width={(mw - 62) * 0.8} height="3" rx="1.5" />
+                <rect class="j-fl" x={x + 46} y={y + 33} width={(mw - 62) * 0.6} height="3" rx="1.5" />
+                <rect class="j-pc-stand" x={cx - 12} y={y + mh} width="24" height="5" rx="2" />
+                {i === 2 && (
+                  <g class="j-lock">
+                    <circle cx={x + mw - 4} cy={y + 4} r="11" />
+                    <path d={`M${x + mw - 8.5} ${y + 3} v-2.5 a4.5 4.5 0 0 1 9 0 v2.5`} fill="none" />
+                    <rect x={x + mw - 10} y={y + 3} width="12" height="8" rx="2" />
+                  </g>
+                )}
+                <text class="j-label" x={cx} y={cy + L.labelGap}>{PCS[i]!.name}</text>
+                <g class="j-tag j-tag-index">
+                  <rect x={cx - tagW / 2} y={cy + L.labelGap + 8} width={tagW} height="19" rx="9.5" />
+                  <circle cx={cx - tagW / 2 + 10} cy={cy + L.labelGap + 17.5} r="3" />
+                  <text class="j-tag-t" x={cx + 7} y={cy + L.labelGap + 21.5}>index stays here</text>
+                </g>
+                {i === 2 && <>
+                  <g class="j-tag j-tag-level"><rect x={cx - tagW / 2} y={cy + L.labelGap + 8} width={tagW} height="19" rx="9.5" /><text class="j-tag-t" x={cx} y={cy + L.labelGap + 21.5}>above your level</text></g>
+                  <g class="j-tag j-tag-none"><rect x={cx - tagW / 2} y={cy + L.labelGap + 8} width={tagW} height="19" rx="9.5" /><text class="j-tag-t" x={cx} y={cy + L.labelGap + 21.5}>nothing relevant</text></g>
+                </>}
+                {L.match && PCS[i]!.file && (
+                  <g class="j-match">
+                    <rect x={cx - (PCS[i]!.file.length * 6 + 34) / 2} y={y - 30} width={PCS[i]!.file.length * 6 + 34} height="21" rx="10.5" />
+                    <path class="j-match-ok" d={`M${cx - (PCS[i]!.file.length * 6 + 34) / 2 + 10} ${y - 19.5} l3 3 5.5 -6`} />
+                    <text class="j-tag-t" x={cx + 8} y={y - 15.5}>{PCS[i]!.file}</text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+
+          {/* passages travelling back: static positions (final frame) and moving copies */}
+          {[1, 2].map((n, k) => {
+            const [px, py] = L.chipsAt[k]!;
+            const chip = (
+              <>
+                <rect x="-45" y="-11" width="90" height="22" rx="11" />
+                <g class="j-lock-g"><path d="M-34 -1.5 v-2 a3.5 3.5 0 0 1 7 0 v2" fill="none" /><rect x="-35.5" y="-1.5" width="10" height="7.5" rx="1.6" /></g>
+                <text x="8" y="4">encrypted</text>
+              </>
+            );
+            return <>
+              <g class={`j-pchip j-pchip--static j-pchip-${n}`} transform={`translate(${px} ${py})`}>{chip}</g>
+              <g class={`j-pchip j-pchip--move`} data-chip={n} opacity="0">{chip}</g>
+            </>;
+          })}
+
+          {/* pulses (moved by journey.js) */}
+          {L.links.map((_, i) => (
+            <g class="j-pulse" data-pulse={i} opacity="0" filter={`url(#${id("glow")})`}>
+              <circle r="4.6" /><circle r="3.6" /><circle r="2.7" /><circle r="1.9" />
+            </g>
+          ))}
+        </svg>
+      );
+    })}
+  </div>
+
+  <div class="j-foot">
+    <ol class="j-caps">
+      <li data-step="1"><span class="j-n">01</span><span><strong>You ask</strong> in plain words.</span></li>
+      <li data-step="2"><span class="j-n">02</span><span><strong class="j-cap-a">Your teammates' computers search their own files</strong><strong class="j-cap-b">Computers search only what your level allows</strong></span></li>
+      <li data-step="3"><span class="j-n">03</span><span><strong>Only the matching passages travel</strong>, encrypted.</span></li>
+      <li data-step="4"><span class="j-n">04</span><span><strong>You get an answer</strong> with its sources.</span></li>
+    </ol>
+    <div class="j-ctrl" hidden data-journey-ctrl>
+      <button type="button" class="j-btn" data-journey-toggle aria-label="Pause animation">
+        <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1" /><rect x="9.4" y="3" width="2.6" height="10" rx="1" /></svg>
+        <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z" /></svg>
+      </button>
+      <button type="button" class="j-btn" data-journey-replay aria-label="Replay animation">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+</figure>
+<script>import "../scripts/journey.js";</script>

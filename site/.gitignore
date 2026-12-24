@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+!.env.production
+# Copied from ../brand by scripts/assets.mjs on every dev/build
+public/fonts/
+public/brand/
+public/favicon.ico
+public/favicon.svg
+public/apple-touch-icon.png
+public/icon-192.png
+public/icon-512.png
+public/icon-maskable-512.png
+public/social-1200x630.png
+public/og-1200x630.png

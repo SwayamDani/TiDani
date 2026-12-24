@@ -1,0 +1,250 @@
+{
+  "_comment": "Key wrapping (server/src/services/keys.py). A KEK is wrapped under the MASTER_KEY root, a DEK under its scope's KEK: AES-256-GCM, base64(nonce[12] || ciphertext || tag), with the AAD strings below. Wrapped keys move between systems byte for byte, so these strings must not change. Hex fields are bytes. A KMS root binds the same scope and version through its EncryptionContext instead (services/kms.py). The DEK AAD joins its fields with an unescaped '|', so `dek_aad_rejects` must be refused (N26).",
+  "kek_aad": [
+    {
+      "scope": "platform",
+      "version": 1,
+      "aad": "swarm/kek/1|platform|1"
+    },
+    {
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "version": 7,
+      "aad": "swarm/kek/1|org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f|7"
+    }
+  ],
+  "dek_aad": [
+    {
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "scope": "platform",
+      "subject": "",
+      "purpose": "oauth_sessions.tokens",
+      "kek_version": 1,
+      "aad": "swarm/dek/1|a1b2c3d4-0000-4000-8000-000000000001|platform||oauth_sessions.tokens|1"
+    },
+    {
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "aad": "swarm/dek/1|a1b2c3d4-0000-4000-8000-000000000002|org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f|3e2d1c0b-a987-4654-b321-0fedcba98765|messages.content|3"
+    },
+    {
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000007",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "",
+      "purpose": "index:classification.path",
+      "kek_version": 2,
+      "aad": "swarm/dek/1|a1b2c3d4-0000-4000-8000-000000000007|org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f||index:classification.path|2"
+    }
+  ],
+  "dek_aad_rejects": [
+    {
+      "name": "a '|' in the subject",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "a|b",
+      "purpose": "c",
+      "kek_version": 1
+    },
+    {
+      "name": "a '|' in the purpose",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "a",
+      "purpose": "b|c",
+      "kek_version": 1
+    },
+    {
+      "name": "a lone '|' as the subject",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "|",
+      "purpose": "messages.content",
+      "kek_version": 1
+    }
+  ],
+  "kek_wraps": [
+    {
+      "root_key": "03fd86405b24fb80f558842d6f9af52705294c343bf221fa10306eb36f3d1491",
+      "scope": "platform",
+      "version": 1,
+      "nonce": "825c356c9fd423ce4468bffc",
+      "kek": "bb42ec486ac78c3de589f056cf1d0d91ce37d9e874b7d53d70febfd343c73be0",
+      "wrapped": "glw1bJ/UI85EaL/8amlhU2yOn3M+XA21XpJwK9zE97U+f62Mco8bVJM2UtZ40AJHPvWQ79FF0YN9/ySm"
+    },
+    {
+      "root_key": "03fd86405b24fb80f558842d6f9af52705294c343bf221fa10306eb36f3d1491",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "version": 2,
+      "nonce": "4567cd1953fe309bf889d95c",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "wrapped": "RWfNGVP+MJv4idlcx/QH1SP/Qvq6udMLiDwemd6qzYBAYxadh3kWz8KLdFz7X/7xQsQCfb5lXMy/WDkT"
+    }
+  ],
+  "dek_wraps": [
+    {
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "scope": "platform",
+      "subject": "",
+      "purpose": "oauth_sessions.tokens",
+      "kek_version": 1,
+      "kek": "bb42ec486ac78c3de589f056cf1d0d91ce37d9e874b7d53d70febfd343c73be0",
+      "nonce": "a8f6bb01d0aa1bd25e37c7d4",
+      "dek": "cfc869074f0c3932039071118f6829d5a2b855538534c53d3e5818b33a665145",
+      "wrapped": "qPa7AdCqG9JeN8fUZ0JdF9KdeaKt3b/8CQPlHbA5/otWfQxIopaUfTckYRhVQs+F1DAVMK2P/WrGwMfZ"
+    },
+    {
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "nonce": "909d35b551184f6e4878e711",
+      "dek": "f4e90bbcdb615fdc161a1153233ecfeea2cac379e245332c5bd39c68293e70f1",
+      "wrapped": "kJ01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    },
+    {
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000007",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "",
+      "purpose": "index:classification.path",
+      "kek_version": 2,
+      "kek": "9ed14259a8916b6dee7a2066ffc1d134f4b01c9e329a48e165d3fa3ef5e64d5e",
+      "nonce": "85301c3b2576bece83ecf27c",
+      "dek": "2bc0706e46ef4ed5bf09845d82a4069fd07f45516b11dc0ee2d80d7f4aaccfad",
+      "wrapped": "hTAcOyV2vs6D7PJ8o4Y340JR5Gvg7c1OD6UcZyql7a96xGAV99tGth40eJh6gotydebF4CeLd7lh0/iq"
+    }
+  ],
+  "unwrap_rejects": [
+    {
+      "name": "KEK, another version",
+      "kind": "kek",
+      "root_key": "03fd86405b24fb80f558842d6f9af52705294c343bf221fa10306eb36f3d1491",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "version": 3,
+      "wrapped": "RWfNGVP+MJv4idlcx/QH1SP/Qvq6udMLiDwemd6qzYBAYxadh3kWz8KLdFz7X/7xQsQCfb5lXMy/WDkT"
+    },
+    {
+      "name": "KEK, another scope",
+      "kind": "kek",
+      "root_key": "03fd86405b24fb80f558842d6f9af52705294c343bf221fa10306eb36f3d1491",
+      "scope": "org:0d9e8f7a-6b5c-4d3e-8f21-0a9b8c7d6e5f",
+      "version": 2,
+      "wrapped": "RWfNGVP+MJv4idlcx/QH1SP/Qvq6udMLiDwemd6qzYBAYxadh3kWz8KLdFz7X/7xQsQCfb5lXMy/WDkT"
+    },
+    {
+      "name": "KEK, the platform scope",
+      "kind": "kek",
+      "root_key": "03fd86405b24fb80f558842d6f9af52705294c343bf221fa10306eb36f3d1491",
+      "scope": "platform",
+      "version": 2,
+      "wrapped": "RWfNGVP+MJv4idlcx/QH1SP/Qvq6udMLiDwemd6qzYBAYxadh3kWz8KLdFz7X/7xQsQCfb5lXMy/WDkT"
+    },
+    {
+      "name": "KEK, another root",
+      "kind": "kek",
+      "root_key": "f5d9f8e6cf2e7fe9f6326967d3d3e80237333f604c0754176190bf2185ce5255",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "version": 2,
+      "wrapped": "RWfNGVP+MJv4idlcx/QH1SP/Qvq6udMLiDwemd6qzYBAYxadh3kWz8KLdFz7X/7xQsQCfb5lXMy/WDkT"
+    },
+    {
+      "name": "KEK, a flipped tag bit",
+      "kind": "kek",
+      "root_key": "03fd86405b24fb80f558842d6f9af52705294c343bf221fa10306eb36f3d1491",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "version": 2,
+      "wrapped": "RWfNGVP+MJv4idlcx/QH1SP/Qvq6udMLiDwemd6qzYBAYxadh3kWz8KLdFz7X/7xQsQCfb5lXMy/WDkS"
+    },
+    {
+      "name": "DEK, another DEK id",
+      "kind": "dek",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000009",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "wrapped": "kJ01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    },
+    {
+      "name": "DEK, another scope",
+      "kind": "dek",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:0d9e8f7a-6b5c-4d3e-8f21-0a9b8c7d6e5f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "wrapped": "kJ01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    },
+    {
+      "name": "DEK, another person",
+      "kind": "dek",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "wrapped": "kJ01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    },
+    {
+      "name": "DEK, another purpose",
+      "kind": "dek",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.sources",
+      "kek_version": 3,
+      "wrapped": "kJ01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    },
+    {
+      "name": "DEK, another KEK version",
+      "kind": "dek",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 4,
+      "wrapped": "kJ01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    },
+    {
+      "name": "DEK, another KEK",
+      "kind": "dek",
+      "kek": "dbfbc5f8801dc20807a2bcfdb4e187d3f1944ec6343b7993e2a022e6c029235b",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "wrapped": "kJ01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    },
+    {
+      "name": "DEK, nonce only",
+      "kind": "dek",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "wrapped": "kJ01tVEYT25IeOcR"
+    },
+    {
+      "name": "DEK, not base64",
+      "kind": "dek",
+      "kek": "5c701778c6199ec92ede679e3b2598147579c083130eb0cf08e0162d3931b21e",
+      "dek_id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "scope": "org:6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f",
+      "subject": "3e2d1c0b-a987-4654-b321-0fedcba98765",
+      "purpose": "messages.content",
+      "kek_version": 3,
+      "wrapped": "*J01tVEYT25IeOcRNbQAuU0LkMZAH+zqkhOYHVz8zwIQiZhkSDx0PWXgYpFR1uJMxYXNrjXBhure0W9o"
+    }
+  ]
+}

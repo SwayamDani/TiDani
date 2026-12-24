@@ -1,0 +1,6894 @@
+{
+ "_comment": "Conformance contract for swarm-tokenizer. Native tests (cargo test) and the WebAssembly test (scripts/wasm-test.sh) both assert against this file. 'terms' is tokenize_document output; 'rare' its identifier-like terms (repeats kept); query_* are the same deduplicated. Hash, bloom and sizing sections are produced by scripts/gen_hash_vectors.py. Changing any expectation means bumping TOKENIZER_VERSION.",
+ "tokenizer_version": 2,
+ "tokenize": [
+  {
+   "input": "",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": " ",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "\n\t ",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "Hello, world!",
+   "terms": [
+    "hello",
+    "world"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hello",
+    "world"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "The quick brown fox.",
+   "terms": [
+    "the",
+    "quick",
+    "brown",
+    "fox"
+   ],
+   "rare": [],
+   "query_terms": [
+    "the",
+    "quick",
+    "brown",
+    "fox"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "hello   world",
+   "terms": [
+    "hello",
+    "world"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hello",
+    "world"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "line one\nline two\r\nline three",
+   "terms": [
+    "line",
+    "one",
+    "line",
+    "two",
+    "line",
+    "three"
+   ],
+   "rare": [],
+   "query_terms": [
+    "line",
+    "one",
+    "two",
+    "three"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a",
+   "terms": [
+    "a"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "I",
+   "terms": [
+    "i"
+   ],
+   "rare": [],
+   "query_terms": [
+    "i"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "I am",
+   "terms": [
+    "i",
+    "am"
+   ],
+   "rare": [],
+   "query_terms": [
+    "i",
+    "am"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "C",
+   "terms": [
+    "c"
+   ],
+   "rare": [],
+   "query_terms": [
+    "c"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "R and C",
+   "terms": [
+    "r",
+    "and",
+    "c"
+   ],
+   "rare": [],
+   "query_terms": [
+    "r",
+    "and",
+    "c"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "x",
+   "terms": [
+    "x"
+   ],
+   "rare": [],
+   "query_terms": [
+    "x"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "...",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "---",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "!?;:",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "(parenthesised) [bracketed] {braced}",
+   "terms": [
+    "parenthesised",
+    "bracketed",
+    "braced"
+   ],
+   "rare": [],
+   "query_terms": [
+    "parenthesised",
+    "bracketed",
+    "braced"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "\"quoted\" 'single'",
+   "terms": [
+    "quoted",
+    "single"
+   ],
+   "rare": [],
+   "query_terms": [
+    "quoted",
+    "single"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Well, well...",
+   "terms": [
+    "well",
+    "well"
+   ],
+   "rare": [],
+   "query_terms": [
+    "well"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "end.",
+   "terms": [
+    "end"
+   ],
+   "rare": [],
+   "query_terms": [
+    "end"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Mr. Smith went to Washington.",
+   "terms": [
+    "mr",
+    "smith",
+    "went",
+    "to",
+    "washington"
+   ],
+   "rare": [],
+   "query_terms": [
+    "mr",
+    "smith",
+    "went",
+    "to",
+    "washington"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "wait—what?",
+   "terms": [
+    "wait",
+    "what"
+   ],
+   "rare": [],
+   "query_terms": [
+    "wait",
+    "what"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a - b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a -- b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "-leading and trailing-",
+   "terms": [
+    "leading",
+    "and",
+    "trailing"
+   ],
+   "rare": [],
+   "query_terms": [
+    "leading",
+    "and",
+    "trailing"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "HELLO",
+   "terms": [
+    "hello"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hello"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Hello",
+   "terms": [
+    "hello"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hello"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "hello",
+   "terms": [
+    "hello"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hello"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "MiXeD",
+   "terms": [
+    "mixed",
+    "mi",
+    "xe"
+   ],
+   "rare": [
+    "mixed"
+   ],
+   "query_terms": [
+    "mixed",
+    "mi",
+    "xe"
+   ],
+   "query_rare": [
+    "mixed"
+   ]
+  },
+  {
+   "input": "Straße",
+   "terms": [
+    "strasse"
+   ],
+   "rare": [],
+   "query_terms": [
+    "strasse"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "STRASSE",
+   "terms": [
+    "strasse"
+   ],
+   "rare": [],
+   "query_terms": [
+    "strasse"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ΣΊΣΥΦΟΣ",
+   "terms": [
+    "σίσυφοσ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "σίσυφοσ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "İstanbul",
+   "terms": [
+    "i̇stanbul"
+   ],
+   "rare": [],
+   "query_terms": [
+    "i̇stanbul"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ǅ",
+   "terms": [
+    "dž"
+   ],
+   "rare": [],
+   "query_terms": [
+    "dž"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ﬁne ﬃ",
+   "terms": [
+    "fine",
+    "ffi"
+   ],
+   "rare": [],
+   "query_terms": [
+    "fine",
+    "ffi"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ÀÉÎ",
+   "terms": [
+    "àéî"
+   ],
+   "rare": [],
+   "query_terms": [
+    "àéî"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "naïve café",
+   "terms": [
+    "naïve",
+    "café"
+   ],
+   "rare": [],
+   "query_terms": [
+    "naïve",
+    "café"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ｆｕｌｌｗｉｄｔｈ ＡＢＣ１２３",
+   "terms": [
+    "fullwidth",
+    "abc123",
+    "abc",
+    "123"
+   ],
+   "rare": [
+    "abc123"
+   ],
+   "query_terms": [
+    "fullwidth",
+    "abc123",
+    "abc",
+    "123"
+   ],
+   "query_rare": [
+    "abc123"
+   ]
+  },
+  {
+   "input": "ﬁ",
+   "terms": [
+    "fi"
+   ],
+   "rare": [],
+   "query_terms": [
+    "fi"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "①②③",
+   "terms": [
+    "123"
+   ],
+   "rare": [],
+   "query_terms": [
+    "123"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "½",
+   "terms": [
+    "1⁄2"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1⁄2"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "é",
+   "terms": [
+    "é"
+   ],
+   "rare": [],
+   "query_terms": [
+    "é"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "café",
+   "terms": [
+    "café"
+   ],
+   "rare": [],
+   "query_terms": [
+    "café"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "café",
+   "terms": [
+    "café"
+   ],
+   "rare": [],
+   "query_terms": [
+    "café"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Å",
+   "terms": [
+    "å"
+   ],
+   "rare": [],
+   "query_terms": [
+    "å"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Å",
+   "terms": [
+    "å"
+   ],
+   "rare": [],
+   "query_terms": [
+    "å"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "㌔",
+   "terms": [
+    "キロ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "キロ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ｶﾀｶﾅ",
+   "terms": [
+    "カタ",
+    "タカ",
+    "カナ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "カタ",
+    "タカ",
+    "カナ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "getUserById",
+   "terms": [
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "rare": [
+    "getuserbyid"
+   ],
+   "query_terms": [
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "query_rare": [
+    "getuserbyid"
+   ]
+  },
+  {
+   "input": "GetUserById",
+   "terms": [
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "rare": [
+    "getuserbyid"
+   ],
+   "query_terms": [
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "query_rare": [
+    "getuserbyid"
+   ]
+  },
+  {
+   "input": "get_user_by_id",
+   "terms": [
+    "get_user_by_id",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "rare": [
+    "get_user_by_id"
+   ],
+   "query_terms": [
+    "get_user_by_id",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "query_rare": [
+    "get_user_by_id"
+   ]
+  },
+  {
+   "input": "GET_USER_BY_ID",
+   "terms": [
+    "get_user_by_id",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "rare": [
+    "get_user_by_id"
+   ],
+   "query_terms": [
+    "get_user_by_id",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "query_rare": [
+    "get_user_by_id"
+   ]
+  },
+  {
+   "input": "get-user-by-id",
+   "terms": [
+    "get-user-by-id",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "rare": [
+    "get-user-by-id"
+   ],
+   "query_terms": [
+    "get-user-by-id",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "query_rare": [
+    "get-user-by-id"
+   ]
+  },
+  {
+   "input": "kebab-case-name",
+   "terms": [
+    "kebab-case-name",
+    "kebab",
+    "case",
+    "name"
+   ],
+   "rare": [
+    "kebab-case-name"
+   ],
+   "query_terms": [
+    "kebab-case-name",
+    "kebab",
+    "case",
+    "name"
+   ],
+   "query_rare": [
+    "kebab-case-name"
+   ]
+  },
+  {
+   "input": "well-known",
+   "terms": [
+    "well-known",
+    "well",
+    "known"
+   ],
+   "rare": [],
+   "query_terms": [
+    "well-known",
+    "well",
+    "known"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "state-of-the-art",
+   "terms": [
+    "state-of-the-art",
+    "state",
+    "of",
+    "the",
+    "art"
+   ],
+   "rare": [
+    "state-of-the-art"
+   ],
+   "query_terms": [
+    "state-of-the-art",
+    "state",
+    "of",
+    "the",
+    "art"
+   ],
+   "query_rare": [
+    "state-of-the-art"
+   ]
+  },
+  {
+   "input": "HTTPServer",
+   "terms": [
+    "httpserver",
+    "http",
+    "server"
+   ],
+   "rare": [
+    "httpserver"
+   ],
+   "query_terms": [
+    "httpserver",
+    "http",
+    "server"
+   ],
+   "query_rare": [
+    "httpserver"
+   ]
+  },
+  {
+   "input": "HTTPServer2",
+   "terms": [
+    "httpserver2",
+    "http",
+    "server",
+    "2"
+   ],
+   "rare": [
+    "httpserver2"
+   ],
+   "query_terms": [
+    "httpserver2",
+    "http",
+    "server",
+    "2"
+   ],
+   "query_rare": [
+    "httpserver2"
+   ]
+  },
+  {
+   "input": "parseHTTPResponse",
+   "terms": [
+    "parsehttpresponse",
+    "parse",
+    "http",
+    "response"
+   ],
+   "rare": [
+    "parsehttpresponse"
+   ],
+   "query_terms": [
+    "parsehttpresponse",
+    "parse",
+    "http",
+    "response"
+   ],
+   "query_rare": [
+    "parsehttpresponse"
+   ]
+  },
+  {
+   "input": "XMLHttpRequest",
+   "terms": [
+    "xmlhttprequest",
+    "xml",
+    "http",
+    "request"
+   ],
+   "rare": [
+    "xmlhttprequest"
+   ],
+   "query_terms": [
+    "xmlhttprequest",
+    "xml",
+    "http",
+    "request"
+   ],
+   "query_rare": [
+    "xmlhttprequest"
+   ]
+  },
+  {
+   "input": "iPhone",
+   "terms": [
+    "iphone",
+    "phone"
+   ],
+   "rare": [
+    "iphone"
+   ],
+   "query_terms": [
+    "iphone",
+    "phone"
+   ],
+   "query_rare": [
+    "iphone"
+   ]
+  },
+  {
+   "input": "iPhone15",
+   "terms": [
+    "iphone15",
+    "phone",
+    "15"
+   ],
+   "rare": [
+    "iphone15"
+   ],
+   "query_terms": [
+    "iphone15",
+    "phone",
+    "15"
+   ],
+   "query_rare": [
+    "iphone15"
+   ]
+  },
+  {
+   "input": "IPv4",
+   "terms": [
+    "ipv4",
+    "pv",
+    "4"
+   ],
+   "rare": [
+    "ipv4"
+   ],
+   "query_terms": [
+    "ipv4",
+    "pv",
+    "4"
+   ],
+   "query_rare": [
+    "ipv4"
+   ]
+  },
+  {
+   "input": "McDonald",
+   "terms": [
+    "mcdonald",
+    "mc",
+    "donald"
+   ],
+   "rare": [
+    "mcdonald"
+   ],
+   "query_terms": [
+    "mcdonald",
+    "mc",
+    "donald"
+   ],
+   "query_rare": [
+    "mcdonald"
+   ]
+  },
+  {
+   "input": "OAuth2",
+   "terms": [
+    "oauth2",
+    "auth",
+    "2"
+   ],
+   "rare": [
+    "oauth2"
+   ],
+   "query_terms": [
+    "oauth2",
+    "auth",
+    "2"
+   ],
+   "query_rare": [
+    "oauth2"
+   ]
+  },
+  {
+   "input": "camelCase",
+   "terms": [
+    "camelcase",
+    "camel",
+    "case"
+   ],
+   "rare": [
+    "camelcase"
+   ],
+   "query_terms": [
+    "camelcase",
+    "camel",
+    "case"
+   ],
+   "query_rare": [
+    "camelcase"
+   ]
+  },
+  {
+   "input": "snake_case",
+   "terms": [
+    "snake_case",
+    "snake",
+    "case"
+   ],
+   "rare": [
+    "snake_case"
+   ],
+   "query_terms": [
+    "snake_case",
+    "snake",
+    "case"
+   ],
+   "query_rare": [
+    "snake_case"
+   ]
+  },
+  {
+   "input": "__init__",
+   "terms": [
+    "__init__",
+    "init"
+   ],
+   "rare": [
+    "__init__"
+   ],
+   "query_terms": [
+    "__init__",
+    "init"
+   ],
+   "query_rare": [
+    "__init__"
+   ]
+  },
+  {
+   "input": "_private",
+   "terms": [
+    "_private",
+    "private"
+   ],
+   "rare": [
+    "_private"
+   ],
+   "query_terms": [
+    "_private",
+    "private"
+   ],
+   "query_rare": [
+    "_private"
+   ]
+  },
+  {
+   "input": "trailing_",
+   "terms": [
+    "trailing_",
+    "trailing"
+   ],
+   "rare": [
+    "trailing_"
+   ],
+   "query_terms": [
+    "trailing_",
+    "trailing"
+   ],
+   "query_rare": [
+    "trailing_"
+   ]
+  },
+  {
+   "input": "a_b",
+   "terms": [
+    "a_b"
+   ],
+   "rare": [
+    "a_b"
+   ],
+   "query_terms": [
+    "a_b"
+   ],
+   "query_rare": [
+    "a_b"
+   ]
+  },
+  {
+   "input": "a__b",
+   "terms": [
+    "a__b"
+   ],
+   "rare": [
+    "a__b"
+   ],
+   "query_terms": [
+    "a__b"
+   ],
+   "query_rare": [
+    "a__b"
+   ]
+  },
+  {
+   "input": "x_y_z",
+   "terms": [
+    "x_y_z"
+   ],
+   "rare": [
+    "x_y_z"
+   ],
+   "query_terms": [
+    "x_y_z"
+   ],
+   "query_rare": [
+    "x_y_z"
+   ]
+  },
+  {
+   "input": "pkg.module.func",
+   "terms": [
+    "pkg.module.func",
+    "pkg",
+    "module",
+    "func"
+   ],
+   "rare": [
+    "pkg.module.func"
+   ],
+   "query_terms": [
+    "pkg.module.func",
+    "pkg",
+    "module",
+    "func"
+   ],
+   "query_rare": [
+    "pkg.module.func"
+   ]
+  },
+  {
+   "input": "os.path.join",
+   "terms": [
+    "os.path.join",
+    "os",
+    "path",
+    "join"
+   ],
+   "rare": [
+    "os.path.join"
+   ],
+   "query_terms": [
+    "os.path.join",
+    "os",
+    "path",
+    "join"
+   ],
+   "query_rare": [
+    "os.path.join"
+   ]
+  },
+  {
+   "input": "self.user.name",
+   "terms": [
+    "self.user.name",
+    "self",
+    "user",
+    "name"
+   ],
+   "rare": [
+    "self.user.name"
+   ],
+   "query_terms": [
+    "self.user.name",
+    "self",
+    "user",
+    "name"
+   ],
+   "query_rare": [
+    "self.user.name"
+   ]
+  },
+  {
+   "input": "Node.js",
+   "terms": [
+    "node.js",
+    "node",
+    "js"
+   ],
+   "rare": [
+    "node.js"
+   ],
+   "query_terms": [
+    "node.js",
+    "node",
+    "js"
+   ],
+   "query_rare": [
+    "node.js"
+   ]
+  },
+  {
+   "input": "example.com",
+   "terms": [
+    "example.com",
+    "example",
+    "com"
+   ],
+   "rare": [
+    "example.com"
+   ],
+   "query_terms": [
+    "example.com",
+    "example",
+    "com"
+   ],
+   "query_rare": [
+    "example.com"
+   ]
+  },
+  {
+   "input": "e.g.",
+   "terms": [
+    "e.g"
+   ],
+   "rare": [],
+   "query_terms": [
+    "e.g"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "e.g. this",
+   "terms": [
+    "e.g",
+    "this"
+   ],
+   "rare": [],
+   "query_terms": [
+    "e.g",
+    "this"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "i.e.",
+   "terms": [
+    "i.e"
+   ],
+   "rare": [],
+   "query_terms": [
+    "i.e"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "U.S.A.",
+   "terms": [
+    "u.s.a"
+   ],
+   "rare": [],
+   "query_terms": [
+    "u.s.a"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo::bar::Baz",
+   "terms": [
+    "foo::bar::baz",
+    "foo",
+    "bar",
+    "baz"
+   ],
+   "rare": [
+    "foo::bar::baz"
+   ],
+   "query_terms": [
+    "foo::bar::baz",
+    "foo",
+    "bar",
+    "baz"
+   ],
+   "query_rare": [
+    "foo::bar::baz"
+   ]
+  },
+  {
+   "input": "std::collections::HashMap",
+   "terms": [
+    "std::collections::hashmap",
+    "std",
+    "collections",
+    "hash",
+    "map"
+   ],
+   "rare": [
+    "std::collections::hashmap"
+   ],
+   "query_terms": [
+    "std::collections::hashmap",
+    "std",
+    "collections",
+    "hash",
+    "map"
+   ],
+   "query_rare": [
+    "std::collections::hashmap"
+   ]
+  },
+  {
+   "input": "a.b.c.d.e",
+   "terms": [
+    "a.b.c.d.e"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a.b.c.d.e"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "obj.getUserById(id)",
+   "terms": [
+    "obj.getuserbyid",
+    "obj",
+    "get",
+    "user",
+    "by",
+    "id",
+    "id"
+   ],
+   "rare": [
+    "obj.getuserbyid"
+   ],
+   "query_terms": [
+    "obj.getuserbyid",
+    "obj",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "query_rare": [
+    "obj.getuserbyid"
+   ]
+  },
+  {
+   "input": "myVar=1",
+   "terms": [
+    "myvar",
+    "my",
+    "var",
+    "1"
+   ],
+   "rare": [
+    "myvar"
+   ],
+   "query_terms": [
+    "myvar",
+    "my",
+    "var",
+    "1"
+   ],
+   "query_rare": [
+    "myvar"
+   ]
+  },
+  {
+   "input": "x=y+z",
+   "terms": [
+    "x",
+    "y",
+    "z"
+   ],
+   "rare": [],
+   "query_terms": [
+    "x",
+    "y",
+    "z"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "v1.2.3",
+   "terms": [
+    "v1.2.3",
+    "1",
+    "2",
+    "3"
+   ],
+   "rare": [
+    "v1.2.3"
+   ],
+   "query_terms": [
+    "v1.2.3",
+    "1",
+    "2",
+    "3"
+   ],
+   "query_rare": [
+    "v1.2.3"
+   ]
+  },
+  {
+   "input": "1.2.3",
+   "terms": [
+    "1.2.3",
+    "1",
+    "2",
+    "3"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1.2.3",
+    "1",
+    "2",
+    "3"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "10.4.2-beta.1",
+   "terms": [
+    "10.4.2-beta.1",
+    "10",
+    "4",
+    "2",
+    "beta",
+    "1"
+   ],
+   "rare": [
+    "10.4.2-beta.1"
+   ],
+   "query_terms": [
+    "10.4.2-beta.1",
+    "10",
+    "4",
+    "2",
+    "beta",
+    "1"
+   ],
+   "query_rare": [
+    "10.4.2-beta.1"
+   ]
+  },
+  {
+   "input": "2.0",
+   "terms": [
+    "2.0",
+    "2",
+    "0"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2.0",
+    "2",
+    "0"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "3.14",
+   "terms": [
+    "3.14",
+    "3",
+    "14"
+   ],
+   "rare": [],
+   "query_terms": [
+    "3.14",
+    "3",
+    "14"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "3.14159",
+   "terms": [
+    "3.14159",
+    "3",
+    "14159"
+   ],
+   "rare": [],
+   "query_terms": [
+    "3.14159",
+    "3",
+    "14159"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "version 2.0.1 released",
+   "terms": [
+    "version",
+    "2.0.1",
+    "2",
+    "0",
+    "1",
+    "released"
+   ],
+   "rare": [],
+   "query_terms": [
+    "version",
+    "2.0.1",
+    "2",
+    "0",
+    "1",
+    "released"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1,234",
+   "terms": [
+    "1234"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1234"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1,234,567",
+   "terms": [
+    "1234567"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1234567"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1,234,567.89",
+   "terms": [
+    "1234567.89"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1234567.89"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "12,34",
+   "terms": [
+    "12,34",
+    "12",
+    "34"
+   ],
+   "rare": [],
+   "query_terms": [
+    "12,34",
+    "12",
+    "34"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1.234,56",
+   "terms": [
+    "1.234,56",
+    "1",
+    "234",
+    "56"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1.234,56",
+    "1",
+    "234",
+    "56"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1_000_000",
+   "terms": [
+    "1_000_000",
+    "1",
+    "000",
+    "000"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1_000_000",
+    "1",
+    "000"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "0x1F",
+   "terms": [
+    "0x1f",
+    "0",
+    "1"
+   ],
+   "rare": [
+    "0x1f"
+   ],
+   "query_terms": [
+    "0x1f",
+    "0",
+    "1"
+   ],
+   "query_rare": [
+    "0x1f"
+   ]
+  },
+  {
+   "input": "0xDEADBEEF",
+   "terms": [
+    "0xdeadbeef",
+    "0",
+    "deadbeef"
+   ],
+   "rare": [
+    "0xdeadbeef"
+   ],
+   "query_terms": [
+    "0xdeadbeef",
+    "0",
+    "deadbeef"
+   ],
+   "query_rare": [
+    "0xdeadbeef"
+   ]
+  },
+  {
+   "input": "100%",
+   "terms": [
+    "100"
+   ],
+   "rare": [],
+   "query_terms": [
+    "100"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "$5.99",
+   "terms": [
+    "5.99",
+    "5",
+    "99"
+   ],
+   "rare": [],
+   "query_terms": [
+    "5.99",
+    "5",
+    "99"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "€1.234,50",
+   "terms": [
+    "1.234,50",
+    "1",
+    "234",
+    "50"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1.234,50",
+    "1",
+    "234",
+    "50"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1e10",
+   "terms": [
+    "1e10",
+    "1",
+    "10"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1e10",
+    "1",
+    "10"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1/2",
+   "terms": [
+    "1/2",
+    "1",
+    "2"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1/2",
+    "1",
+    "2"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "12:30",
+   "terms": [
+    "12:30",
+    "12",
+    "30"
+   ],
+   "rare": [],
+   "query_terms": [
+    "12:30",
+    "12",
+    "30"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "2024-01-05",
+   "terms": [
+    "2024-01-05",
+    "2024",
+    "01",
+    "05"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024-01-05",
+    "2024",
+    "01",
+    "05"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "2024/01/05",
+   "terms": [
+    "2024/01/05",
+    "2024",
+    "01",
+    "05"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024/01/05",
+    "2024",
+    "01",
+    "05"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "10:30:15",
+   "terms": [
+    "10:30:15",
+    "10",
+    "30",
+    "15"
+   ],
+   "rare": [],
+   "query_terms": [
+    "10:30:15",
+    "10",
+    "30",
+    "15"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1st 2nd 3rd",
+   "terms": [
+    "1st",
+    "1",
+    "st",
+    "2nd",
+    "2",
+    "nd",
+    "3rd",
+    "3",
+    "rd"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1st",
+    "1",
+    "st",
+    "2nd",
+    "2",
+    "nd",
+    "3rd",
+    "3",
+    "rd"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "3D",
+   "terms": [
+    "3d",
+    "3"
+   ],
+   "rare": [],
+   "query_terms": [
+    "3d",
+    "3"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "4k",
+   "terms": [
+    "4k",
+    "4"
+   ],
+   "rare": [],
+   "query_terms": [
+    "4k",
+    "4"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "2fa",
+   "terms": [
+    "2fa",
+    "2",
+    "fa"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2fa",
+    "2",
+    "fa"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "h2o",
+   "terms": [
+    "h2o",
+    "2"
+   ],
+   "rare": [],
+   "query_terms": [
+    "h2o",
+    "2"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "sha256",
+   "terms": [
+    "sha256",
+    "sha",
+    "256"
+   ],
+   "rare": [
+    "sha256"
+   ],
+   "query_terms": [
+    "sha256",
+    "sha",
+    "256"
+   ],
+   "query_rare": [
+    "sha256"
+   ]
+  },
+  {
+   "input": "SHA-256",
+   "terms": [
+    "sha-256",
+    "sha",
+    "256"
+   ],
+   "rare": [
+    "sha-256"
+   ],
+   "query_terms": [
+    "sha-256",
+    "sha",
+    "256"
+   ],
+   "query_rare": [
+    "sha-256"
+   ]
+  },
+  {
+   "input": "md5sum",
+   "terms": [
+    "md5sum",
+    "md",
+    "5",
+    "sum"
+   ],
+   "rare": [
+    "md5sum"
+   ],
+   "query_terms": [
+    "md5sum",
+    "md",
+    "5",
+    "sum"
+   ],
+   "query_rare": [
+    "md5sum"
+   ]
+  },
+  {
+   "input": "x86_64",
+   "terms": [
+    "x86_64",
+    "86",
+    "64"
+   ],
+   "rare": [
+    "x86_64"
+   ],
+   "query_terms": [
+    "x86_64",
+    "86",
+    "64"
+   ],
+   "query_rare": [
+    "x86_64"
+   ]
+  },
+  {
+   "input": "mp3",
+   "terms": [
+    "mp3",
+    "mp",
+    "3"
+   ],
+   "rare": [],
+   "query_terms": [
+    "mp3",
+    "mp",
+    "3"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "utf-8",
+   "terms": [
+    "utf-8",
+    "utf",
+    "8"
+   ],
+   "rare": [
+    "utf-8"
+   ],
+   "query_terms": [
+    "utf-8",
+    "utf",
+    "8"
+   ],
+   "query_rare": [
+    "utf-8"
+   ]
+  },
+  {
+   "input": "UTF8",
+   "terms": [
+    "utf8",
+    "utf",
+    "8"
+   ],
+   "rare": [
+    "utf8"
+   ],
+   "query_terms": [
+    "utf8",
+    "utf",
+    "8"
+   ],
+   "query_rare": [
+    "utf8"
+   ]
+  },
+  {
+   "input": "007",
+   "terms": [
+    "007"
+   ],
+   "rare": [],
+   "query_terms": [
+    "007"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "00418",
+   "terms": [
+    "00418"
+   ],
+   "rare": [],
+   "query_terms": [
+    "00418"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "12345",
+   "terms": [
+    "12345"
+   ],
+   "rare": [],
+   "query_terms": [
+    "12345"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1234",
+   "terms": [
+    "1234"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1234"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "123456789012",
+   "terms": [
+    "123456789012"
+   ],
+   "rare": [],
+   "query_terms": [
+    "123456789012"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "+1 (555) 010-9999",
+   "terms": [
+    "1",
+    "555",
+    "010-9999",
+    "010",
+    "9999"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1",
+    "555",
+    "010-9999",
+    "010",
+    "9999"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "555-0100",
+   "terms": [
+    "555-0100",
+    "555",
+    "0100"
+   ],
+   "rare": [],
+   "query_terms": [
+    "555-0100",
+    "555",
+    "0100"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "INV-2029-00418",
+   "terms": [
+    "inv-2029-00418",
+    "inv",
+    "2029",
+    "00418"
+   ],
+   "rare": [
+    "inv-2029-00418"
+   ],
+   "query_terms": [
+    "inv-2029-00418",
+    "inv",
+    "2029",
+    "00418"
+   ],
+   "query_rare": [
+    "inv-2029-00418"
+   ]
+  },
+  {
+   "input": "inv-2029-00418",
+   "terms": [
+    "inv-2029-00418",
+    "inv",
+    "2029",
+    "00418"
+   ],
+   "rare": [
+    "inv-2029-00418"
+   ],
+   "query_terms": [
+    "inv-2029-00418",
+    "inv",
+    "2029",
+    "00418"
+   ],
+   "query_rare": [
+    "inv-2029-00418"
+   ]
+  },
+  {
+   "input": "PO#12345",
+   "terms": [
+    "po",
+    "12345"
+   ],
+   "rare": [],
+   "query_terms": [
+    "po",
+    "12345"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ticket ABC-123",
+   "terms": [
+    "ticket",
+    "abc-123",
+    "abc",
+    "123"
+   ],
+   "rare": [
+    "abc-123"
+   ],
+   "query_terms": [
+    "ticket",
+    "abc-123",
+    "abc",
+    "123"
+   ],
+   "query_rare": [
+    "abc-123"
+   ]
+  },
+  {
+   "input": "JIRA-9",
+   "terms": [
+    "jira-9",
+    "jira",
+    "9"
+   ],
+   "rare": [
+    "jira-9"
+   ],
+   "query_terms": [
+    "jira-9",
+    "jira",
+    "9"
+   ],
+   "query_rare": [
+    "jira-9"
+   ]
+  },
+  {
+   "input": "ORD_2024_0001",
+   "terms": [
+    "ord_2024_0001",
+    "ord",
+    "2024",
+    "0001"
+   ],
+   "rare": [
+    "ord_2024_0001"
+   ],
+   "query_terms": [
+    "ord_2024_0001",
+    "ord",
+    "2024",
+    "0001"
+   ],
+   "query_rare": [
+    "ord_2024_0001"
+   ]
+  },
+  {
+   "input": "ID:42",
+   "terms": [
+    "id:42",
+    "id",
+    "42"
+   ],
+   "rare": [
+    "id:42"
+   ],
+   "query_terms": [
+    "id:42",
+    "id",
+    "42"
+   ],
+   "query_rare": [
+    "id:42"
+   ]
+  },
+  {
+   "input": "ref no. A12/B7",
+   "terms": [
+    "ref",
+    "no",
+    "a12/b7",
+    "12",
+    "7"
+   ],
+   "rare": [
+    "a12/b7"
+   ],
+   "query_terms": [
+    "ref",
+    "no",
+    "a12/b7",
+    "12",
+    "7"
+   ],
+   "query_rare": [
+    "a12/b7"
+   ]
+  },
+  {
+   "input": "550e8400-e29b-41d4-a716-446655440000",
+   "terms": [
+    "550e8400-e29b-41d4-a716-446655440000",
+    "550",
+    "8400",
+    "29",
+    "41",
+    "4",
+    "716",
+    "446655440000"
+   ],
+   "rare": [
+    "550e8400-e29b-41d4-a716-446655440000"
+   ],
+   "query_terms": [
+    "550e8400-e29b-41d4-a716-446655440000",
+    "550",
+    "8400",
+    "29",
+    "41",
+    "4",
+    "716",
+    "446655440000"
+   ],
+   "query_rare": [
+    "550e8400-e29b-41d4-a716-446655440000"
+   ]
+  },
+  {
+   "input": "d41d8cd98f00b204e9800998ecf8427e",
+   "terms": [
+    "d41d8cd98f00b204e9800998ecf8427e",
+    "41",
+    "8",
+    "cd",
+    "98",
+    "00",
+    "204",
+    "9800998",
+    "ecf",
+    "8427"
+   ],
+   "rare": [
+    "d41d8cd98f00b204e9800998ecf8427e"
+   ],
+   "query_terms": [
+    "d41d8cd98f00b204e9800998ecf8427e",
+    "41",
+    "8",
+    "cd",
+    "98",
+    "00",
+    "204",
+    "9800998",
+    "ecf",
+    "8427"
+   ],
+   "query_rare": [
+    "d41d8cd98f00b204e9800998ecf8427e"
+   ]
+  },
+  {
+   "input": "AKIAIOSFODNN7EXAMPLE",
+   "terms": [
+    "akiaiosfodnn7example",
+    "akiaiosfodnn",
+    "7",
+    "example"
+   ],
+   "rare": [
+    "akiaiosfodnn7example"
+   ],
+   "query_terms": [
+    "akiaiosfodnn7example",
+    "akiaiosfodnn",
+    "7",
+    "example"
+   ],
+   "query_rare": [
+    "akiaiosfodnn7example"
+   ]
+  },
+  {
+   "input": "report.pdf",
+   "terms": [
+    "report.pdf",
+    "report",
+    "pdf"
+   ],
+   "rare": [
+    "report.pdf"
+   ],
+   "query_terms": [
+    "report.pdf",
+    "report",
+    "pdf"
+   ],
+   "query_rare": [
+    "report.pdf"
+   ]
+  },
+  {
+   "input": "Report_Final_v2.docx",
+   "terms": [
+    "report_final_v2.docx",
+    "report",
+    "final",
+    "2",
+    "docx"
+   ],
+   "rare": [
+    "report_final_v2.docx"
+   ],
+   "query_terms": [
+    "report_final_v2.docx",
+    "report",
+    "final",
+    "2",
+    "docx"
+   ],
+   "query_rare": [
+    "report_final_v2.docx"
+   ]
+  },
+  {
+   "input": "README.md",
+   "terms": [
+    "readme.md",
+    "readme",
+    "md"
+   ],
+   "rare": [
+    "readme.md"
+   ],
+   "query_terms": [
+    "readme.md",
+    "readme",
+    "md"
+   ],
+   "query_rare": [
+    "readme.md"
+   ]
+  },
+  {
+   "input": "archive.tar.gz",
+   "terms": [
+    "archive.tar.gz",
+    "archive",
+    "tar",
+    "gz"
+   ],
+   "rare": [
+    "archive.tar.gz"
+   ],
+   "query_terms": [
+    "archive.tar.gz",
+    "archive",
+    "tar",
+    "gz"
+   ],
+   "query_rare": [
+    "archive.tar.gz"
+   ]
+  },
+  {
+   "input": ".gitignore",
+   "terms": [
+    "gitignore"
+   ],
+   "rare": [],
+   "query_terms": [
+    "gitignore"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Makefile",
+   "terms": [
+    "makefile"
+   ],
+   "rare": [],
+   "query_terms": [
+    "makefile"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "my file name.txt",
+   "terms": [
+    "my",
+    "file",
+    "name.txt",
+    "name",
+    "txt"
+   ],
+   "rare": [
+    "name.txt"
+   ],
+   "query_terms": [
+    "my",
+    "file",
+    "name.txt",
+    "name",
+    "txt"
+   ],
+   "query_rare": [
+    "name.txt"
+   ]
+  },
+  {
+   "input": "main.rs",
+   "terms": [
+    "main.rs",
+    "main",
+    "rs"
+   ],
+   "rare": [
+    "main.rs"
+   ],
+   "query_terms": [
+    "main.rs",
+    "main",
+    "rs"
+   ],
+   "query_rare": [
+    "main.rs"
+   ]
+  },
+  {
+   "input": "src/lib/foo.rs",
+   "terms": [
+    "src/lib/foo.rs",
+    "src",
+    "lib",
+    "foo",
+    "rs"
+   ],
+   "rare": [
+    "src/lib/foo.rs"
+   ],
+   "query_terms": [
+    "src/lib/foo.rs",
+    "src",
+    "lib",
+    "foo",
+    "rs"
+   ],
+   "query_rare": [
+    "src/lib/foo.rs"
+   ]
+  },
+  {
+   "input": "C:\\Users\\Alice\\notes.txt",
+   "terms": [
+    "c",
+    "users\\alice\\notes.txt",
+    "users",
+    "alice",
+    "notes",
+    "txt"
+   ],
+   "rare": [
+    "users\\alice\\notes.txt"
+   ],
+   "query_terms": [
+    "c",
+    "users\\alice\\notes.txt",
+    "users",
+    "alice",
+    "notes",
+    "txt"
+   ],
+   "query_rare": [
+    "users\\alice\\notes.txt"
+   ]
+  },
+  {
+   "input": "/etc/nginx/nginx.conf",
+   "terms": [
+    "etc/nginx/nginx.conf",
+    "etc",
+    "nginx",
+    "nginx",
+    "conf"
+   ],
+   "rare": [
+    "etc/nginx/nginx.conf"
+   ],
+   "query_terms": [
+    "etc/nginx/nginx.conf",
+    "etc",
+    "nginx",
+    "conf"
+   ],
+   "query_rare": [
+    "etc/nginx/nginx.conf"
+   ]
+  },
+  {
+   "input": "~/docs/plan.md",
+   "terms": [
+    "docs/plan.md",
+    "docs",
+    "plan",
+    "md"
+   ],
+   "rare": [
+    "docs/plan.md"
+   ],
+   "query_terms": [
+    "docs/plan.md",
+    "docs",
+    "plan",
+    "md"
+   ],
+   "query_rare": [
+    "docs/plan.md"
+   ]
+  },
+  {
+   "input": "../up/one.txt",
+   "terms": [
+    "up/one.txt",
+    "up",
+    "one",
+    "txt"
+   ],
+   "rare": [
+    "up/one.txt"
+   ],
+   "query_terms": [
+    "up/one.txt",
+    "up",
+    "one",
+    "txt"
+   ],
+   "query_rare": [
+    "up/one.txt"
+   ]
+  },
+  {
+   "input": "file:///tmp/a.txt",
+   "terms": [
+    "file",
+    "tmp/a.txt",
+    "tmp",
+    "txt"
+   ],
+   "rare": [
+    "tmp/a.txt"
+   ],
+   "query_terms": [
+    "file",
+    "tmp/a.txt",
+    "tmp",
+    "txt"
+   ],
+   "query_rare": [
+    "tmp/a.txt"
+   ]
+  },
+  {
+   "input": "https://example.com/path/to/page?id=42&x=y#frag",
+   "terms": [
+    "https",
+    "example.com/path/to/page",
+    "example",
+    "com",
+    "path",
+    "to",
+    "page",
+    "id",
+    "42",
+    "x",
+    "y",
+    "frag"
+   ],
+   "rare": [
+    "example.com/path/to/page"
+   ],
+   "query_terms": [
+    "https",
+    "example.com/path/to/page",
+    "example",
+    "com",
+    "path",
+    "to",
+    "page",
+    "id",
+    "42",
+    "x",
+    "y",
+    "frag"
+   ],
+   "query_rare": [
+    "example.com/path/to/page"
+   ]
+  },
+  {
+   "input": "http://127.0.0.1:8080/api",
+   "terms": [
+    "http",
+    "127.0.0.1:8080/api",
+    "127",
+    "0",
+    "0",
+    "1",
+    "8080",
+    "api"
+   ],
+   "rare": [
+    "127.0.0.1:8080/api"
+   ],
+   "query_terms": [
+    "http",
+    "127.0.0.1:8080/api",
+    "127",
+    "0",
+    "1",
+    "8080",
+    "api"
+   ],
+   "query_rare": [
+    "127.0.0.1:8080/api"
+   ]
+  },
+  {
+   "input": "www.example.co.uk",
+   "terms": [
+    "www.example.co.uk",
+    "www",
+    "example",
+    "co",
+    "uk"
+   ],
+   "rare": [
+    "www.example.co.uk"
+   ],
+   "query_terms": [
+    "www.example.co.uk",
+    "www",
+    "example",
+    "co",
+    "uk"
+   ],
+   "query_rare": [
+    "www.example.co.uk"
+   ]
+  },
+  {
+   "input": "john.doe@example.com",
+   "terms": [
+    "john.doe@example.com",
+    "john",
+    "doe",
+    "example",
+    "com"
+   ],
+   "rare": [
+    "john.doe@example.com"
+   ],
+   "query_terms": [
+    "john.doe@example.com",
+    "john",
+    "doe",
+    "example",
+    "com"
+   ],
+   "query_rare": [
+    "john.doe@example.com"
+   ]
+  },
+  {
+   "input": "JOHN.DOE@EXAMPLE.COM",
+   "terms": [
+    "john.doe@example.com",
+    "john",
+    "doe",
+    "example",
+    "com"
+   ],
+   "rare": [
+    "john.doe@example.com"
+   ],
+   "query_terms": [
+    "john.doe@example.com",
+    "john",
+    "doe",
+    "example",
+    "com"
+   ],
+   "query_rare": [
+    "john.doe@example.com"
+   ]
+  },
+  {
+   "input": "a@b.co",
+   "terms": [
+    "a@b.co",
+    "co"
+   ],
+   "rare": [
+    "a@b.co"
+   ],
+   "query_terms": [
+    "a@b.co",
+    "co"
+   ],
+   "query_rare": [
+    "a@b.co"
+   ]
+  },
+  {
+   "input": "mailto:bob@x.org",
+   "terms": [
+    "mailto:bob@x.org",
+    "mailto",
+    "bob",
+    "org"
+   ],
+   "rare": [
+    "mailto:bob@x.org"
+   ],
+   "query_terms": [
+    "mailto:bob@x.org",
+    "mailto",
+    "bob",
+    "org"
+   ],
+   "query_rare": [
+    "mailto:bob@x.org"
+   ]
+  },
+  {
+   "input": "@alice",
+   "terms": [
+    "alice"
+   ],
+   "rare": [],
+   "query_terms": [
+    "alice"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "#hashtag",
+   "terms": [
+    "hashtag"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hashtag"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "user_name@host-name.io",
+   "terms": [
+    "user_name@host-name.io",
+    "user",
+    "name",
+    "host",
+    "name",
+    "io"
+   ],
+   "rare": [
+    "user_name@host-name.io"
+   ],
+   "query_terms": [
+    "user_name@host-name.io",
+    "user",
+    "name",
+    "host",
+    "io"
+   ],
+   "query_rare": [
+    "user_name@host-name.io"
+   ]
+  },
+  {
+   "input": "Email me at jane@corp.example.com today.",
+   "terms": [
+    "email",
+    "me",
+    "at",
+    "jane@corp.example.com",
+    "jane",
+    "corp",
+    "example",
+    "com",
+    "today"
+   ],
+   "rare": [
+    "jane@corp.example.com"
+   ],
+   "query_terms": [
+    "email",
+    "me",
+    "at",
+    "jane@corp.example.com",
+    "jane",
+    "corp",
+    "example",
+    "com",
+    "today"
+   ],
+   "query_rare": [
+    "jane@corp.example.com"
+   ]
+  },
+  {
+   "input": "don't",
+   "terms": [
+    "dont",
+    "don"
+   ],
+   "rare": [],
+   "query_terms": [
+    "dont",
+    "don"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Don’t",
+   "terms": [
+    "dont",
+    "don"
+   ],
+   "rare": [],
+   "query_terms": [
+    "dont",
+    "don"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "John's book",
+   "terms": [
+    "johns",
+    "john",
+    "book"
+   ],
+   "rare": [],
+   "query_terms": [
+    "johns",
+    "john",
+    "book"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "O'Brien",
+   "terms": [
+    "obrien",
+    "brien"
+   ],
+   "rare": [
+    "obrien"
+   ],
+   "query_terms": [
+    "obrien",
+    "brien"
+   ],
+   "query_rare": [
+    "obrien"
+   ]
+  },
+  {
+   "input": "it's",
+   "terms": [
+    "its",
+    "it"
+   ],
+   "rare": [],
+   "query_terms": [
+    "its",
+    "it"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "rock'n'roll",
+   "terms": [
+    "rocknroll",
+    "rock",
+    "roll"
+   ],
+   "rare": [],
+   "query_terms": [
+    "rocknroll",
+    "rock",
+    "roll"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "l'homme",
+   "terms": [
+    "lhomme",
+    "homme"
+   ],
+   "rare": [],
+   "query_terms": [
+    "lhomme",
+    "homme"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "'tis",
+   "terms": [
+    "tis"
+   ],
+   "rare": [],
+   "query_terms": [
+    "tis"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "dogs'",
+   "terms": [
+    "dogs"
+   ],
+   "rare": [],
+   "query_terms": [
+    "dogs"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "y'all've",
+   "terms": [
+    "yallve",
+    "all",
+    "ve"
+   ],
+   "rare": [],
+   "query_terms": [
+    "yallve",
+    "all",
+    "ve"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "我爱猫咪",
+   "terms": [
+    "我爱",
+    "爱猫",
+    "猫咪"
+   ],
+   "rare": [],
+   "query_terms": [
+    "我爱",
+    "爱猫",
+    "猫咪"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "我",
+   "terms": [
+    "我"
+   ],
+   "rare": [],
+   "query_terms": [
+    "我"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "猫",
+   "terms": [
+    "猫"
+   ],
+   "rare": [],
+   "query_terms": [
+    "猫"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "我爱",
+   "terms": [
+    "我爱"
+   ],
+   "rare": [],
+   "query_terms": [
+    "我爱"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "中文 分词",
+   "terms": [
+    "中文",
+    "分词"
+   ],
+   "rare": [],
+   "query_terms": [
+    "中文",
+    "分词"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "你好，世界。",
+   "terms": [
+    "你好",
+    "世界"
+   ],
+   "rare": [],
+   "query_terms": [
+    "你好",
+    "世界"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "日本語のテキスト",
+   "terms": [
+    "日本",
+    "本語",
+    "語の",
+    "のテ",
+    "テキ",
+    "キス",
+    "スト"
+   ],
+   "rare": [],
+   "query_terms": [
+    "日本",
+    "本語",
+    "語の",
+    "のテ",
+    "テキ",
+    "キス",
+    "スト"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "コンピュータ",
+   "terms": [
+    "コン",
+    "ンピ",
+    "ピュ",
+    "ュー",
+    "ータ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "コン",
+    "ンピ",
+    "ピュ",
+    "ュー",
+    "ータ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ひらがな",
+   "terms": [
+    "ひら",
+    "らが",
+    "がな"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ひら",
+    "らが",
+    "がな"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "東京タワー",
+   "terms": [
+    "東京",
+    "京タ",
+    "タワ",
+    "ワー"
+   ],
+   "rare": [],
+   "query_terms": [
+    "東京",
+    "京タ",
+    "タワ",
+    "ワー"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "カタカナ漢字ひらがな",
+   "terms": [
+    "カタ",
+    "タカ",
+    "カナ",
+    "ナ漢",
+    "漢字",
+    "字ひ",
+    "ひら",
+    "らが",
+    "がな"
+   ],
+   "rare": [],
+   "query_terms": [
+    "カタ",
+    "タカ",
+    "カナ",
+    "ナ漢",
+    "漢字",
+    "字ひ",
+    "ひら",
+    "らが",
+    "がな"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ｺﾝﾋﾟｭｰﾀ",
+   "terms": [
+    "コン",
+    "ンピ",
+    "ピュ",
+    "ュー",
+    "ータ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "コン",
+    "ンピ",
+    "ピュ",
+    "ュー",
+    "ータ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "สวัสดีครับ",
+   "terms": [
+    "สว",
+    "วั",
+    "ัส",
+    "สด",
+    "ดี",
+    "ีค",
+    "คร",
+    "รั",
+    "ับ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "สว",
+    "วั",
+    "ัส",
+    "สด",
+    "ดี",
+    "ีค",
+    "คร",
+    "รั",
+    "ับ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ภาษาไทย",
+   "terms": [
+    "ภา",
+    "าษ",
+    "ษา",
+    "าไ",
+    "ไท",
+    "ทย"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ภา",
+    "าษ",
+    "ษา",
+    "าไ",
+    "ไท",
+    "ทย"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ไทย English ไทย",
+   "terms": [
+    "ไท",
+    "ทย",
+    "english",
+    "ไท",
+    "ทย"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ไท",
+    "ทย",
+    "english"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ສະບາຍດີ",
+   "terms": [
+    "ສະ",
+    "ະບ",
+    "ບາ",
+    "າຍ",
+    "ຍດ",
+    "ດີ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ສະ",
+    "ະບ",
+    "ບາ",
+    "າຍ",
+    "ຍດ",
+    "ດີ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "សួស្តី",
+   "terms": [
+    "សួ",
+    "ួស",
+    "ស្",
+    "្ត",
+    "តី"
+   ],
+   "rare": [],
+   "query_terms": [
+    "សួ",
+    "ួស",
+    "ស្",
+    "្ត",
+    "តី"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "မြန်မာ",
+   "terms": [
+    "မြ",
+    "ြန",
+    "န်",
+    "်မ",
+    "မာ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "မြ",
+    "ြန",
+    "န်",
+    "်မ",
+    "မာ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "iPhone手机",
+   "terms": [
+    "iphone",
+    "phone",
+    "手机"
+   ],
+   "rare": [
+    "iphone"
+   ],
+   "query_terms": [
+    "iphone",
+    "phone",
+    "手机"
+   ],
+   "query_rare": [
+    "iphone"
+   ]
+  },
+  {
+   "input": "买了iPhone15",
+   "terms": [
+    "买了",
+    "iphone15",
+    "phone",
+    "15"
+   ],
+   "rare": [
+    "iphone15"
+   ],
+   "query_terms": [
+    "买了",
+    "iphone15",
+    "phone",
+    "15"
+   ],
+   "query_rare": [
+    "iphone15"
+   ]
+  },
+  {
+   "input": "2024年",
+   "terms": [
+    "2024",
+    "年"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024",
+    "年"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "第3章",
+   "terms": [
+    "第",
+    "3",
+    "章"
+   ],
+   "rare": [],
+   "query_terms": [
+    "第",
+    "3",
+    "章"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Python编程",
+   "terms": [
+    "python",
+    "编程"
+   ],
+   "rare": [],
+   "query_terms": [
+    "python",
+    "编程"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "abc中文def",
+   "terms": [
+    "abc",
+    "中文",
+    "def"
+   ],
+   "rare": [],
+   "query_terms": [
+    "abc",
+    "中文",
+    "def"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "中文-test",
+   "terms": [
+    "中文",
+    "test"
+   ],
+   "rare": [],
+   "query_terms": [
+    "中文",
+    "test"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "东京-tokyo",
+   "terms": [
+    "东京",
+    "tokyo"
+   ],
+   "rare": [],
+   "query_terms": [
+    "东京",
+    "tokyo"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "hello世界foo",
+   "terms": [
+    "hello",
+    "世界",
+    "foo"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hello",
+    "世界",
+    "foo"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "한국어 텍스트",
+   "terms": [
+    "한국어",
+    "텍스트"
+   ],
+   "rare": [],
+   "query_terms": [
+    "한국어",
+    "텍스트"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "안녕하세요",
+   "terms": [
+    "안녕하세요"
+   ],
+   "rare": [],
+   "query_terms": [
+    "안녕하세요"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Привет, мир",
+   "terms": [
+    "привет",
+    "мир"
+   ],
+   "rare": [],
+   "query_terms": [
+    "привет",
+    "мир"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Москва-река",
+   "terms": [
+    "москва-река",
+    "москва",
+    "река"
+   ],
+   "rare": [],
+   "query_terms": [
+    "москва-река",
+    "москва",
+    "река"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "مرحبا بالعالم",
+   "terms": [
+    "مرحبا",
+    "بالعالم"
+   ],
+   "rare": [],
+   "query_terms": [
+    "مرحبا",
+    "بالعالم"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "שלום עולם",
+   "terms": [
+    "שלום",
+    "עולם"
+   ],
+   "rare": [],
+   "query_terms": [
+    "שלום",
+    "עולם"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "नमस्ते दुनिया",
+   "terms": [
+    "नमस्ते",
+    "दुनिया"
+   ],
+   "rare": [],
+   "query_terms": [
+    "नमस्ते",
+    "दुनिया"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ελληνικά",
+   "terms": [
+    "ελληνικά"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ελληνικά"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "naïve résumé coöperate",
+   "terms": [
+    "naïve",
+    "résumé",
+    "coöperate"
+   ],
+   "rare": [],
+   "query_terms": [
+    "naïve",
+    "résumé",
+    "coöperate"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Ωmega",
+   "terms": [
+    "ωmega"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ωmega"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ǅungla",
+   "terms": [
+    "džungla"
+   ],
+   "rare": [],
+   "query_terms": [
+    "džungla"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "😀",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "hello 😀 world",
+   "terms": [
+    "hello",
+    "world"
+   ],
+   "rare": [],
+   "query_terms": [
+    "hello",
+    "world"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a😀b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "👍🏽",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "♥ love",
+   "terms": [
+    "love"
+   ],
+   "rare": [],
+   "query_terms": [
+    "love"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "© 2024",
+   "terms": [
+    "2024"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "™",
+   "terms": [
+    "tm"
+   ],
+   "rare": [],
+   "query_terms": [
+    "tm"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a&b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "AT&T",
+   "terms": [
+    "at",
+    "t"
+   ],
+   "rare": [],
+   "query_terms": [
+    "at",
+    "t"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "C++",
+   "terms": [
+    "c"
+   ],
+   "rare": [],
+   "query_terms": [
+    "c"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "C#",
+   "terms": [
+    "c"
+   ],
+   "rare": [],
+   "query_terms": [
+    "c"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "f(x)",
+   "terms": [
+    "f",
+    "x"
+   ],
+   "rare": [],
+   "query_terms": [
+    "f",
+    "x"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a+b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a|b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a<b>c",
+   "terms": [
+    "a",
+    "b",
+    "c"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b",
+    "c"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "\u0000",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "a\u0000b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a​b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "zero‍width",
+   "terms": [
+    "zerowidth"
+   ],
+   "rare": [],
+   "query_terms": [
+    "zerowidth"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "tab\tsep",
+   "terms": [
+    "tab",
+    "sep"
+   ],
+   "rare": [],
+   "query_terms": [
+    "tab",
+    "sep"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "no break",
+   "terms": [
+    "no",
+    "break"
+   ],
+   "rare": [],
+   "query_terms": [
+    "no",
+    "break"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "soft­hyphen",
+   "terms": [
+    "softhyphen"
+   ],
+   "rare": [],
+   "query_terms": [
+    "softhyphen"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "‮RTL",
+   "terms": [
+    "rtl"
+   ],
+   "rare": [],
+   "query_terms": [
+    "rtl"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "﻿BOM",
+   "terms": [
+    "bom"
+   ],
+   "rare": [],
+   "query_terms": [
+    "bom"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "terms": [],
+   "rare": [],
+   "query_terms": [],
+   "query_rare": []
+  },
+  {
+   "input": "word word word word word ",
+   "terms": [
+    "word",
+    "word",
+    "word",
+    "word",
+    "word"
+   ],
+   "rare": [],
+   "query_terms": [
+    "word"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_snake_",
+   "terms": [
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake",
+    "snake"
+   ],
+   "rare": [],
+   "query_terms": [
+    "snake"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "aBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaB",
+   "terms": [
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba",
+    "ba"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ba"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "The Eiffel Tower, built in 1889, is 330 m tall; see https://example.com/eiffel for details.",
+   "terms": [
+    "the",
+    "eiffel",
+    "tower",
+    "built",
+    "in",
+    "1889",
+    "is",
+    "330",
+    "m",
+    "tall",
+    "see",
+    "https",
+    "example.com/eiffel",
+    "example",
+    "com",
+    "eiffel",
+    "for",
+    "details"
+   ],
+   "rare": [
+    "example.com/eiffel"
+   ],
+   "query_terms": [
+    "the",
+    "eiffel",
+    "tower",
+    "built",
+    "in",
+    "1889",
+    "is",
+    "330",
+    "m",
+    "tall",
+    "see",
+    "https",
+    "example.com/eiffel",
+    "example",
+    "com",
+    "for",
+    "details"
+   ],
+   "query_rare": [
+    "example.com/eiffel"
+   ]
+  },
+  {
+   "input": "Call getUserById(42) or get_user_by_id(42) — see utils/user-service.ts:120.",
+   "terms": [
+    "call",
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id",
+    "42",
+    "or",
+    "get_user_by_id",
+    "get",
+    "user",
+    "by",
+    "id",
+    "42",
+    "see",
+    "utils/user-service.ts:120",
+    "utils",
+    "user",
+    "service",
+    "ts",
+    "120"
+   ],
+   "rare": [
+    "getuserbyid",
+    "get_user_by_id",
+    "utils/user-service.ts:120"
+   ],
+   "query_terms": [
+    "call",
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id",
+    "42",
+    "or",
+    "get_user_by_id",
+    "see",
+    "utils/user-service.ts:120",
+    "utils",
+    "service",
+    "ts",
+    "120"
+   ],
+   "query_rare": [
+    "getuserbyid",
+    "get_user_by_id",
+    "utils/user-service.ts:120"
+   ]
+  },
+  {
+   "input": "Contract No. C-2024-0117 was signed on 2024-01-05 by j.smith@acme.example.",
+   "terms": [
+    "contract",
+    "no",
+    "c-2024-0117",
+    "2024",
+    "0117",
+    "was",
+    "signed",
+    "on",
+    "2024-01-05",
+    "2024",
+    "01",
+    "05",
+    "by",
+    "j.smith@acme.example",
+    "smith",
+    "acme",
+    "example"
+   ],
+   "rare": [
+    "c-2024-0117",
+    "j.smith@acme.example"
+   ],
+   "query_terms": [
+    "contract",
+    "no",
+    "c-2024-0117",
+    "2024",
+    "0117",
+    "was",
+    "signed",
+    "on",
+    "2024-01-05",
+    "01",
+    "05",
+    "by",
+    "j.smith@acme.example",
+    "smith",
+    "acme",
+    "example"
+   ],
+   "query_rare": [
+    "c-2024-0117",
+    "j.smith@acme.example"
+   ]
+  },
+  {
+   "input": "SELECT * FROM users WHERE user_id = 42 AND created_at > '2024-01-01';",
+   "terms": [
+    "select",
+    "from",
+    "users",
+    "where",
+    "user_id",
+    "user",
+    "id",
+    "42",
+    "and",
+    "created_at",
+    "created",
+    "at",
+    "2024-01-01",
+    "2024",
+    "01",
+    "01"
+   ],
+   "rare": [
+    "user_id",
+    "created_at"
+   ],
+   "query_terms": [
+    "select",
+    "from",
+    "users",
+    "where",
+    "user_id",
+    "user",
+    "id",
+    "42",
+    "and",
+    "created_at",
+    "created",
+    "at",
+    "2024-01-01",
+    "2024",
+    "01"
+   ],
+   "query_rare": [
+    "user_id",
+    "created_at"
+   ]
+  },
+  {
+   "input": "the cat and the dog and the bird",
+   "terms": [
+    "the",
+    "cat",
+    "and",
+    "the",
+    "dog",
+    "and",
+    "the",
+    "bird"
+   ],
+   "rare": [],
+   "query_terms": [
+    "the",
+    "cat",
+    "and",
+    "dog",
+    "bird"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "getUserById get_user_by_id GET_USER_BY_ID",
+   "terms": [
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id",
+    "get_user_by_id",
+    "get",
+    "user",
+    "by",
+    "id",
+    "get_user_by_id",
+    "get",
+    "user",
+    "by",
+    "id"
+   ],
+   "rare": [
+    "getuserbyid",
+    "get_user_by_id",
+    "get_user_by_id"
+   ],
+   "query_terms": [
+    "getuserbyid",
+    "get",
+    "user",
+    "by",
+    "id",
+    "get_user_by_id"
+   ],
+   "query_rare": [
+    "getuserbyid",
+    "get_user_by_id"
+   ]
+  },
+  {
+   "input": "go go go",
+   "terms": [
+    "go",
+    "go",
+    "go"
+   ],
+   "rare": [],
+   "query_terms": [
+    "go"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a1 a1 A1",
+   "terms": [
+    "a1",
+    "1",
+    "a1",
+    "1",
+    "a1",
+    "1"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a1",
+    "1"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a.b",
+   "terms": [
+    "a.b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a.b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a-b-c",
+   "terms": [
+    "a-b-c"
+   ],
+   "rare": [
+    "a-b-c"
+   ],
+   "query_terms": [
+    "a-b-c"
+   ],
+   "query_rare": [
+    "a-b-c"
+   ]
+  },
+  {
+   "input": "a/b",
+   "terms": [
+    "a/b"
+   ],
+   "rare": [
+    "a/b"
+   ],
+   "query_terms": [
+    "a/b"
+   ],
+   "query_rare": [
+    "a/b"
+   ]
+  },
+  {
+   "input": "a@b",
+   "terms": [
+    "a@b"
+   ],
+   "rare": [
+    "a@b"
+   ],
+   "query_terms": [
+    "a@b"
+   ],
+   "query_rare": [
+    "a@b"
+   ]
+  },
+  {
+   "input": "1.a",
+   "terms": [
+    "1.a",
+    "1"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1.a",
+    "1"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "v2.x",
+   "terms": [
+    "v2.x",
+    "2"
+   ],
+   "rare": [
+    "v2.x"
+   ],
+   "query_terms": [
+    "v2.x",
+    "2"
+   ],
+   "query_rare": [
+    "v2.x"
+   ]
+  },
+  {
+   "input": "x.5",
+   "terms": [
+    "x.5",
+    "5"
+   ],
+   "rare": [],
+   "query_terms": [
+    "x.5",
+    "5"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo - bar-baz",
+   "terms": [
+    "foo",
+    "bar-baz",
+    "bar",
+    "baz"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo",
+    "bar-baz",
+    "bar",
+    "baz"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo -bar",
+   "terms": [
+    "foo",
+    "bar"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo",
+    "bar"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo- bar",
+   "terms": [
+    "foo",
+    "bar"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo",
+    "bar"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo--bar",
+   "terms": [
+    "foo",
+    "bar"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo",
+    "bar"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo..bar",
+   "terms": [
+    "foo",
+    "bar"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo",
+    "bar"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo.",
+   "terms": [
+    "foo"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": ".foo",
+   "terms": [
+    "foo"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "foo/",
+   "terms": [
+    "foo"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "/foo",
+   "terms": [
+    "foo"
+   ],
+   "rare": [],
+   "query_terms": [
+    "foo"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "camelCase.snake_case-kebab",
+   "terms": [
+    "camelcase.snake_case-kebab",
+    "camel",
+    "case",
+    "snake",
+    "case",
+    "kebab"
+   ],
+   "rare": [
+    "camelcase.snake_case-kebab"
+   ],
+   "query_terms": [
+    "camelcase.snake_case-kebab",
+    "camel",
+    "case",
+    "snake",
+    "kebab"
+   ],
+   "query_rare": [
+    "camelcase.snake_case-kebab"
+   ]
+  },
+  {
+   "input": "ABC",
+   "terms": [
+    "abc"
+   ],
+   "rare": [],
+   "query_terms": [
+    "abc"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ABc",
+   "terms": [
+    "abc",
+    "bc"
+   ],
+   "rare": [
+    "abc"
+   ],
+   "query_terms": [
+    "abc",
+    "bc"
+   ],
+   "query_rare": [
+    "abc"
+   ]
+  },
+  {
+   "input": "aBC",
+   "terms": [
+    "abc",
+    "bc"
+   ],
+   "rare": [
+    "abc"
+   ],
+   "query_terms": [
+    "abc",
+    "bc"
+   ],
+   "query_rare": [
+    "abc"
+   ]
+  },
+  {
+   "input": "ABCd",
+   "terms": [
+    "abcd",
+    "ab",
+    "cd"
+   ],
+   "rare": [
+    "abcd"
+   ],
+   "query_terms": [
+    "abcd",
+    "ab",
+    "cd"
+   ],
+   "query_rare": [
+    "abcd"
+   ]
+  },
+  {
+   "input": "Ab1C2d",
+   "terms": [
+    "ab1c2d",
+    "ab",
+    "1",
+    "2"
+   ],
+   "rare": [
+    "ab1c2d"
+   ],
+   "query_terms": [
+    "ab1c2d",
+    "ab",
+    "1",
+    "2"
+   ],
+   "query_rare": [
+    "ab1c2d"
+   ]
+  },
+  {
+   "input": "ÉcoleNormale",
+   "terms": [
+    "écolenormale",
+    "école",
+    "normale"
+   ],
+   "rare": [
+    "écolenormale"
+   ],
+   "query_terms": [
+    "écolenormale",
+    "école",
+    "normale"
+   ],
+   "query_rare": [
+    "écolenormale"
+   ]
+  },
+  {
+   "input": "ÄÖÜäöü",
+   "terms": [
+    "äöüäöü",
+    "äö",
+    "üäöü"
+   ],
+   "rare": [
+    "äöüäöü"
+   ],
+   "query_terms": [
+    "äöüäöü",
+    "äö",
+    "üäöü"
+   ],
+   "query_rare": [
+    "äöüäöü"
+   ]
+  },
+  {
+   "input": "straßeStraße",
+   "terms": [
+    "strassestrasse",
+    "strasse",
+    "strasse"
+   ],
+   "rare": [
+    "strassestrasse"
+   ],
+   "query_terms": [
+    "strassestrasse",
+    "strasse"
+   ],
+   "query_rare": [
+    "strassestrasse"
+   ]
+  },
+  {
+   "input": "line1\nline2",
+   "terms": [
+    "line1",
+    "line",
+    "1",
+    "line2",
+    "line",
+    "2"
+   ],
+   "rare": [
+    "line1",
+    "line2"
+   ],
+   "query_terms": [
+    "line1",
+    "line",
+    "1",
+    "line2",
+    "2"
+   ],
+   "query_rare": [
+    "line1",
+    "line2"
+   ]
+  },
+  {
+   "input": "key=value",
+   "terms": [
+    "key",
+    "value"
+   ],
+   "rare": [],
+   "query_terms": [
+    "key",
+    "value"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "key:value",
+   "terms": [
+    "key:value",
+    "key",
+    "value"
+   ],
+   "rare": [],
+   "query_terms": [
+    "key:value",
+    "key",
+    "value"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "key: value",
+   "terms": [
+    "key",
+    "value"
+   ],
+   "rare": [],
+   "query_terms": [
+    "key",
+    "value"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a::b",
+   "terms": [
+    "a::b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a::b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a:::b",
+   "terms": [
+    "a",
+    "b"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a",
+    "b"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "a:b:c",
+   "terms": [
+    "a:b:c"
+   ],
+   "rare": [],
+   "query_terms": [
+    "a:b:c"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "①②③④⑤",
+   "terms": [
+    "12345"
+   ],
+   "rare": [],
+   "query_terms": [
+    "12345"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "２０２４",
+   "terms": [
+    "2024"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "٢٠٢٤",
+   "terms": [
+    "٢٠٢٤"
+   ],
+   "rare": [],
+   "query_terms": [
+    "٢٠٢٤"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "१२३४५",
+   "terms": [
+    "१२३४५"
+   ],
+   "rare": [],
+   "query_terms": [
+    "१२३४५"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "Ｇｅｔ＿Ｕｓｅｒ",
+   "terms": [
+    "get_user",
+    "get",
+    "user"
+   ],
+   "rare": [
+    "get_user"
+   ],
+   "query_terms": [
+    "get_user",
+    "get",
+    "user"
+   ],
+   "query_rare": [
+    "get_user"
+   ]
+  },
+  {
+   "input": "ＨＴＴＰServer",
+   "terms": [
+    "httpserver",
+    "http",
+    "server"
+   ],
+   "rare": [
+    "httpserver"
+   ],
+   "query_terms": [
+    "httpserver",
+    "http",
+    "server"
+   ],
+   "query_rare": [
+    "httpserver"
+   ]
+  },
+  {
+   "input": "\tാ",
+   "terms": [
+    "ാ"
+   ],
+   "rare": [],
+   "query_terms": [
+    "ാ"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "x ́y",
+   "terms": [
+    "x",
+    "y"
+   ],
+   "rare": [],
+   "query_terms": [
+    "x",
+    "y"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ab́c_d",
+   "terms": [
+    "ab́c_d",
+    "ab́c"
+   ],
+   "rare": [
+    "ab́c_d"
+   ],
+   "query_terms": [
+    "ab́c_d",
+    "ab́c"
+   ],
+   "query_rare": [
+    "ab́c_d"
+   ]
+  },
+  {
+   "input": "2024-03-15",
+   "terms": [
+    "2024-03-15",
+    "2024",
+    "03",
+    "15"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024-03-15",
+    "2024",
+    "03",
+    "15"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "15/03/2024",
+   "terms": [
+    "15/03/2024",
+    "15",
+    "03",
+    "2024"
+   ],
+   "rare": [],
+   "query_terms": [
+    "15/03/2024",
+    "15",
+    "03",
+    "2024"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "10:15:22",
+   "terms": [
+    "10:15:22",
+    "10",
+    "15",
+    "22"
+   ],
+   "rare": [],
+   "query_terms": [
+    "10:15:22",
+    "10",
+    "15",
+    "22"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "2024Q3",
+   "terms": [
+    "2024q3",
+    "2024",
+    "3"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024q3",
+    "2024",
+    "3"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "$1,234.50",
+   "terms": [
+    "1234.50"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1234.50"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "50%",
+   "terms": [
+    "50"
+   ],
+   "rare": [],
+   "query_terms": [
+    "50"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "10kg 3.5mm 1st",
+   "terms": [
+    "10kg",
+    "10",
+    "kg",
+    "3.5mm",
+    "3",
+    "5",
+    "mm",
+    "1st",
+    "1",
+    "st"
+   ],
+   "rare": [],
+   "query_terms": [
+    "10kg",
+    "10",
+    "kg",
+    "3.5mm",
+    "3",
+    "5",
+    "mm",
+    "1st",
+    "1",
+    "st"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "v2.14.3 and 2.14.3",
+   "terms": [
+    "v2.14.3",
+    "2",
+    "14",
+    "3",
+    "and",
+    "2.14.3",
+    "2",
+    "14",
+    "3"
+   ],
+   "rare": [
+    "v2.14.3"
+   ],
+   "query_terms": [
+    "v2.14.3",
+    "2",
+    "14",
+    "3",
+    "and",
+    "2.14.3"
+   ],
+   "query_rare": [
+    "v2.14.3"
+   ]
+  },
+  {
+   "input": "Meeting on 15-Mar-2024 at 12:30pm",
+   "terms": [
+    "meeting",
+    "on",
+    "15-mar-2024",
+    "15",
+    "mar",
+    "2024",
+    "at",
+    "12:30pm",
+    "12",
+    "30",
+    "pm"
+   ],
+   "rare": [],
+   "query_terms": [
+    "meeting",
+    "on",
+    "15-mar-2024",
+    "15",
+    "mar",
+    "2024",
+    "at",
+    "12:30pm",
+    "12",
+    "30",
+    "pm"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "2024-03-15T10:15:22.123Z",
+   "terms": [
+    "2024-03-15t10:15:22.123z",
+    "2024",
+    "03",
+    "15",
+    "10",
+    "15",
+    "22",
+    "123"
+   ],
+   "rare": [],
+   "query_terms": [
+    "2024-03-15t10:15:22.123z",
+    "2024",
+    "03",
+    "15",
+    "10",
+    "22",
+    "123"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "ERR_CONN_RESET at 2024-03-15 10:15:22",
+   "terms": [
+    "err_conn_reset",
+    "err",
+    "conn",
+    "reset",
+    "at",
+    "2024-03-15",
+    "2024",
+    "03",
+    "15",
+    "10:15:22",
+    "10",
+    "15",
+    "22"
+   ],
+   "rare": [
+    "err_conn_reset"
+   ],
+   "query_terms": [
+    "err_conn_reset",
+    "err",
+    "conn",
+    "reset",
+    "at",
+    "2024-03-15",
+    "2024",
+    "03",
+    "15",
+    "10:15:22",
+    "10",
+    "22"
+   ],
+   "query_rare": [
+    "err_conn_reset"
+   ]
+  },
+  {
+   "input": "call 555-123-4567 page 12",
+   "terms": [
+    "call",
+    "555-123-4567",
+    "555",
+    "123",
+    "4567",
+    "page",
+    "12"
+   ],
+   "rare": [],
+   "query_terms": [
+    "call",
+    "555-123-4567",
+    "555",
+    "123",
+    "4567",
+    "page",
+    "12"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "order INV-2024-00817 for 1,250.00 USD",
+   "terms": [
+    "order",
+    "inv-2024-00817",
+    "inv",
+    "2024",
+    "00817",
+    "for",
+    "1250.00",
+    "usd"
+   ],
+   "rare": [
+    "inv-2024-00817"
+   ],
+   "query_terms": [
+    "order",
+    "inv-2024-00817",
+    "inv",
+    "2024",
+    "00817",
+    "for",
+    "1250.00",
+    "usd"
+   ],
+   "query_rare": [
+    "inv-2024-00817"
+   ]
+  },
+  {
+   "input": "192.168.1.1",
+   "terms": [
+    "192.168.1.1",
+    "192",
+    "168",
+    "1",
+    "1"
+   ],
+   "rare": [],
+   "query_terms": [
+    "192.168.1.1",
+    "192",
+    "168",
+    "1"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "0x7fffe2a1 0x10",
+   "terms": [
+    "0x7fffe2a1",
+    "0",
+    "7",
+    "fffe",
+    "2",
+    "1",
+    "0x10",
+    "0",
+    "10"
+   ],
+   "rare": [
+    "0x7fffe2a1",
+    "0x10"
+   ],
+   "query_terms": [
+    "0x7fffe2a1",
+    "0",
+    "7",
+    "fffe",
+    "2",
+    "1",
+    "0x10",
+    "10"
+   ],
+   "query_rare": [
+    "0x7fffe2a1",
+    "0x10"
+   ]
+  },
+  {
+   "input": "FY2024 H1 Q3-2024",
+   "terms": [
+    "fy2024",
+    "fy",
+    "2024",
+    "h1",
+    "1",
+    "q3-2024",
+    "3",
+    "2024"
+   ],
+   "rare": [],
+   "query_terms": [
+    "fy2024",
+    "fy",
+    "2024",
+    "h1",
+    "1",
+    "q3-2024",
+    "3"
+   ],
+   "query_rare": []
+  },
+  {
+   "input": "1920x1080 60fps",
+   "terms": [
+    "1920x1080",
+    "1920",
+    "1080",
+    "60fps",
+    "60",
+    "fps"
+   ],
+   "rare": [],
+   "query_terms": [
+    "1920x1080",
+    "1920",
+    "1080",
+    "60fps",
+    "60",
+    "fps"
+   ],
+   "query_rare": []
+  }
+ ],
+ "classify": [
+  {
+   "term": "hello",
+   "rare": false
+  },
+  {
+   "term": "Hello",
+   "rare": false
+  },
+  {
+   "term": "HELLO",
+   "rare": false
+  },
+  {
+   "term": "NASA",
+   "rare": false
+  },
+  {
+   "term": "API",
+   "rare": false
+  },
+  {
+   "term": "a",
+   "rare": false
+  },
+  {
+   "term": "I",
+   "rare": false
+  },
+  {
+   "term": "",
+   "rare": false
+  },
+  {
+   "term": "getUserById",
+   "rare": true
+  },
+  {
+   "term": "getuserbyid",
+   "rare": false
+  },
+  {
+   "term": "iPhone",
+   "rare": true
+  },
+  {
+   "term": "HTTPServer",
+   "rare": true
+  },
+  {
+   "term": "McDonald",
+   "rare": true
+  },
+  {
+   "term": "camelCase",
+   "rare": true
+  },
+  {
+   "term": "get_user_by_id",
+   "rare": true
+  },
+  {
+   "term": "_private",
+   "rare": true
+  },
+  {
+   "term": "__init__",
+   "rare": true
+  },
+  {
+   "term": "v2",
+   "rare": false
+  },
+  {
+   "term": "sha256",
+   "rare": true
+  },
+  {
+   "term": "h2o",
+   "rare": false
+  },
+  {
+   "term": "2fa",
+   "rare": false
+  },
+  {
+   "term": "a1",
+   "rare": false
+  },
+  {
+   "term": "x86_64",
+   "rare": true
+  },
+  {
+   "term": "INV-2029-00418",
+   "rare": true
+  },
+  {
+   "term": "2024",
+   "rare": false
+  },
+  {
+   "term": "12345",
+   "rare": false
+  },
+  {
+   "term": "00418",
+   "rare": false
+  },
+  {
+   "term": "007",
+   "rare": false
+  },
+  {
+   "term": "1234",
+   "rare": false
+  },
+  {
+   "term": "123456789012",
+   "rare": false
+  },
+  {
+   "term": "3.14",
+   "rare": false
+  },
+  {
+   "term": "1,234",
+   "rare": false
+  },
+  {
+   "term": "1234567.89",
+   "rare": false
+  },
+  {
+   "term": "1.2.3",
+   "rare": false
+  },
+  {
+   "term": "10.4.2",
+   "rare": false
+  },
+  {
+   "term": "2024-01-05",
+   "rare": false
+  },
+  {
+   "term": "2024-01",
+   "rare": false
+  },
+  {
+   "term": "report.pdf",
+   "rare": true
+  },
+  {
+   "term": "README.md",
+   "rare": true
+  },
+  {
+   "term": "pkg.module.func",
+   "rare": true
+  },
+  {
+   "term": "example.com",
+   "rare": true
+  },
+  {
+   "term": "e.g",
+   "rare": false
+  },
+  {
+   "term": "u.s.a",
+   "rare": false
+  },
+  {
+   "term": "a.b",
+   "rare": false
+  },
+  {
+   "term": "ab.c",
+   "rare": true
+  },
+  {
+   "term": "end.",
+   "rare": false
+  },
+  {
+   "term": "john.doe@example.com",
+   "rare": true
+  },
+  {
+   "term": "a@b",
+   "rare": true
+  },
+  {
+   "term": "src/lib",
+   "rare": true
+  },
+  {
+   "term": "a/b",
+   "rare": true
+  },
+  {
+   "term": "c:\\\\x",
+   "rare": true
+  },
+  {
+   "term": "kebab-case-name",
+   "rare": true
+  },
+  {
+   "term": "state-of-the-art",
+   "rare": true
+  },
+  {
+   "term": "well-known",
+   "rare": false
+  },
+  {
+   "term": "x-ray",
+   "rare": false
+  },
+  {
+   "term": "a-b-c",
+   "rare": true
+  },
+  {
+   "term": "-",
+   "rare": false
+  },
+  {
+   "term": "--",
+   "rare": false
+  },
+  {
+   "term": "don't",
+   "rare": false
+  },
+  {
+   "term": "O'Brien",
+   "rare": true
+  },
+  {
+   "term": "rock'n'roll",
+   "rare": false
+  },
+  {
+   "term": "o'brien",
+   "rare": false
+  },
+  {
+   "term": "abcdefghijklmnopqrs",
+   "rare": false
+  },
+  {
+   "term": "abcdefghijklmnopqrst",
+   "rare": true
+  },
+  {
+   "term": "straßenbahnhaltestellen",
+   "rare": true
+  },
+  {
+   "term": "東京",
+   "rare": false
+  },
+  {
+   "term": "ไทย",
+   "rare": false
+  },
+  {
+   "term": "한국어",
+   "rare": false
+  },
+  {
+   "term": "École",
+   "rare": false
+  },
+  {
+   "term": "ÉcoleNormale",
+   "rare": true
+  },
+  {
+   "term": "ǅ",
+   "rare": false
+  },
+  {
+   "term": "Ωmega",
+   "rare": false
+  },
+  {
+   "term": "१२३४५",
+   "rare": false
+  },
+  {
+   "term": "٢٠٢٤",
+   "rare": false
+  },
+  {
+   "term": "ERR_CONN_RESET",
+   "rare": true
+  },
+  {
+   "term": "E_ACCESS_DENIED",
+   "rare": true
+  },
+  {
+   "term": "ECONNREFUSED_1",
+   "rare": true
+  },
+  {
+   "term": "HTTP_404_NOT_FOUND",
+   "rare": true
+  },
+  {
+   "term": "SQLITE_BUSY",
+   "rare": true
+  },
+  {
+   "term": "ORA-00942",
+   "rare": true
+  },
+  {
+   "term": "ERR-4021",
+   "rare": true
+  },
+  {
+   "term": "0x7fffe2a1",
+   "rare": true
+  },
+  {
+   "term": "0xDEADBEEF",
+   "rare": true
+  },
+  {
+   "term": "0xFF",
+   "rare": true
+  },
+  {
+   "term": "0x10",
+   "rare": true
+  },
+  {
+   "term": "INV-2024-00817",
+   "rare": true
+  },
+  {
+   "term": "JIRA-1234",
+   "rare": true
+  },
+  {
+   "term": "PROJ-77",
+   "rare": true
+  },
+  {
+   "term": "BUG-9",
+   "rare": true
+  },
+  {
+   "term": "CVE-2024-3094",
+   "rare": true
+  },
+  {
+   "term": "PO-2024-0031",
+   "rare": true
+  },
+  {
+   "term": "RMA-558210",
+   "rare": true
+  },
+  {
+   "term": "ticket-48213-b",
+   "rare": true
+  },
+  {
+   "term": "ACME-PRD-0042",
+   "rare": true
+  },
+  {
+   "term": "parseJSONResponse",
+   "rare": true
+  },
+  {
+   "term": "snake_case_name",
+   "rare": true
+  },
+  {
+   "term": "MAX_RETRY_COUNT",
+   "rare": true
+  },
+  {
+   "term": "std::collections::HashMap",
+   "rare": true
+  },
+  {
+   "term": "com.example.app.Main",
+   "rare": true
+  },
+  {
+   "term": "XMLHttpRequest",
+   "rare": true
+  },
+  {
+   "term": "utf8mb4",
+   "rare": true
+  },
+  {
+   "term": "md5sum",
+   "rare": true
+  },
+  {
+   "term": "i18n_strings",
+   "rare": true
+  },
+  {
+   "term": "k8s_cluster",
+   "rare": true
+  },
+  {
+   "term": "a100",
+   "rare": true
+  },
+  {
+   "term": "RTX4090",
+   "rare": true
+  },
+  {
+   "term": "GPT4o",
+   "rare": true
+  },
+  {
+   "term": "ipv4",
+   "rare": true
+  },
+  {
+   "term": "ipv6",
+   "rare": true
+  },
+  {
+   "term": "AB-1203-X",
+   "rare": true
+  },
+  {
+   "term": "XK-9981",
+   "rare": true
+  },
+  {
+   "term": "SN-8841-2209-77",
+   "rare": true
+  },
+  {
+   "term": "SN4821Z",
+   "rare": true
+  },
+  {
+   "term": "PN-100-200",
+   "rare": true
+  },
+  {
+   "term": "LM358N",
+   "rare": true
+  },
+  {
+   "term": "ATmega328P",
+   "rare": true
+  },
+  {
+   "term": "STM32F407",
+   "rare": true
+  },
+  {
+   "term": "IRF540N",
+   "rare": true
+  },
+  {
+   "term": "1203-X",
+   "rare": true
+  },
+  {
+   "term": "A-100",
+   "rare": true
+  },
+  {
+   "term": "B12345",
+   "rare": true
+  },
+  {
+   "term": "WX-2290-BLK",
+   "rare": true
+  },
+  {
+   "term": "SKU-009913",
+   "rare": true
+  },
+  {
+   "term": "550e8400-e29b-41d4-a716-446655440000",
+   "rare": true
+  },
+  {
+   "term": "3f2a9c1",
+   "rare": true
+  },
+  {
+   "term": "9b74c9897bac770ffc029102a200c5de",
+   "rare": true
+  },
+  {
+   "term": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rare": true
+  },
+  {
+   "term": "a1b2c3d4",
+   "rare": true
+  },
+  {
+   "term": "xk_live_9Zq2Lm7RtV4wPc8NbY3sKd6F",
+   "rare": true
+  },
+  {
+   "term": "AKIAIOSFODNN7EXAMPLE",
+   "rare": true
+  },
+  {
+   "term": "00:1a:2b:3c:4d:5e",
+   "rare": true
+  },
+  {
+   "term": "v2.14.3",
+   "rare": true
+  },
+  {
+   "term": "v1.0.0",
+   "rare": true
+  },
+  {
+   "term": "V10.4.2-beta.1",
+   "rare": true
+  },
+  {
+   "term": "1.2.3-rc1",
+   "rare": true
+  },
+  {
+   "term": "2.0.0-alpha.2",
+   "rare": true
+  },
+  {
+   "term": "python3.11",
+   "rare": true
+  },
+  {
+   "term": "node18",
+   "rare": true
+  },
+  {
+   "term": "log4j",
+   "rare": true
+  },
+  {
+   "term": "log4j2",
+   "rare": true
+  },
+  {
+   "term": "archive.tar.gz",
+   "rare": true
+  },
+  {
+   "term": "Q3_report_final.xlsx",
+   "rare": true
+  },
+  {
+   "term": "invoice_2024_03.pdf",
+   "rare": true
+  },
+  {
+   "term": "main.rs",
+   "rare": true
+  },
+  {
+   "term": "package.json",
+   "rare": true
+  },
+  {
+   "term": "IMG_2041.jpg",
+   "rare": true
+  },
+  {
+   "term": "2024-03-15_backup.sql",
+   "rare": true
+  },
+  {
+   "term": "src/lib/foo.rs",
+   "rare": true
+  },
+  {
+   "term": "Users\\bob\\notes.txt",
+   "rare": true
+  },
+  {
+   "term": "/etc/hosts",
+   "rare": true
+  },
+  {
+   "term": "node_modules",
+   "rare": true
+  },
+  {
+   "term": "notes_v2",
+   "rare": true
+  },
+  {
+   "term": "support@acme.io",
+   "rare": true
+  },
+  {
+   "term": "api.example.co.uk",
+   "rare": true
+  },
+  {
+   "term": "docs.rs",
+   "rare": true
+  },
+  {
+   "term": "foo.bar.baz",
+   "rare": true
+  },
+  {
+   "term": "github.com/rust-lang/rust",
+   "rare": true
+  },
+  {
+   "term": "example.com/path/to/page",
+   "rare": true
+  },
+  {
+   "term": "key:value_pair",
+   "rare": true
+  },
+  {
+   "term": "very_long_identifier_without_separators_x",
+   "rare": true
+  },
+  {
+   "term": "Supercalifragilisticexpialidocious",
+   "rare": true
+  },
+  {
+   "term": "i.e",
+   "rare": false
+  },
+  {
+   "term": "U.S",
+   "rare": false
+  },
+  {
+   "term": "x",
+   "rare": false
+  },
+  {
+   "term": "C",
+   "rare": false
+  },
+  {
+   "term": "Straße",
+   "rare": false
+  },
+  {
+   "term": "naïve",
+   "rare": false
+  },
+  {
+   "term": "东京",
+   "rare": false
+  },
+  {
+   "term": "0",
+   "rare": false
+  },
+  {
+   "term": "7",
+   "rare": false
+  },
+  {
+   "term": "42",
+   "rare": false
+  },
+  {
+   "term": "100",
+   "rare": false
+  },
+  {
+   "term": "1999",
+   "rare": false
+  },
+  {
+   "term": "1234567",
+   "rare": false
+  },
+  {
+   "term": "9876543210",
+   "rare": false
+  },
+  {
+   "term": "3.14159",
+   "rare": false
+  },
+  {
+   "term": "0.5",
+   "rare": false
+  },
+  {
+   "term": "2.14.3",
+   "rare": false
+  },
+  {
+   "term": "192.168.1.1",
+   "rare": false
+  },
+  {
+   "term": "1,234,567",
+   "rare": false
+  },
+  {
+   "term": "1_000_000",
+   "rare": false
+  },
+  {
+   "term": "123_456",
+   "rare": false
+  },
+  {
+   "term": "٣٤٥٦٧٨",
+   "rare": false
+  },
+  {
+   "term": "１２３４５",
+   "rare": false
+  },
+  {
+   "term": "16:9",
+   "rare": false
+  },
+  {
+   "term": "3/4",
+   "rare": false
+  },
+  {
+   "term": "1/2",
+   "rare": false
+  },
+  {
+   "term": "24/7",
+   "rare": false
+  },
+  {
+   "term": "10-20",
+   "rare": false
+  },
+  {
+   "term": "12-14",
+   "rare": false
+  },
+  {
+   "term": "555-1234",
+   "rare": false
+  },
+  {
+   "term": "555-123-4567",
+   "rare": false
+  },
+  {
+   "term": "1-555-123-4567",
+   "rare": false
+  },
+  {
+   "term": "020.7946.0958",
+   "rare": false
+  },
+  {
+   "term": "4111-1111-1111-1111",
+   "rare": false
+  },
+  {
+   "term": "123-45-6789",
+   "rare": false
+  },
+  {
+   "term": "90210-1234",
+   "rare": false
+  },
+  {
+   "term": "2024-03-15",
+   "rare": false
+  },
+  {
+   "term": "2024-3-5",
+   "rare": false
+  },
+  {
+   "term": "2024/03/15",
+   "rare": false
+  },
+  {
+   "term": "2024.03.15",
+   "rare": false
+  },
+  {
+   "term": "20240315",
+   "rare": false
+  },
+  {
+   "term": "15/03/2024",
+   "rare": false
+  },
+  {
+   "term": "03/15/2024",
+   "rare": false
+  },
+  {
+   "term": "15.03.2024",
+   "rare": false
+  },
+  {
+   "term": "15-03-2024",
+   "rare": false
+  },
+  {
+   "term": "15/3/24",
+   "rare": false
+  },
+  {
+   "term": "3/15/24",
+   "rare": false
+  },
+  {
+   "term": "15-Mar-2024",
+   "rare": false
+  },
+  {
+   "term": "Mar-15-2024",
+   "rare": false
+  },
+  {
+   "term": "15Mar2024",
+   "rare": false
+  },
+  {
+   "term": "March-2024",
+   "rare": false
+  },
+  {
+   "term": "Mon-15",
+   "rare": false
+  },
+  {
+   "term": "2024-03",
+   "rare": false
+  },
+  {
+   "term": "03-15",
+   "rare": false
+  },
+  {
+   "term": "1999-12-31",
+   "rare": false
+  },
+  {
+   "term": "12:30",
+   "rare": false
+  },
+  {
+   "term": "9:05",
+   "rare": false
+  },
+  {
+   "term": "10:15:22",
+   "rare": false
+  },
+  {
+   "term": "23:59:59",
+   "rare": false
+  },
+  {
+   "term": "12:30:15.123",
+   "rare": false
+  },
+  {
+   "term": "10:15:22.123456",
+   "rare": false
+  },
+  {
+   "term": "12:30pm",
+   "rare": false
+  },
+  {
+   "term": "9:05AM",
+   "rare": false
+  },
+  {
+   "term": "5pm",
+   "rare": false
+  },
+  {
+   "term": "11am",
+   "rare": false
+  },
+  {
+   "term": "2024-03-15T10:15:22Z",
+   "rare": false
+  },
+  {
+   "term": "2024-03-15T10:15:22",
+   "rare": false
+  },
+  {
+   "term": "2024-03-15T10:15:22.123456789Z",
+   "rare": false
+  },
+  {
+   "term": "20240315T101522Z",
+   "rare": false
+  },
+  {
+   "term": "2024-03-15T10:15Z",
+   "rare": false
+  },
+  {
+   "term": "2024Q3",
+   "rare": false
+  },
+  {
+   "term": "Q3",
+   "rare": false
+  },
+  {
+   "term": "q4",
+   "rare": false
+  },
+  {
+   "term": "Q3-2024",
+   "rare": false
+  },
+  {
+   "term": "H1",
+   "rare": false
+  },
+  {
+   "term": "H2",
+   "rare": false
+  },
+  {
+   "term": "FY2024",
+   "rare": false
+  },
+  {
+   "term": "FY24",
+   "rare": false
+  },
+  {
+   "term": "CY2023",
+   "rare": false
+  },
+  {
+   "term": "W12",
+   "rare": false
+  },
+  {
+   "term": "2024W12",
+   "rare": false
+  },
+  {
+   "term": "2024-W12",
+   "rare": false
+  },
+  {
+   "term": "p12",
+   "rare": false
+  },
+  {
+   "term": "pp12-14",
+   "rare": false
+  },
+  {
+   "term": "v3",
+   "rare": false
+  },
+  {
+   "term": "Qt5",
+   "rare": false
+  },
+  {
+   "term": "7-K",
+   "rare": false
+  },
+  {
+   "term": "a4",
+   "rare": false
+  },
+  {
+   "term": "B2",
+   "rare": false
+  },
+  {
+   "term": "s3",
+   "rare": false
+  },
+  {
+   "term": "ec2",
+   "rare": false
+  },
+  {
+   "term": "h264",
+   "rare": false
+  },
+  {
+   "term": "1st",
+   "rare": false
+  },
+  {
+   "term": "2nd",
+   "rare": false
+  },
+  {
+   "term": "3rd",
+   "rare": false
+  },
+  {
+   "term": "4th",
+   "rare": false
+  },
+  {
+   "term": "21st",
+   "rare": false
+  },
+  {
+   "term": "100th",
+   "rare": false
+  },
+  {
+   "term": "10kg",
+   "rare": false
+  },
+  {
+   "term": "3.5mm",
+   "rare": false
+  },
+  {
+   "term": "5km",
+   "rare": false
+  },
+  {
+   "term": "2.5GB",
+   "rare": false
+  },
+  {
+   "term": "16GB",
+   "rare": false
+  },
+  {
+   "term": "512MB",
+   "rare": false
+  },
+  {
+   "term": "100ms",
+   "rare": false
+  },
+  {
+   "term": "60fps",
+   "rare": false
+  },
+  {
+   "term": "3GHz",
+   "rare": false
+  },
+  {
+   "term": "220V",
+   "rare": false
+  },
+  {
+   "term": "10lbs",
+   "rare": false
+  },
+  {
+   "term": "5ft",
+   "rare": false
+  },
+  {
+   "term": "1920x1080",
+   "rare": false
+  },
+  {
+   "term": "4x4",
+   "rare": false
+  },
+  {
+   "term": "1e10",
+   "rare": false
+  },
+  {
+   "term": "2e5",
+   "rare": false
+  },
+  {
+   "term": "10min",
+   "rare": false
+  },
+  {
+   "term": "2hrs",
+   "rare": false
+  },
+  {
+   "term": "100USD",
+   "rare": false
+  },
+  {
+   "term": "USD1000",
+   "rare": false
+  },
+  {
+   "term": "50k",
+   "rare": false
+  },
+  {
+   "term": "3d",
+   "rare": false
+  }
+ ],
+ "stable_hash64": [
+  {
+   "input": "",
+   "hash": "cbf29ce484222325"
+  },
+  {
+   "input": "a",
+   "hash": "af63dc4c8601ec8c"
+  },
+  {
+   "input": "foobar",
+   "hash": "85944171f73967e8"
+  },
+  {
+   "input": "hello",
+   "hash": "a430d84680aabd0b"
+  },
+  {
+   "input": "getuserbyid",
+   "hash": "e34a312da4861984"
+  },
+  {
+   "input": "naïve",
+   "hash": "1e858bc68a6332ab"
+  },
+  {
+   "input": "东京",
+   "hash": "0e3e5828c627bbff"
+  },
+  {
+   "input": "😀",
+   "hash": "feff073875020288"
+  }
+ ],
+ "keyed_hash": [
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "hello",
+   "hash": "c84ecae1286491ae071f592e6c680665"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "world",
+   "hash": "7754ec5faf2f122113ce4133eaedf9ef"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "getuserbyid",
+   "hash": "014dd4e4f98eaffb1227f37ce15623e2"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "get_user_by_id",
+   "hash": "e64fd72462e4df4a875fa989aa376c7e"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "inv-2029-00418",
+   "hash": "089de0ce8aae68d3e56a7efcfcf78a1d"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "john.doe@example.com",
+   "hash": "2c61ea2552354a59583138793df0f155"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "strasse",
+   "hash": "b38ac4a51a0ac4077cd42fdf1952a43b"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "naïve",
+   "hash": "a3f3fb04cebaa5651779caf48508dceb"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "东京",
+   "hash": "4e13037e40f9c5ee6a7ea4e1233d9640"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "ไทย",
+   "hash": "ef745d838dfbb5320ad3506c66d8ff72"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "",
+   "hash": "999a901219f032cd497cadb5e6051e97"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hash": "a943be25309cc6ca6cced3d2bba2fb20"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "x86_64",
+   "hash": "747d525eefa5f0b39b23bba85031d3a5"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "report.pdf",
+   "hash": "f11c087a7c30825473c4b2f0fd7c7b8f"
+  },
+  {
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "term": "😀",
+   "hash": "9af703186fcc479fef26bb0ec7074d81"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "hello",
+   "hash": "6ead9c20ba3d864e02d9dcea45579f42"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "world",
+   "hash": "0d9c3afcca5df701101a2f05a428b155"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "getuserbyid",
+   "hash": "0a33698397720776950902705c734fb3"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "get_user_by_id",
+   "hash": "d5a77e04784f34319cf942a80103cf7c"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "inv-2029-00418",
+   "hash": "6b7c64ca18955dae4c8be2bc356eac98"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "john.doe@example.com",
+   "hash": "f723ff9d7bb147dad3959b99761eb082"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "strasse",
+   "hash": "2d510e40c5e8d0c99e5d2fbc0d302b6b"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "naïve",
+   "hash": "05cb017fc5a13bf9f2e773bf7a1eb319"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "东京",
+   "hash": "fd2976d6389a24f905f699745b149e0c"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "ไทย",
+   "hash": "3e09c4f193f768b45619ad95b8e7cf55"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "",
+   "hash": "0d735793a4e553c6942ac9c221579afc"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hash": "351b568d870ec64c602c2bbea0cf95af"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "x86_64",
+   "hash": "5e691912927654bef9b50c967d6a7d0f"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "report.pdf",
+   "hash": "f638929d9ad0e1b170dc016ce496fe23"
+  },
+  {
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "term": "😀",
+   "hash": "8bdee7ca595a467a1eeafce3fa44c469"
+  },
+  {
+   "key_hex": "",
+   "term": "hello",
+   "hash": "4352b26e33fe0d769a8922a6ba290041"
+  },
+  {
+   "key_hex": "",
+   "term": "world",
+   "hash": "91338414d896223c5317e69642b5eed8"
+  },
+  {
+   "key_hex": "",
+   "term": "getuserbyid",
+   "hash": "e126efe5116fdd1b65ce7a91c2492a85"
+  },
+  {
+   "key_hex": "",
+   "term": "get_user_by_id",
+   "hash": "3ccd27778b68c1a1966a47686109d8e3"
+  },
+  {
+   "key_hex": "",
+   "term": "inv-2029-00418",
+   "hash": "c4a9aff271f17c103fa49b8655591533"
+  },
+  {
+   "key_hex": "",
+   "term": "john.doe@example.com",
+   "hash": "a0cf47e403b7f401b12d9c216e6966a7"
+  },
+  {
+   "key_hex": "",
+   "term": "strasse",
+   "hash": "f79adf3a03bc954a7047972331efa969"
+  },
+  {
+   "key_hex": "",
+   "term": "naïve",
+   "hash": "b1754744a530bfde75bfc8fbdf998d46"
+  },
+  {
+   "key_hex": "",
+   "term": "东京",
+   "hash": "a2d06623edce215b862c50d3eb7f8ada"
+  },
+  {
+   "key_hex": "",
+   "term": "ไทย",
+   "hash": "86ca99e22d4a6f02ed2f842cc1531b8e"
+  },
+  {
+   "key_hex": "",
+   "term": "",
+   "hash": "b613679a0814d9ec772f95d778c35fc5"
+  },
+  {
+   "key_hex": "",
+   "term": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hash": "2c18ba5c2536af0462c9f957a0689011"
+  },
+  {
+   "key_hex": "",
+   "term": "x86_64",
+   "hash": "03e92edc37e8501b2d4eb823a901a63d"
+  },
+  {
+   "key_hex": "",
+   "term": "report.pdf",
+   "hash": "2031fc8f0cd96ec4e21af09718cb41a7"
+  },
+  {
+   "key_hex": "",
+   "term": "😀",
+   "hash": "be8ac5f457c58d09363b958fd19f2eea"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "hello",
+   "hash": "bd4309d7c1f80fda895d7068d21a5077"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "world",
+   "hash": "cde324c944f660bdcbb35db1e22fd9d2"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "getuserbyid",
+   "hash": "f641c99c091bd6a141a56addcf99a441"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "get_user_by_id",
+   "hash": "bda3a4ee3a2e513cab4f3d3ab46e7991"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "inv-2029-00418",
+   "hash": "a4ae340a644027cf604fb983e610abc2"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "john.doe@example.com",
+   "hash": "2bfe7a2c5b48f0386f0db7ddf03a3a0d"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "strasse",
+   "hash": "ee56c83b3b7eefdfd49a102ca96926d0"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "naïve",
+   "hash": "1ac9a2cc8b085b9b257d0de5cd4a1827"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "东京",
+   "hash": "ccd113e2fd6ba328e4ef65fe194bc4f2"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "ไทย",
+   "hash": "8b3ade3a51a597f296876573ea7a8b07"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "",
+   "hash": "d3a5bd70c0b5394e7eb7b08662b7b8d8"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hash": "3f7fc7df4dd5e5033f6a4a62051d286b"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "x86_64",
+   "hash": "0e0a2c7920045da8950523ae392c164d"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "report.pdf",
+   "hash": "fcb4d530c717de8ef1d09ee958a73ebf"
+  },
+  {
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "term": "😀",
+   "hash": "c863cdfc2117644fcc8df2ce3feb8ece"
+  }
+ ],
+ "bloom": [
+  {
+   "name": "small",
+   "key_hex": "737761726d2d746573742d726f7574696e672d6b6579",
+   "bits": 256,
+   "hashes": 7,
+   "inserted": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "serialized_hex": "01070001000040008c040122002494400024090240020880022000490200000010144110a002",
+   "present": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "absent": [
+    "world",
+    "get_user_by_id",
+    "strasse",
+    "ไทย",
+    "x86_64",
+    "😀",
+    "naïve",
+    "inv-2029-00419"
+   ],
+   "false_positives_in_probes": []
+  },
+  {
+   "name": "odd-bits",
+   "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "bits": 101,
+   "hashes": 3,
+   "inserted": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "serialized_hex": "010365000000006000001844185b080800100c",
+   "present": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "absent": [
+    "world",
+    "get_user_by_id",
+    "strasse",
+    "ไทย",
+    "x86_64",
+    "😀",
+    "naïve",
+    "inv-2029-00419"
+   ],
+   "false_positives_in_probes": []
+  },
+  {
+   "name": "one-probe",
+   "key_hex": "",
+   "bits": 64,
+   "hashes": 1,
+   "inserted": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "serialized_hex": "0101400000001200010800004000",
+   "present": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "absent": [
+    "world",
+    "get_user_by_id",
+    "strasse",
+    "ไทย",
+    "😀",
+    "naïve",
+    "inv-2029-00419"
+   ],
+   "false_positives_in_probes": [
+    "x86_64"
+   ]
+  },
+  {
+   "name": "wide",
+   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+   "bits": 4096,
+   "hashes": 10,
+   "inserted": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "serialized_hex": "010a001000000000000080000001000002000000000000000000010000000001000400000000000000000000008000000000000000000000000000044000000000000000000002000000002000000000000000000002000000401000000000000000000000000000000800010000200000001000000000000400000000000000000000000000000200000000000000000400000100004000000000000000000000000000000000000000000000000000000000000000000000000000000080200000800000000000000000000000000000000000000000000800020000000000000800001000000100000000000000000000000000000000000020000000008000000000000000000008000000000002000000100000000000000002000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000001000000020000000000000000000000000200000010800000400000000000001000000000000000000000000000000000000000000000000c00000000010000000000000000000000000000040000000000000000000000000040000004000000000000000200000000000000000000000000000000000000000000000000000000000000000008002000000004000000000000000000000000000000000000008000000000020000000000000000000000008000000000400000000",
+   "present": [
+    "hello",
+    "getuserbyid",
+    "inv-2029-00418",
+    "john.doe@example.com",
+    "东京",
+    "report.pdf"
+   ],
+   "absent": [
+    "world",
+    "get_user_by_id",
+    "strasse",
+    "ไทย",
+    "x86_64",
+    "😀",
+    "naïve",
+    "inv-2029-00419"
+   ],
+   "false_positives_in_probes": []
+  }
+ ],
+ "bloom_invalid": [
+  {
+   "name": "empty",
+   "hex": ""
+  },
+  {
+   "name": "short header",
+   "hex": "010700"
+  },
+  {
+   "name": "unknown version",
+   "hex": "0207400000000000000000000000"
+  },
+  {
+   "name": "zero hashes",
+   "hex": "0100400000000000000000000000"
+  },
+  {
+   "name": "33 hashes",
+   "hex": "0121400000000000000000000000"
+  },
+  {
+   "name": "zero bits",
+   "hex": "010700000000"
+  },
+  {
+   "name": "body too short",
+   "hex": "01074000000000000000000000"
+  },
+  {
+   "name": "body too long",
+   "hex": "010740000000000000000000000000"
+  }
+ ],
+ "bloom_sizing": [
+  {
+   "terms": 0,
+   "fpr": 0.01,
+   "bits": 64,
+   "hashes": 32
+  },
+  {
+   "terms": 1,
+   "fpr": 0.01,
+   "bits": 64,
+   "hashes": 32
+  },
+  {
+   "terms": 10,
+   "fpr": 0.01,
+   "bits": 96,
+   "hashes": 7
+  },
+  {
+   "terms": 430,
+   "fpr": 0.01,
+   "bits": 4128,
+   "hashes": 7
+  },
+  {
+   "terms": 1000,
+   "fpr": 0.01,
+   "bits": 9592,
+   "hashes": 7
+  },
+  {
+   "terms": 1000,
+   "fpr": 0.001,
+   "bits": 14384,
+   "hashes": 10
+  },
+  {
+   "terms": 50000,
+   "fpr": 0.01,
+   "bits": 479256,
+   "hashes": 7
+  },
+  {
+   "terms": 1000,
+   "fpr": 0.1,
+   "bits": 4800,
+   "hashes": 3
+  }
+ ]
+}

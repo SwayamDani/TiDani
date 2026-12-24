@@ -1,0 +1,22 @@
+---
+import type { HTMLTag } from "astro/types";
+/**
+ * Scroll reveal wrapper. Content is visible without JS; with JS it fades/slides in once when
+ * it scrolls into view (site.js). Reduced motion shows it at once.
+ *   <Reveal>...</Reveal>                       fade up
+ *   <Reveal variant="scale" delay={120}>       scale in after 120 ms
+ *   <Reveal as="ul" stagger={90}> <li class="reveal">..</li> </Reveal>   children one after another
+ */
+interface Props {
+  as?: HTMLTag;
+  variant?: "up" | "fade" | "scale" | "left" | "right";
+  delay?: number;
+  /** ms between children that have class="reveal"; the wrapper itself does not animate */
+  stagger?: number;
+  class?: string;
+  id?: string;
+}
+const { as: Tag = "div", variant = "up", delay, stagger, class: cls, id } = Astro.props;
+const classes = stagger ? [cls] : ["reveal", variant !== "up" && `reveal--${variant}`, cls];
+---
+<Tag class:list={classes} id={id} data-reveal-delay={delay} data-stagger={stagger}><slot /></Tag>

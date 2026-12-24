@@ -1,0 +1,21 @@
+---
+/**
+ * Endless horizontal strip. The items render twice (the copy is aria-hidden); hover pauses it,
+ * offscreen pauses it, reduced motion shows a wrapped static list.
+ *   <Marquee items={["q3-plan.pdf", "notes.docx"]} />          plain strings become Pills
+ *   <Marquee speed="slow" reverse><span>..</span>..</Marquee>  or pass your own children
+ */
+import Pill from "./Pill.astro";
+interface Props { items?: string[]; speed?: "slow" | "normal" | "fast"; reverse?: boolean; label?: string; class?: string }
+const { items, speed = "normal", reverse, label, class: cls } = Astro.props;
+const slot = items ? null : await Astro.slots.render("default");
+---
+<div class:list={["marquee", speed !== "normal" && `marquee--${speed}`, { "marquee--reverse": reverse }, cls]} data-play aria-label={label} role={label ? "region" : undefined}>
+  <div class="marquee-track">
+    {[0, 1].map((copy) => (
+      <div class="marquee-group" aria-hidden={copy === 1 ? "true" : undefined}>
+        {items ? items.map((t) => <Pill mono>{t}</Pill>) : <Fragment set:html={slot} />}
+      </div>
+    ))}
+  </div>
+</div>

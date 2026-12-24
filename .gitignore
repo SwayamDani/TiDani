@@ -1,0 +1,33 @@
+.agents/
+skills-lock.json
+__pycache__/
+_eval_runs/
+_scratch_download_arxiv.py
+_scratch_download_gutenberg.py
+todo.md
+
+# Secrets — never commit real .env files, only .env.example templates
+.env
+.env.*
+!.env.example
+
+# Claude Code: local settings, agents, commands and worktrees stay local;
+# the path-scoped rules in .claude/rules/ are tracked
+.claude/*
+!.claude/rules/
+
+# Tool caches and environments, everywhere in the repo. Most tools also drop
+# their own ignore file inside these, but the repository shouldn't rely on it.
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+*.py[cod]
+.coverage
+htmlcov/
+
+# Local Cloudflare/AWS credentials and ids for the infra bring-up: never committed
+/cloudflare.env
+
+.claude/worktrees/
+site/.env.production

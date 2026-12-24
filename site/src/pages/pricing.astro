@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/pages/PageHero.astro";
+import Icon from "../components/pages/Icon.astro";
+import GlowCard from "../components/GlowCard.astro";
+import Reveal from "../components/Reveal.astro";
+import Pill from "../components/Pill.astro";
+import { organizationLd } from "../data/jsonld";
+import { COMPARISON, PLANS, PRICING_NOTE } from "../data/plans";
+import { SITE_NAME } from "../data/site";
+
+const QA = [
+  { q: "Can I change plans later?", a: "Yes. Pick a plan for your workspace and change it whenever you like." },
+  { q: "Do my files move to TiDani's servers?", a: "No. Every plan keeps your files, and the search index built from them, on your own computers. Only the passages that help answer a question travel, encrypted, and they are not kept." },
+  { q: "What counts as a computer?", a: "A computer that runs the TiDani desktop app and shares folders. People who only ask questions in a browser do not need to share anything." },
+  { q: "What happens when I reach a limit?", a: "Adding another person or computer is refused with a message saying what to remove or which plan to move to. Everyone already in your workspace keeps working." },
+  { q: "How do I get Enterprise?", a: "Enterprise is agreed with us directly. Contact us and we will set the limits and onboarding with you." },
+  { q: "Do I need to pay to try it?", a: "Not yet. TiDani is in beta, so creating a workspace needs no payment." },
+  { q: "How do I find out more before I choose?", a: "Read how we handle data, or the guide to billing and plans in the docs." },
+];
+---
+<Base
+  title={`Pricing | ${SITE_NAME}`}
+  description="Pick a plan for your workspace and change it whenever you like. Every plan keeps your files on your own computers."
+  path="/pricing"
+  jsonLd={organizationLd}
+  headerTone="dark"
+>
+  <PageHero
+    kicker="Pricing"
+    title="Pricing that stays"
+    accent="simple."
+    strap="Pick a plan for your workspace. Change it whenever you like. Every plan keeps your files on your own computers."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Pricing" }]}
+    overlap
+  >
+    <Pill check>Files stay on your computers</Pill>
+  </PageHero>
+
+  <div class="wrap pg-body">
+    <Reveal class="plans-grid" stagger={110}>
+      {PLANS.map((p) => (
+        <section class:list={["plan-frame", "reveal", { "is-hot": p.highlight }]} data-play={p.highlight ? "" : undefined} aria-labelledby={`plan-${p.id}`}>
+          <GlowCard class="pcard">
+            <div class="pcard-top">
+              <h2 class="pcard-name" id={`plan-${p.id}`}>{p.name}</h2>
+              {p.highlight && <Pill tone="accent" mono>Recommended</Pill>}
+            </div>
+            <p class="muted pcard-blurb">{p.blurb}</p>
+            <p class="pcard-price"><span class="amt">{p.price}</span> <span class="per">{p.priceNote}</span></p>
+            <ul class="pcard-list">
+              {p.features.map((f) => <li><Icon name="check" />{f}</li>)}
+            </ul>
+            <a class:list={["btn", "lg", { pri: p.highlight, shine: p.highlight }]} href={p.cta.href}>{p.cta.label}<Icon name="arrow" class="arr" /></a>
+          </GlowCard>
+        </section>
+      ))}
+    </Reveal>
+
+    <section class="pg-sec" aria-labelledby="cmp">
+      <Reveal><p class="kicker">Side by side</p><h2 class="h2" id="cmp">Compare the plans</h2></Reveal>
+      <Reveal variant="fade">
+        <div class="cmp-wrap" role="region" aria-label="Plan comparison" tabindex="0">
+          <table class="cmp">
+            <thead><tr><th scope="col">What you get</th>{PLANS.map((p) => <th scope="col" class:list={{ "is-hot": p.highlight }}>{p.name}</th>)}</tr></thead>
+            <tbody>
+              {COMPARISON.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  {r.values.map((v, i) => (
+                    <td class:list={{ "is-hot": PLANS[i]?.highlight }}>
+                      {v === true ? <><Icon name="check" class="yes" /><span class="sr-only">Included</span></>
+                        : v === false ? <><span class="no" aria-hidden="true"></span><span class="sr-only">Not included</span></>
+                        : <span class="val">{v}</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Reveal>
+      <p class="muted small pg-note">{PRICING_NOTE}</p>
+    </section>
+
+    <section class="pg-sec qa-sec" aria-labelledby="qa">
+      <Reveal><p class="kicker">Good to know</p><h2 class="h2" id="qa">Questions about plans</h2></Reveal>
+      <Reveal class="qa-list" stagger={70}>
+        {QA.map((x) => (
+          <details class="qa reveal">
+            <summary><span>{x.q}</span><Icon name="arrow" class="qa-chev" /></summary>
+            <div class="qa-a"><p>{x.a}</p></div>
+          </details>
+        ))}
+      </Reveal>
+      <p class="qa-more"><a class="btn" href="/docs/billing-and-plans">Billing and plans in the docs<Icon name="arrow" class="arr" /></a></p>
+    </section>
+  </div>
+</Base>

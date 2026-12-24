@@ -1,0 +1,64 @@
+---
+import Base from "../layouts/Base.astro";
+import Backdrop from "../components/Backdrop.astro";
+import HeroJourney from "../components/HeroJourney.astro";
+import FileTypes from "../components/home/FileTypes.astro";
+import HowItWorks from "../components/home/HowItWorks.astro";
+import PrivacyMap from "../components/home/PrivacyMap.astro";
+import Bento from "../components/home/Bento.astro";
+import PricingTeaser from "../components/home/PricingTeaser.astro";
+import HomeFaq from "../components/home/HomeFaq.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+import "../styles/home.css";
+import Pill from "../components/Pill.astro";
+import { organizationLd, softwareLd } from "../data/jsonld";
+import { DEFAULT_DESCRIPTION, SITE_NAME, TAGLINE } from "../data/site";
+
+const cut = TAGLINE.lastIndexOf(" ");
+const [headStart, headEnd] = [TAGLINE.slice(0, cut), TAGLINE.slice(cut + 1)];
+---
+<Base
+  title={`${SITE_NAME}: ${TAGLINE}`}
+  description={DEFAULT_DESCRIPTION}
+  path="/"
+  jsonLd={[organizationLd, softwareLd]}
+  headerTone="dark"
+>
+  <section class="hero-band theme-dark has-backdrop" data-header-dark>
+    <Backdrop mesh grid grain />
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <Pill dot live class="enter">Private AI for teams</Pill>
+        <h1 class="display enter enter-1">{headStart}<br /> <span class="grad-text">{headEnd}.</span></h1>
+        <p class="muted lead enter enter-2">Ask questions about your team's documents in plain words and get answers with the sources shown. Your files stay on your own computers.</p>
+        <div class="actions enter enter-3">
+          <a class="btn pri lg shine" href="/download" data-magnetic>
+            Download TiDani
+            <svg class="arr arr-down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5v10M5.5 9.5 10 14l4.5-4.5M4 17h12"/></svg>
+          </a>
+          <a class="btn ghost lg" href="#how">
+            See how it works
+            <svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>
+          </a>
+        </div>
+        <ul class="hero-trust enter enter-4">
+          <li><Pill check>Files stay on your computers</Pill></li>
+          <li><Pill check>Passages travel encrypted</Pill></li>
+          <li><Pill check>Never used to train AI</Pill></li>
+        </ul>
+      </div>
+      <div class="hero-scene enter enter-3">
+        <HeroJourney />
+      </div>
+    </div>
+  </section>
+
+  <FileTypes />
+  <HowItWorks />
+  <PrivacyMap />
+  <Bento />
+  <PricingTeaser />
+  <HomeFaq />
+  <FinalCta />
+  <script>import "../scripts/home.js";</script>
+</Base>

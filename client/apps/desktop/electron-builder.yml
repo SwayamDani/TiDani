@@ -1,0 +1,45 @@
+# The desktop installers (plan sections 6 and 10). `pnpm package` builds them for this OS into
+# release/. Signing and publishing come with Phase 9; until then there is no
+# update feed, and the app's update check does nothing.
+appId: tech.tidani.app
+productName: TiDani
+copyright: Copyright © 2026 TiDani
+directories:
+  output: release
+  buildResources: ../../../brand/icons
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+  - "!**/*.map"
+extraResources:
+  # The node agent, built with `cargo build --release -p tidani-node-agent` in node/ first. The app copies it
+  # to ~/.swarm/bin and runs it from there, so it keeps running after the app closes.
+  - from: ../../../node/target/release/${env.AGENT_EXE}
+    to: bin/${env.AGENT_EXE}
+  - from: ../../../brand/icons/linux/512x512.png
+    to: icon.png
+asar: true
+# No native modules to rebuild, and the main process is bundled.
+npmRebuild: false
+linux:
+  executableName: tidani
+  category: Office
+  icon: ../../../brand/icons/linux
+  target: [AppImage, deb]
+  maintainer: TiDani <noreply@example.com>
+  artifactName: TiDani-${version}.${ext}
+deb:
+  packageName: tidani
+win:
+  icon: ../../../brand/icons/windows/icon.ico
+  target: [nsis]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+mac:
+  icon: ../../../brand/icons/macos/icon.icns
+  category: public.app-category.productivity
+  target: [dmg]
+publish: null

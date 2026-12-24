@@ -1,0 +1,325 @@
+{
+  "_comment": "Who reaches which node, at what level: server/src/services/access_policy.py resolve() over a whole workspace, and OrgDO's port of it (RFC 0001 plan P4.2). A world has its owner, members (user_roles: role, clearance), teams with their parent (parents first), team_members, collaborations (team shares itself with shared_with, capped at max_clearance), and nodes (scope, floor = min_clearance, the teams it is assigned to; name null = never named, so never reached). People, teams and nodes are labels; tests map them to their own ids. Each case: the person, the nodes they are granted (name \u2192 level) and the nodes they are refused below the floor (sorted). A node in neither is invisible to them. Every implementation seeds the world into its own store and asks its own resolve().",
+  "worlds": {
+    "acme": {
+      "owner": "owner",
+      "members": {
+        "alice": {
+          "role": "user",
+          "clearance": "B"
+        },
+        "bob": {
+          "role": "user",
+          "clearance": "M"
+        },
+        "carol": {
+          "role": "admin",
+          "clearance": "ZZ"
+        },
+        "dave": {
+          "role": "user",
+          "clearance": "C"
+        },
+        "erin": {
+          "role": "user",
+          "clearance": "not-a-level"
+        },
+        "frank": {
+          "role": "user",
+          "clearance": "AC"
+        },
+        "nina": {
+          "role": "user",
+          "clearance": "N"
+        }
+      },
+      "teams": [
+        {
+          "id": "Eng",
+          "parent": null
+        },
+        {
+          "id": "Platform",
+          "parent": "Eng"
+        },
+        {
+          "id": "Infra",
+          "parent": "Platform"
+        },
+        {
+          "id": "Sales",
+          "parent": null
+        },
+        {
+          "id": "SalesEU",
+          "parent": "Sales"
+        },
+        {
+          "id": "Legal",
+          "parent": null
+        }
+      ],
+      "team_members": [
+        {
+          "team": "Eng",
+          "user": "alice",
+          "role": "member",
+          "clearance": "D"
+        },
+        {
+          "team": "Platform",
+          "user": "bob",
+          "role": "admin",
+          "clearance": "K"
+        },
+        {
+          "team": "Sales",
+          "user": "bob",
+          "role": "member",
+          "clearance": "Q"
+        },
+        {
+          "team": "Infra",
+          "user": "dave",
+          "role": "member",
+          "clearance": "H"
+        },
+        {
+          "team": "Eng",
+          "user": "erin",
+          "role": "member",
+          "clearance": "bad!"
+        },
+        {
+          "team": "Legal",
+          "user": "frank",
+          "role": "manager",
+          "clearance": "AB"
+        },
+        {
+          "team": "Eng",
+          "user": "ghost",
+          "role": "member",
+          "clearance": "ZZ"
+        }
+      ],
+      "collaborations": [
+        {
+          "team": "Sales",
+          "shared_with": "Eng",
+          "max_clearance": "C"
+        },
+        {
+          "team": "Legal",
+          "shared_with": "Platform",
+          "max_clearance": "ZZ"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "wiki",
+          "scope": "company",
+          "floor": "A",
+          "teams": []
+        },
+        {
+          "name": "vault",
+          "scope": "company",
+          "floor": "N",
+          "teams": []
+        },
+        {
+          "name": "eng-docs",
+          "scope": "team",
+          "floor": "A",
+          "teams": [
+            "Eng"
+          ]
+        },
+        {
+          "name": "infra-runbooks",
+          "scope": "team",
+          "floor": "A",
+          "teams": [
+            "Infra"
+          ]
+        },
+        {
+          "name": "sales-deals",
+          "scope": "team",
+          "floor": "A",
+          "teams": [
+            "Sales"
+          ]
+        },
+        {
+          "name": "eu-deals",
+          "scope": "team",
+          "floor": "A",
+          "teams": [
+            "SalesEU"
+          ]
+        },
+        {
+          "name": "legal-files",
+          "scope": "team",
+          "floor": "E",
+          "teams": [
+            "Legal"
+          ]
+        },
+        {
+          "name": "platform-secrets",
+          "scope": "team",
+          "floor": "L",
+          "teams": [
+            "Platform"
+          ]
+        },
+        {
+          "name": "orphan",
+          "scope": "team",
+          "floor": "A",
+          "teams": []
+        },
+        {
+          "name": "multi",
+          "scope": "team",
+          "floor": "A",
+          "teams": [
+            "Eng",
+            "Sales"
+          ]
+        },
+        {
+          "name": null,
+          "scope": "company",
+          "floor": "A",
+          "teams": [
+            "Eng"
+          ]
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "world": "acme",
+      "user": "alice",
+      "name": "direct, inherited down the tree, and a collaboration capped at its max",
+      "grants": {
+        "wiki": "B",
+        "eng-docs": "D",
+        "infra-runbooks": "D",
+        "sales-deals": "C",
+        "multi": "D"
+      },
+      "below_floor": [
+        "platform-secrets",
+        "vault"
+      ]
+    },
+    {
+      "world": "acme",
+      "user": "bob",
+      "name": "inheritance goes down, never up; a collaboration with a direct team; the highest route wins",
+      "grants": {
+        "wiki": "M",
+        "infra-runbooks": "K",
+        "sales-deals": "Q",
+        "eu-deals": "Q",
+        "legal-files": "K",
+        "multi": "Q"
+      },
+      "below_floor": [
+        "platform-secrets",
+        "vault"
+      ]
+    },
+    {
+      "world": "acme",
+      "user": "carol",
+      "name": "a workspace admin with no teams sees company nodes only",
+      "grants": {
+        "wiki": "ZZ",
+        "vault": "ZZ"
+      },
+      "below_floor": []
+    },
+    {
+      "world": "acme",
+      "user": "dave",
+      "name": "a collaboration with an ancestor team does not reach a descendant's member",
+      "grants": {
+        "wiki": "C",
+        "infra-runbooks": "H"
+      },
+      "below_floor": [
+        "vault"
+      ]
+    },
+    {
+      "world": "acme",
+      "user": "erin",
+      "name": "a malformed level reads as the lowest, never the highest",
+      "grants": {
+        "wiki": "A",
+        "eng-docs": "A",
+        "infra-runbooks": "A",
+        "sales-deals": "A",
+        "multi": "A"
+      },
+      "below_floor": [
+        "platform-secrets",
+        "vault"
+      ]
+    },
+    {
+      "world": "acme",
+      "user": "frank",
+      "name": "a sub-level below the floor's tier is below the floor",
+      "grants": {
+        "wiki": "AC"
+      },
+      "below_floor": [
+        "legal-files",
+        "vault"
+      ]
+    },
+    {
+      "world": "acme",
+      "user": "nina",
+      "name": "reaching the floor exactly is enough",
+      "grants": {
+        "wiki": "N",
+        "vault": "N"
+      },
+      "below_floor": []
+    },
+    {
+      "world": "acme",
+      "user": "owner",
+      "name": "the owner with no user_roles row is a member at the lowest level",
+      "grants": {
+        "wiki": "A"
+      },
+      "below_floor": [
+        "vault"
+      ]
+    },
+    {
+      "world": "acme",
+      "user": "ghost",
+      "name": "a team member who is not in the workspace reaches nothing",
+      "grants": {},
+      "below_floor": []
+    },
+    {
+      "world": "acme",
+      "user": "mallory",
+      "name": "someone outside the workspace reaches nothing",
+      "grants": {},
+      "below_floor": []
+    }
+  ]
+}

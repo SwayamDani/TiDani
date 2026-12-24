@@ -1,0 +1,109 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/pages/PageHero.astro";
+import Icon from "../components/pages/Icon.astro";
+import GlowCard from "../components/GlowCard.astro";
+import Reveal from "../components/Reveal.astro";
+import Pill from "../components/Pill.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import { organizationLd, softwareLd } from "../data/jsonld";
+import { DOWNLOADS, INSTALL_COMMAND } from "../data/downloads";
+import { SITE_NAME, SIGN_IN_URL } from "../data/site";
+---
+<Base
+  title={`Download ${SITE_NAME}`}
+  description="Get the TiDani desktop app for Windows, macOS or Linux. It shares the folders you choose and keeps working in the background."
+  path="/download"
+  jsonLd={[organizationLd, softwareLd]}
+  headerTone="dark"
+>
+  <PageHero
+    kicker="Desktop app"
+    title="Download"
+    accent="TiDani."
+    strap="The desktop app shares folders from your computer and keeps working in the background. You can also use TiDani in any browser, with no download, to ask questions."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Download" }]}
+    overlap
+  >
+    <Pill dot live tone="accent">Installers are being prepared</Pill>
+  </PageHero>
+
+  <div class="wrap pg-body">
+    <Reveal class="os-grid" stagger={110}>
+      {DOWNLOADS.map((d) => (
+        <section class="os-frame reveal" data-os={d.id} aria-labelledby={`os-${d.id}`}>
+          <GlowCard class="os-card">
+            <span class="you-badge"><Icon name="check" />Looks like your computer</span>
+            <span class="os-glyph" aria-hidden="true">
+              {d.id === "windows" && (
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.5v6.6H3V5.5zm8.5-1.1L21 3v8.1h-9.5V4.4zM3 12.9h7.5v6.6L3 18.5v-5.6zm8.5 0H21V21l-9.5-1.3v-6.8z"/></svg>
+              )}
+              {d.id === "macos" && (
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.8-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2-.8-3-3.7zM14.2 5.8c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/></svg>
+              )}
+              {d.id === "linux" && (
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c-2.2 0-3.4 1.8-3.4 4.2 0 1.2-.3 2-.9 2.9-1.2 1.7-2.4 3.7-2.4 6 0 1.2.4 2.1 1 2.7-.4.5-1.3.9-2.1 1.2-.7.3-.4 1.1.3 1.2 1.4.2 2.8.1 3.7-.6.7.4 1.6.6 3.8.6s3.1-.2 3.8-.6c.9.7 2.3.8 3.7.6.7-.1 1-.9.3-1.2-.8-.3-1.7-.7-2.1-1.2.6-.6 1-1.5 1-2.7 0-2.3-1.2-4.3-2.4-6-.6-.9-.9-1.7-.9-2.9 0-2.4-1.2-4.2-3.4-4.2zm-1.6 3.4c.5 0 .8.5.8 1.1s-.3 1-.8 1-.8-.4-.8-1 .3-1.1.8-1.1zm3.2 0c.5 0 .8.5.8 1.1s-.3 1-.8 1-.8-.4-.8-1 .3-1.1.8-1.1zM12 8.4c.9 0 1.7.5 1.7.9 0 .5-.8 1-1.7 1s-1.7-.5-1.7-1 .8-.9 1.7-.9zm0 2.7c1.6 0 3 1.2 3 3.3v3.3c-.8.2-1.8.2-3 .2s-2.2 0-3-.2v-3.3c0-2.1 1.4-3.3 3-3.3z"/></svg>
+              )}
+            </span>
+            <h2 class="os-name" id={`os-${d.id}`}>{d.name}</h2>
+            <p class="muted os-blurb">{d.blurb}</p>
+            <a class:list={["btn", "lg", { pri: d.id === "windows" }]} href={d.url}><Icon name="download" class="arr arr-down" />{d.label}</a>
+            <span class="muted small os-ver">Version {d.version} · {d.size}</span>
+          </GlowCard>
+        </section>
+      ))}
+    </Reveal>
+
+    <Reveal variant="scale" class="notice" >
+      <div role="status" class="notice-in">
+        <span class="notice-dot" aria-hidden="true"><span class="pill-dot is-live"></span></span>
+        <p><strong>Installers are being prepared.</strong> These buttons go live with our first release. Until then, you can <a href={SIGN_IN_URL}>sign in</a> to use TiDani in your browser.</p>
+        <span class="notice-bar" aria-hidden="true"></span>
+      </div>
+    </Reveal>
+
+    <section class="pg-sec" aria-labelledby="term">
+      <Reveal><p class="kicker">Terminal</p><h2 class="h2" id="term">Install from a terminal</h2>
+        <p class="muted pg-lead">On Linux and macOS you can also install with one line. The command appears here with the first release.</p></Reveal>
+      <Reveal variant="scale" class="term-wrap"><CodeBlock code={INSTALL_COMMAND} title="Terminal" prompt /></Reveal>
+    </section>
+
+    <section class="pg-sec" aria-labelledby="does">
+      <Reveal><p class="kicker">The app</p><h2 class="h2" id="does">What the app does</h2></Reveal>
+      <Reveal class="does-grid" stagger={110}>
+        <GlowCard class="does-card reveal">
+          <svg class="art art-share" viewBox="0 0 160 100" aria-hidden="true">
+            <rect class="a-bg" x="8" y="14" width="64" height="72" rx="10"/>
+            <path class="a-line" d="M20 36h40M20 48h28M20 60h34"/>
+            <g class="a-file a-f1"><rect x="24" y="24" width="22" height="8" rx="3"/></g>
+            <circle class="a-ring" cx="112" cy="50" r="22"/>
+            <path class="a-tick" d="M101 51l8 8 14-17"/>
+            <path class="a-dash" d="M76 50h14"/>
+            <circle class="a-pk" cx="78" cy="50" r="3"/>
+          </svg>
+          <h3>Only what you choose</h3>
+          <p class="muted">The app only shares the folders you choose, and you can stop sharing at any time.</p>
+        </GlowCard>
+        <GlowCard class="does-card reveal">
+          <svg class="art art-update" viewBox="0 0 160 100" aria-hidden="true">
+            <g class="a-spin"><path class="a-arc" d="M80 22a28 28 0 0 1 26 18"/><path class="a-arc" d="M80 78a28 28 0 0 1-26-18"/><path class="a-head" d="M110 30l-4 12-11-6z"/><path class="a-head" d="M50 70l4-12 11 6z"/></g>
+            <circle class="a-badge" cx="80" cy="50" r="13"/>
+            <path class="a-tick2" d="M73 50l5 5 9-11"/>
+          </svg>
+          <h3>Quietly up to date</h3>
+          <p class="muted">It updates itself in the background, and each update is signed so it can be checked.</p>
+        </GlowCard>
+        <GlowCard class="does-card reveal">
+          <svg class="art art-private" viewBox="0 0 160 100" aria-hidden="true">
+            <path class="a-shield" d="M80 12l30 11v22c0 17-12 30-30 38-18-8-30-21-30-38V23l30-11z"/>
+            <path class="a-shield-pulse" d="M80 12l30 11v22c0 17-12 30-30 38-18-8-30-21-30-38V23l30-11z"/>
+            <rect class="a-lock" x="70" y="46" width="20" height="16" rx="3"/>
+            <path class="a-shackle" d="M74 46v-5a6 6 0 0 1 12 0v5"/>
+          </svg>
+          <h3>Your files, your call</h3>
+          <p class="muted">Not sure what it does with your files? <a href="/privacy">Read how we handle data</a>.</p>
+        </GlowCard>
+      </Reveal>
+    </section>
+  </div>
+</Base>

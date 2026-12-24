@@ -1,0 +1,52 @@
+From: =?utf-8?b?SsO2cmcgV2Vpw59ow6R1cGw=?= <joerg@example.invalid>
+To: Team <team@example.invalid>
+Subject: FACT-SUBJECT =?utf-8?q?K=C3=BChlhalle_Gro=C3=9Fr=C3=B6hrsdorf?=
+Date: Tue, 04 Mar 2031 09:12:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============0605834829433309065=="
+
+--===============0605834829433309065==
+Content-Type: multipart/alternative;
+ boundary="===============7895618388069736870=="
+
+--===============7895618388069736870==
+Content-Type: text/plain; charset="iso-8859-1"
+Content-Transfer-Encoding: quoted-printable
+
+FACT-MAIL-BODY Die K=FChlhalle hielt nur 9 =B0C.
+
+Zweiter Absatz.
+
+--===============7895618388069736870==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<html><body><p>FACT-HTML-ALT should not appear twice</p></body></html>
+
+--===============7895618388069736870==--
+
+--===============0605834829433309065==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="FACT-ATTACHMENT.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQgZmFrZQ==
+
+--===============0605834829433309065==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+From: Inner Sender <inner@example.invalid>
+To: a@example.invalid
+Subject: FACT-INNER-SUBJECT forwarded note
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+FACT-INNER-BODY text of the forwarded message.
+
+--===============0605834829433309065==--

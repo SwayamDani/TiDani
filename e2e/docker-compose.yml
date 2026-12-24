@@ -1,0 +1,108 @@
+# End-to-end stack: the Workers (gateway, control, query under wrangler dev), two real
+# aligners (one per org, both named "laptop") and a deterministic stub LLM. Every request
+# goes through the gateway, as in production; the nodes connect to NodeDO and the
+# questions run on UserDO and QueryDO.
+#
+# The test driver (e2e/tests/conftest.py) brings this up in stages: it starts the
+# Workers, seeds accounts and workspaces through the gateway, then starts the aligners
+# with the identities their registration returned, written to e2e/.runtime/.
+# Build context is the repo root for every image that needs shared/.
+name: swarm-e2e
+
+x-runtime-env: &runtime-env
+  required: false
+
+# Every service reports to the telemetry stub, at a 100% trace rate, so the
+# canary test (P6.6) sees everything Sentry, Langfuse and PostHog would get.
+x-telemetry: &telemetry
+  ENVIRONMENT: e2e
+  SENTRY_TRACES_SAMPLE_RATE: "1.0"
+
+services:
+  stub-llm:
+    build:
+      context: ..
+      dockerfile: e2e/stub_llm/Dockerfile
+    ports:
+      - "127.0.0.1:29000:9000"
+
+  stub-telemetry:
+    build:
+      context: ..
+      dockerfile: e2e/stub_telemetry/Dockerfile
+    ports:
+      - "127.0.0.1:29100:9100"
+
+  workers:
+    build:
+      context: ..
+      dockerfile: e2e/workers.Dockerfile
+    environment:
+      # The key root (no KMS here) and the directory's email blind-index key.
+      MASTER_KEY: "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"
+      EMAIL_INDEX_KEY: "a3c1e5079b2d4f6881a0c2e4f6a8b0d2e4f6a8b0c2d4e6f8091a2b3c4d5e6f70"
+      STT_URL: http://stub-llm:9000/v1
+      STT_MODEL: stub
+      # The stub LLM is on the compose network: an internal endpoint, so content at every
+      # level may reach it (QueryDO's LLM_TRUST_BOUNDARY, wrangler.jsonc).
+      LLM_API_URL: http://stub-llm:9000/v1
+      LLM_API_KEY: stub
+      LLM_EMBED_MODEL: stub
+      # The stub has no reranker, so a hit the node flags "weak" (the Rust node's relevance
+      # floor; a canary token in a question is enough) is never judged and, by default, dropped.
+      # Kept here, as an unflagged hit is; the real-LLM override puts back the default.
+      CONTEXT_WEAK_UNJUDGED: keep
+      # The Workers' errors (E7 checks what they carry, E12 that there are none).
+      SENTRY_DSN: http://e2e@stub-telemetry:9100/2
+    ports:
+      - "127.0.0.1:28787:8787"
+    # Healthy once both sessions have answered (workers-entrypoint.sh starts them in turn).
+    healthcheck:
+      test: ["CMD", "node", "-e", "(async () => { for (const p of [8787, 8789]) await fetch(`http://127.0.0.1:$${p}/healthz`); })().then(() => process.exit(0), () => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+    depends_on:
+      - stub-telemetry
+
+  # The Rust node (node/crates/aligner, `aligner serve`), watching /corpus. The embedding model is
+  # the pinned directory node/crates/embed/scripts/build-model.sh made; E2E_NODE_MODEL points
+  # elsewhere (a worktree has no node/target, e.g. ~/swarm/node/target/embed-model).
+  # The Rust node has no Sentry client, so nothing of the nodes' reaches the telemetry stub.
+  aligner-a:
+    image: swarm-node:e2e
+    build:
+      context: ..
+      dockerfile: e2e/node.Dockerfile
+      additional_contexts:
+        model: ${E2E_NODE_MODEL:-../node/target/embed-model}
+      args:
+        # true once the build cache holds every crate (node.Dockerfile: seeding it from the host).
+        CARGO_OFFLINE: ${E2E_CARGO_OFFLINE:-false}
+    environment:
+      SWARM_SERVER_URL: http://workers:8787
+      SWARM_NODE_NAME: laptop
+      <<: *telemetry
+    env_file:
+      - path: .runtime/aligner-a.env
+        <<: *runtime-env
+    volumes:
+      - ./corpus/org-a:/corpus:ro
+    depends_on:
+      - workers
+
+  aligner-b:
+    image: swarm-node:e2e
+    environment:
+      SWARM_SERVER_URL: http://workers:8787
+      SWARM_NODE_NAME: laptop
+      <<: *telemetry
+    env_file:
+      - path: .runtime/aligner-b.env
+        <<: *runtime-env
+    volumes:
+      - ./corpus/org-b:/corpus:ro
+      # Enough to build a real routing profile (tests/conftest.py writes it).
+      - ./.runtime/corpus-routing:/corpus/routing:ro
+    depends_on:
+      - workers

@@ -1,0 +1,23 @@
+---
+/** Answers with sources: hover or focus a citation and its line lights up in the source (CSS :has(),
+ *  no JS). Placeholder content. */
+import FileIcon from "../FileIcon.astro";
+---
+<div class="h-sr">
+  <div class="h-sr-ans">
+    <span class="h-sr-who mono" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 12H38M24 12V38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="12" r="6"/><circle cx="38" cy="12" r="6"/><circle cx="24" cy="38" r="6"/></svg>TiDani</span>
+    <p>Northline renews on 1 June<button class="h-cite h-cite--1" type="button" aria-describedby="src-hit-1"><span class="sr-only">Source </span>1</button> and the price stays the same.<button class="h-cite h-cite--2" type="button" aria-describedby="src-hit-2"><span class="sr-only">Source </span>2</button></p>
+  </div>
+  <div class="h-sr-srcs">
+    <div class="h-src h-src--1">
+      <div class="h-src-h"><span class="h-src-n">1</span><FileIcon tone="plum" /><span class="mono">terms.docx</span></div>
+      <p class="h-src-l">Previous terms ran until the end of May.</p>
+      <p class="h-src-l h-src-hit" id="src-hit-1">Renewal date: 1 June, for twelve months.</p>
+    </div>
+    <div class="h-src h-src--2">
+      <div class="h-src-h"><span class="h-src-n">2</span><FileIcon tone="green" /><span class="mono">renewals.xlsx</span></div>
+      <p class="h-src-l h-src-hit" id="src-hit-2">Northline · price change: none</p>
+      <p class="h-src-l">Acme Paper · price change: review</p>
+    </div>
+  </div>
+</div>

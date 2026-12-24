@@ -1,0 +1,218 @@
+{
+  "node_profile_v3": {
+    "$defs": {
+      "BloomFilter": {
+        "additionalProperties": false,
+        "description": "A Bloom filter of keyed term hashes (swarm_tokenizer's wire format, base64url).",
+        "properties": {
+          "bits": {
+            "format": "swarm-bloom-bits",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Bits",
+            "type": "string"
+          },
+          "k": {
+            "maximum": 32,
+            "minimum": 1,
+            "title": "K",
+            "type": "integer"
+          },
+          "key_id": {
+            "format": "swarm-key-id",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Key Id",
+            "type": "string"
+          },
+          "m": {
+            "maximum": 262144,
+            "minimum": 64,
+            "title": "M",
+            "type": "integer"
+          },
+          "tokenizer_version": {
+            "minimum": 1,
+            "title": "Tokenizer Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key_id",
+          "tokenizer_version",
+          "m",
+          "k",
+          "bits"
+        ],
+        "title": "BloomFilter",
+        "type": "object",
+        "x-refine": "BloomFilter"
+      },
+      "CentroidV3": {
+        "additionalProperties": false,
+        "description": "An averaged embedding (int8, base64url) and how many chunks it averages.",
+        "properties": {
+          "c": {
+            "format": "swarm-centroid",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "C",
+            "type": "string"
+          },
+          "n": {
+            "minimum": 20,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "c",
+          "n"
+        ],
+        "title": "CentroidV3",
+        "type": "object"
+      },
+      "ProfileBandV3": {
+        "additionalProperties": false,
+        "description": "What the chunks whose level is between ``lo`` and ``hi`` are about.",
+        "properties": {
+          "centroids": {
+            "items": {
+              "$ref": "#/$defs/CentroidV3"
+            },
+            "maxItems": 16,
+            "title": "Centroids",
+            "type": "array"
+          },
+          "hi": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Hi",
+            "type": "string"
+          },
+          "lo": {
+            "description": "Clearance level, A to ZZ",
+            "format": "swarm-clearance",
+            "pattern": "^[A-Za-z]{1,2}$",
+            "title": "Lo",
+            "type": "string"
+          },
+          "names": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/BloomFilter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/BloomFilter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "lo",
+          "hi",
+          "centroids"
+        ],
+        "title": "ProfileBandV3",
+        "type": "object",
+        "x-refine": "ProfileBandV3"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Node -> server: what a node's chunks are about, per band, with keyed term and name filters.\n\nEach frame replaces the last; no bands means nothing to say. ``model`` names the embedding\nmodel: a question must be embedded with the same one.",
+    "properties": {
+      "bands": {
+        "items": {
+          "$ref": "#/$defs/ProfileBandV3"
+        },
+        "maxItems": 8,
+        "title": "Bands",
+        "type": "array"
+      },
+      "dimension": {
+        "maximum": 1024,
+        "minimum": 1,
+        "title": "Dimension",
+        "type": "integer"
+      },
+      "model": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Model",
+        "type": "string"
+      },
+      "type": {
+        "const": "node_profile",
+        "default": "node_profile",
+        "title": "Type",
+        "type": "string"
+      },
+      "v": {
+        "const": 3,
+        "default": 3,
+        "title": "V",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "model",
+      "dimension",
+      "bands"
+    ],
+    "title": "NodeProfileV3",
+    "type": "object",
+    "x-refine": "NodeProfileV3"
+  },
+  "routing_key": {
+    "additionalProperties": false,
+    "description": "Server -> node: the workspace's routing key, and the newest node_profile version the cloud reads.",
+    "properties": {
+      "key": {
+        "format": "swarm-routing-key",
+        "pattern": "^[A-Za-z0-9_-]{43}$",
+        "title": "Key",
+        "type": "string"
+      },
+      "key_id": {
+        "format": "swarm-key-id",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "title": "Key Id",
+        "type": "string"
+      },
+      "profile_version": {
+        "minimum": 3,
+        "title": "Profile Version",
+        "type": "integer"
+      },
+      "type": {
+        "const": "routing_key",
+        "default": "routing_key",
+        "title": "Type",
+        "type": "string"
+      },
+      "v": {
+        "const": 2,
+        "default": 2,
+        "title": "V",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "key_id",
+      "key",
+      "profile_version"
+    ],
+    "title": "RoutingKey",
+    "type": "object"
+  }
+}

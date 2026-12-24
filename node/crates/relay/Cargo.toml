@@ -1,0 +1,28 @@
+[package]
+name = "relay"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The node's connection to the cloud: relay socket, grants, classification sync, routing frames"
+
+[dependencies]
+base64 = "0.22"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+swarm-tokenizer = { path = "../tokenizer" }
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+tracing = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+# The tests' in-process servers read and write raw streams.
+tokio = { version = "1", features = ["io-util"] }
+
+[lints]
+workspace = true

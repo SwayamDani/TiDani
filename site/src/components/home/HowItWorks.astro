@@ -1,0 +1,84 @@
+---
+/**
+ * "How it works": three steps on a rail that draws as you scroll (CSS scroll timeline where
+ * supported, else drawn when revealed). Each step has a small illustration that plays once when
+ * it comes into view and again on hover ([data-demo], home.js). Markup is the final frame.
+ */
+import FileIcon from "./FileIcon.astro";
+const steps = [
+  { t: "Pick a folder", d: "Install TiDani and choose the folders your team may ask about. It reads them in place and builds the search index on that same computer." },
+  { t: "Ask in plain words", d: "Type it or say it. TiDani asks the computers that may hold the answer, and only the matching passages and their file names travel back, encrypted." },
+  { t: "Check the sources", d: "Every answer names the files it came from. People only see what their access level allows." },
+];
+const folder = '<path d="M2 5.5a2 2 0 0 1 2-2h3.2l1.6 1.8H14a2 2 0 0 1 2 2v6.2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" />';
+---
+<section class="s h-how has-backdrop" id="how" aria-labelledby="how-h">
+  <div class="backdrop" aria-hidden="true"><div class="h-how-glow"></div><div class="dots"></div></div>
+  <div class="wrap">
+    <div class="h-head h-head--split">
+      <div>
+        <div class="eyebrow">How it works</div>
+        <h2 id="how-h" class="h2">Your files stay put. <span class="grad-text">The questions go to them.</span></h2>
+      </div>
+      <p class="lead muted">No upload step and no copy of your library in someone else's cloud. Three steps, and the first one takes a minute.</p>
+    </div>
+
+    <div class="h-steps-w">
+    <div class="h-rail" aria-hidden="true"><span class="h-rail-fill"></span></div>
+    <ol class="h-steps">
+      {steps.map((s, i) => (
+        <li class="h-step reveal" data-demo data-replay-hover>
+          <span class="h-step-n mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <div class:list={["h-vis", `h-vis--${i + 1}`]} aria-hidden="true">
+            <div class="h-vis-bar"><span class="h-vis-dots"><i></i><i></i><i></i></span><span class="h-vis-title">{["Choose folders to share", "Ask your team", "Answer"][i]}</span></div>
+            {i === 0 && (
+              <div class="h-vis-body h-pick">
+                <ul class="h-pick-list">
+                  <li><svg viewBox="0 0 18 18" class="h-fold" set:html={folder} /><span>Finance</span><span class="h-box"></span></li>
+                  <li class="h-pick-on"><svg viewBox="0 0 18 18" class="h-fold" set:html={folder} /><span>Operations</span><span class="h-box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></span></li>
+                  <li><svg viewBox="0 0 18 18" class="h-fold" set:html={folder} /><span>Personal</span><span class="h-box"></span></li>
+                </ul>
+                <div class="h-pick-index">
+                  <span class="mono">Indexing on this computer</span>
+                  <span class="h-prog"><span class="h-prog-fill"></span></span>
+                  <span class="h-pick-done mono"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>1,204 files · index stays here</span>
+                </div>
+                <svg class="h-cursor" viewBox="0 0 20 20"><path d="M4 2.5l11 8.2-5 .8 2.9 5.6-2.3 1.2-2.9-5.7-3.7 3.4z" /></svg>
+              </div>
+            )}
+            {i === 1 && (
+              <div class="h-vis-body h-ask">
+                <div class="h-ask-field">
+                  <span class="h-ask-mask"><span class="h-ask-text">Which suppliers renew in June?</span><span class="h-ask-cover"></span></span>
+                  <span class="h-ask-send"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" /></svg></span>
+                </div>
+                <div class="h-ask-route mono">Asking 3 computers</div>
+                <ul class="h-ask-pcs">
+                  {[["Maya's laptop", "match"], ["Leo's desktop", "match"], ["Finance PC", "nothing relevant"]].map(([n, r], k) => (
+                    <li class:list={[`h-pc-${k + 1}`, { "is-miss": k === 2 }]}>
+                      <svg viewBox="0 0 24 18" class="h-pc-i"><rect x="2" y="1.5" width="20" height="12" rx="2" /><path d="M8 16.5h8" /></svg>
+                      <span>{n}</span><span class="h-pc-r mono">{r}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {i === 2 && (
+              <div class="h-vis-body h-ans">
+                <p class="h-ans-text"><span>Two suppliers renew in June: Northline</span> <span class="h-ans-c">1</span> <span>and Acme Paper.</span> <span class="h-ans-c">2</span></p>
+                <div class="h-ans-srcs">
+                  <span class="h-src-chip"><span class="h-src-n">1</span><FileIcon tone="plum" />supplier-terms.docx</span>
+                  <span class="h-src-chip"><span class="h-src-n">2</span><FileIcon tone="green" />renewals.xlsx</span>
+                </div>
+                <span class="h-ans-ok mono"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>Level C · you can open both</span>
+              </div>
+            )}
+          </div>
+          <h3 class="h3">{s.t}</h3>
+          <p class="muted">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    </div>
+  </div>
+</section>
