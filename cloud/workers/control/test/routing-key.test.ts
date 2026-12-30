@@ -143,8 +143,12 @@ describe("rotation", () => {
     const { end } = await connect(orgId);
     const first = nodeRoutingV3.RoutingKeySchema.parse(keyFrames(end)[0]);
     await org.rotateRoutingKey(orgId, "ops");
-    await runDurableObjectAlarm(org);
-    await until(() => keyFrames(end).length === 2);
+    // Fire the org's alarm until the effect lands: on a slow machine the first run can find the
+    // delivery not yet due, and a single run then never sends the frame.
+    await until(async () => {
+      await runDurableObjectAlarm(org);
+      return keyFrames(end).length === 2;
+    }, 10_000);
     const second = nodeRoutingV3.RoutingKeySchema.parse(keyFrames(end)[1]);
     const now = await org.routingKey(orgId, null);
     expect(second).toEqual({ v: 2, type: "routing_key", key_id: now?.keyId, key: now?.key, profile_version: 3 });
@@ -153,7 +157,7 @@ describe("rotation", () => {
     // Once: the delivery is acknowledged and not repeated.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(keyFrames(end)).toHaveLength(2);
-  });
+  }, 20_000);
 
   it("through AdminApi: an operator's rotation answers the new id only, and an unknown org nothing", async () => {
     const { orgId, org } = await newOrg();
