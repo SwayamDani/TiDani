@@ -317,7 +317,7 @@ test("tells crawlers, scanners and browsers what they ask for by name", async ({
   expect(built("robots.txt")).toBe("User-agent: *\nAllow: /sign-in\nAllow: /sign-up\nDisallow: /\n");
   expect(built("_headers")).not.toContain("X-Robots-Tag");
   const security = built(".well-known/security.txt");
-  expect(security).toMatch(/^Contact: mailto:\S+@tidani\.tech$/m);
+  expect(security).toMatch(/^Contact: mailto:\S+@example\.com$/m);
   const expires = Date.parse(/^Expires: (.+)$/m.exec(security)?.[1] ?? "");
   expect(expires - Date.now()).toBeGreaterThan(300 * 24 * 60 * 60 * 1000);
   expect(expires - Date.now()).toBeLessThan(365 * 24 * 60 * 60 * 1000);

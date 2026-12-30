@@ -89,7 +89,7 @@ function Options({ conversation }: { conversation: Conversation }) {
         label={`Options for ${conversation.title}`}
         icon={<Ellipsis aria-hidden="true" strokeWidth={1.75} />}
         onClick={() => { setShown(true); }}
-        className="absolute inset-e-1.5 top-1/2 size-7 min-h-0 w-7 -translate-y-1/2 rounded-md bg-surface hover:bg-surface opacity-0 [&_svg]:size-4 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        className="absolute inset-e-0 top-1/2 size-11 -translate-y-1/2 rounded-lg bg-surface hover:bg-surface opacity-0 [&_svg]:size-4 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
       />
       {deleting ? (
         <DialogContent
